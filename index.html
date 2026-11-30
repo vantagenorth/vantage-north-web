@@ -669,8 +669,8 @@
             <div class="rounded-[2rem] bg-white border border-neutral-200 p-5 sm:p-8 lg:p-10">
                 <div class="text-center mx-auto mb-8 sm:mb-10">
                     <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">What We Check</span>
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mt-2">Eight systems, every room</h2>
-                    <p class="text-sm sm:text-base text-vnDarkGray mt-3 max-w-2xl mx-auto">Tap a point on the room to see what we test. Your report is organised into the same eight categories.</p>
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mt-2">Ten systems, every room</h2>
+                    <p class="text-sm sm:text-base text-vnDarkGray mt-3 max-w-2xl mx-auto">Tap a point on the room to see what we test. Your report is organised into the same ten categories.</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
@@ -708,6 +708,12 @@
                                 <path d="M176 248v-26a10 10 0 0 1 10-10h18" stroke="#a3a3a3"/>
                                 <path d="M204 212v8" stroke="#a3a3a3"/>
                                 <path d="M180 248h44v-6h-44z" fill="#e5e5e5" stroke="#a3a3a3"/>
+                                <!-- microwave on counter -->
+                                <rect x="72" y="206" width="62" height="40" rx="5" fill="#fff" stroke="#a3a3a3"/>
+                                <rect x="80" y="214" width="34" height="24" rx="3" stroke="#d4d4d4"/>
+                                <path d="M122 216v6M122 228v4" stroke="#737373"/>
+                                <!-- balcony railing -->
+                                <path d="M386 292h132M386 360V292M518 360V292M408 292v68M430 292v68M452 292v68M474 292v68M496 292v68" stroke="#a3a3a3"/>
                                 <!-- socket + switch -->
                                 <rect x="302" y="300" width="26" height="26" rx="4" fill="#fff" stroke="#a3a3a3"/>
                                 <path d="M311 310v5M319 310v5" stroke="#737373"/>
@@ -716,11 +722,13 @@
                             <button type="button" data-check="0" aria-label="Electrical" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:49.3%;top:69.5%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">1</span></button>
                             <button type="button" data-check="1" aria-label="Mechanical (HVAC)" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:38.7%;top:20.5%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">2</span></button>
                             <button type="button" data-check="2" aria-label="Plumbing" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:35.7%;top:49%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">3</span></button>
-                            <button type="button" data-check="3" aria-label="Tile &amp; Grout" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:78%;top:88.6%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">4</span></button>
+                            <button type="button" data-check="3" aria-label="Flooring &amp; Tiling" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:78%;top:88.6%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">4</span></button>
                             <button type="button" data-check="4" aria-label="Joinery" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:17.3%;top:72.4%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">5</span></button>
                             <button type="button" data-check="5" aria-label="Walls &amp; Ceilings" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:57%;top:41%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">6</span></button>
-                            <button type="button" data-check="6" aria-label="Glazing &amp; Envelope" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:81%;top:36.2%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">7</span></button>
-                            <button type="button" data-check="7" aria-label="Fire &amp; Safety" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:62%;top:21.9%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">8</span></button>
+                            <button type="button" data-check="6" aria-label="Glazing &amp; Doors" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:81%;top:36.2%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">7</span></button>
+                            <button type="button" data-check="7" aria-label="Appliances" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:17%;top:54%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">8</span></button>
+                            <button type="button" data-check="8" aria-label="Fire &amp; Safety" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:62%;top:21.9%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">9</span></button>
+                            <button type="button" data-check="9" aria-label="Exterior &amp; Services" class="check-spot absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center font-urbanist text-[10px] sm:text-sm font-bold transition" style="left:75.3%;top:75.7%"><span class="check-ping absolute inset-0 rounded-full"></span><span class="relative">10</span></button>
                           </div>
                         </div>
                         <!-- Mobile detail card -->
@@ -767,7 +775,7 @@
                                 <button type="button" data-check="3" aria-expanded="false" class="check-item w-full h-full text-left rounded-2xl border px-3 py-2.5 lg:px-4 lg:py-3 transition">
                                     <span class="flex items-center gap-3">
                                         <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="grid-3x3" class="w-4 h-4"></i></span>
-                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Tile &amp; Grout</span>
+                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Flooring &amp; Tiling</span>
                                         <span class="ml-auto hidden lg:inline text-xs font-urbanist font-bold text-vnGray">04</span>
                                     </span>
                                     <span class="check-desc hidden lg:block text-sm leading-relaxed text-vnDarkGray pl-12 pr-2">Hollow, cracked or chipped tiles, uneven levels and lippage, and missing or failed grout and silicone.</span>
@@ -797,7 +805,7 @@
                                 <button type="button" data-check="6" aria-expanded="false" class="check-item w-full h-full text-left rounded-2xl border px-3 py-2.5 lg:px-4 lg:py-3 transition">
                                     <span class="flex items-center gap-3">
                                         <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="app-window" class="w-4 h-4"></i></span>
-                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Glazing &amp; Envelope</span>
+                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Glazing &amp; Doors</span>
                                         <span class="ml-auto hidden lg:inline text-xs font-urbanist font-bold text-vnGray">07</span>
                                     </span>
                                     <span class="check-desc hidden lg:block text-sm leading-relaxed text-vnDarkGray pl-12 pr-2">Windows and sliding doors, frames and seals, balcony drainage, and signs of water getting in.</span>
@@ -806,11 +814,31 @@
                             <li>
                                 <button type="button" data-check="7" aria-expanded="false" class="check-item w-full h-full text-left rounded-2xl border px-3 py-2.5 lg:px-4 lg:py-3 transition">
                                     <span class="flex items-center gap-3">
-                                        <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="flame" class="w-4 h-4"></i></span>
-                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Fire &amp; Safety</span>
+                                        <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="microwave" class="w-4 h-4"></i></span>
+                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Appliances</span>
                                         <span class="ml-auto hidden lg:inline text-xs font-urbanist font-bold text-vnGray">08</span>
                                     </span>
+                                    <span class="check-desc hidden lg:block text-sm leading-relaxed text-vnDarkGray pl-12 pr-2">Oven, hob, extractor, dishwasher and built-in appliances: operation, fit and condition.</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-check="8" aria-expanded="false" class="check-item w-full h-full text-left rounded-2xl border px-3 py-2.5 lg:px-4 lg:py-3 transition">
+                                    <span class="flex items-center gap-3">
+                                        <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="flame" class="w-4 h-4"></i></span>
+                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Fire &amp; Safety</span>
+                                        <span class="ml-auto hidden lg:inline text-xs font-urbanist font-bold text-vnGray">09</span>
+                                    </span>
                                     <span class="check-desc hidden lg:block text-sm leading-relaxed text-vnDarkGray pl-12 pr-2">Smoke detectors, sprinkler heads, fire-rated doors, balcony railings and other safety hazards.</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" data-check="9" aria-expanded="false" class="check-item w-full h-full text-left rounded-2xl border px-3 py-2.5 lg:px-4 lg:py-3 transition">
+                                    <span class="flex items-center gap-3">
+                                        <span class="check-icon w-8 h-8 lg:w-9 lg:h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="fence" class="w-4 h-4"></i></span>
+                                        <span class="font-urbanist font-semibold text-[13px] leading-tight sm:text-base">Exterior &amp; Services</span>
+                                        <span class="ml-auto hidden lg:inline text-xs font-urbanist font-bold text-vnGray">10</span>
+                                    </span>
+                                    <span class="check-desc hidden lg:block text-sm leading-relaxed text-vnDarkGray pl-12 pr-2">Balconies and terraces, external walls, drainage, meters and service connections.</span>
                                 </button>
                             </li>
                         </ul>

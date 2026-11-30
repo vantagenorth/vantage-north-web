@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Know what you're buying | Vantage North</title>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600&family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0 }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#FAFAFA;--gray:#646464;--dark:#2B2B2B;--line:#e5e5e5}
+body{background:var(--bg);color:#000;font-family:'Epilogue',sans-serif;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,.h{font-family:'Urbanist',sans-serif}
+.page{width:210mm;height:297mm;padding:14mm 15mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.top img{height:8mm}
+.top span{font:600 8.5pt 'Urbanist';letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.photo{position:absolute;left:0;right:0;top:0;height:140mm;z-index:0;
+ -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 30%,#000 58%,transparent);}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:40% 55%;opacity:.4;filter:grayscale(1)}
+.hero{text-align:center;position:relative;z-index:2;margin:20mm 0 0}
+h1{font-weight:400;font-size:50pt;line-height:1.06;letter-spacing:-.02em}
+h1 b{font-weight:700}
+.sub{font-size:11.5pt;color:var(--dark);line-height:1.55;margin-top:6mm}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:12mm;position:relative;z-index:2}
+.fact{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm;text-align:center}
+.fact .n{font:700 20pt 'Urbanist'}
+.fact .l{font-size:8.5pt;color:var(--gray);margin-top:1mm;line-height:1.35}
+.label{font:600 8.5pt 'Urbanist';letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+h2{font-weight:700;font-size:20pt;margin:1.5mm 0 4mm}
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm;position:relative;z-index:2}
+.price{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm 4mm;text-align:center}
+.price.dark{background:#000;color:#fff;border-color:#000}
+.price .t{font:600 10pt 'Urbanist'}
+.price .f{font-size:7.5pt;color:var(--gray);margin-top:3mm}
+.price .a{font:700 22pt 'Urbanist';line-height:1.1}
+.price .a small{font-size:8pt;font-weight:600;margin-left:1mm}
+.price .i{font-size:7.5pt;color:var(--gray);margin-top:2.5mm;line-height:1.4}
+.dark .f,.dark .i{color:#bbb}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm;margin-top:3.5mm}
+.note{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:4mm 5mm;font-size:8.5pt;color:var(--dark);line-height:1.45}
+.note b{font-family:'Urbanist';font-size:10pt;color:#000;display:block;margin-bottom:1mm}
+.cta{margin-top:auto;background:#000;color:#fff;border-radius:6mm;padding:7mm 8mm;display:flex;justify-content:space-between;align-items:center}
+.cta h3{font-size:16pt;font-weight:700}
+.cta p{font-size:9pt;color:#ccc;margin-top:1.5mm;line-height:1.5}
+.cta .btn{background:#fff;color:#000;font:600 9pt 'Urbanist';letter-spacing:.12em;text-transform:uppercase;padding:3.5mm 6mm;border-radius:4mm;white-space:nowrap}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.chk{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:4mm}
+.chk .no{font:600 8pt 'Urbanist';color:var(--gray)}
+.chk .nm{font:700 10.5pt 'Urbanist';margin:1mm 0}
+.chk .d{font-size:7.5pt;color:var(--gray);line-height:1.4}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm}
+.step{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm}
+.step .c{width:8mm;height:8mm;border-radius:50%;background:#000;color:#fff;font:700 10pt 'Urbanist';display:flex;align-items:center;justify-content:center;margin-bottom:3mm}
+.step .nm{font:700 11pt 'Urbanist'}
+.step .d{font-size:8pt;color:var(--gray);margin-top:1mm;line-height:1.45}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm}
+.w{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm}
+.w .nm{font:700 11pt 'Urbanist';margin-bottom:1.5mm}
+.w .d{font-size:8pt;color:var(--gray);line-height:1.5}
+.sec{margin-top:5mm}
+.foot{font-size:7.5pt;color:var(--gray);text-align:center;margin-top:3mm}
+a{color:inherit;text-decoration:none}.btn{display:inline-block}
+.fact .ic{width:13mm;height:13mm;border-radius:50%;background:#f5f5f5;margin:0 auto 3mm;display:flex;align-items:center;justify-content:center}.fact .ic svg{width:6.5mm;height:6.5mm}
+</style></head><body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <div class="photo"><img src="../assets/hero/villa-1672.webp" alt=""></div>
+  <div class="top"><img src="../logo/vantage_north_logo_light.png" alt="Vantage North"><span>Client pricing</span></div>
+  <div class="hero">
+    <h1>Know what<br><b>you're buying</b></h1>
+    <p class="sub">Specialist snagging &amp; end-to-end defect resolution for Dubai properties.<br>We uncover hidden problems, so they don't become yours.</p>
+  </div>
+  <div class="facts">
+    <div class="fact"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="n">Same day</div></div>
+    <div class="fact"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5"/></svg></div><div class="n">Australian-led</div></div>
+    <div class="fact"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-3 8a3.5 3.5 0 0 0 6 0L5 7zM19 7l-3 8a3.5 3.5 0 0 0 6 0l-3-8z"/></svg></div><div class="n">Independent</div></div>
+  </div>
+
+  <div class="sec" style="position:relative;z-index:2">
+    <div class="label">Price &amp; packages</div>
+    <h2>Simple flat-rate pricing</h2>
+    <div class="prices">
+      <div class="price"><div class="t">Studio</div><div class="f">From</div><div class="a">699<small>AED</small></div><div class="i">1 bathroom</div></div>
+      <div class="price"><div class="t">Apartment</div><div class="f">From</div><div class="a">899<small>AED</small></div><div class="i">1 bed, 2 bath included</div></div>
+      <div class="price"><div class="t">Townhouse</div><div class="f">From</div><div class="a">1,999<small>AED</small></div><div class="i">3 bed, 3 bath included</div></div>
+      <div class="price dark"><div class="t">Villa</div><div class="f">From</div><div class="a">2,499<small>AED</small></div><div class="i">4 bed, 4 bath included</div></div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>Optional Re-Check</b>One return visit within 90 days to confirm the developer's repairs, with an updated report. +299 AED (apartments), +499 AED (townhouses and villas).</div>
+      <div class="note"><b>Luxury homes</b>Homes over 5,000 sq ft or with 6+ bedrooms get a custom quote. Message us on WhatsApp.</div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div><h3>Ready to protect your property?</h3><p>Book online in 2 minutes, or message us.<br><a href="https://vantagenorth.ae/book">vantagenorth.ae/book</a> · <a href="https://wa.me/971585565311">+971 58 556 5311</a> · <a href="mailto:hello@vantagenorth.ae">hello@vantagenorth.ae</a></p></div>
+    <a class="btn" href="https://vantagenorth.ae/book">Book now →</a>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <div class="top"><img src="../logo/vantage_north_logo_light.png" alt="Vantage North"><span>What you get</span></div>
+
+  <div class="sec" style="margin-top:6mm">
+    <div class="label">What we check</div>
+    <h2>Eight systems, every room</h2>
+    <div class="grid8">
+      <div class="chk"><div class="no">01</div><div class="nm">Electrical</div><div class="d">Boards, sockets, earthing, switches</div></div>
+      <div class="chk"><div class="no">02</div><div class="nm">Mechanical (HVAC)</div><div class="d">AC cooling, airflow, drainage</div></div>
+      <div class="chk"><div class="no">03</div><div class="nm">Plumbing</div><div class="d">Flow, leaks, water pressure, hidden moisture</div></div>
+      <div class="chk"><div class="no">04</div><div class="nm">Tile &amp; Grout</div><div class="d">Hollow, cracked or uneven tiles</div></div>
+      <div class="chk"><div class="no">05</div><div class="nm">Joinery</div><div class="d">Doors, wardrobes, kitchen cabinets</div></div>
+      <div class="chk"><div class="no">06</div><div class="nm">Walls &amp; Ceilings</div><div class="d">Cracks, damp, paint, plaster finish</div></div>
+      <div class="chk"><div class="no">07</div><div class="nm">Glazing &amp; Envelope</div><div class="d">Windows, seals, balcony drainage</div></div>
+      <div class="chk"><div class="no">08</div><div class="nm">Fire &amp; Safety</div><div class="d">Smoke detectors, sprinklers, railings</div></div>
+    </div>
+    <p class="foot" style="text-align:left;margin-top:3.5mm">We test and measure, not just look: thermal imaging camera, moisture meter, water pressure gauge, socket &amp; RCD tester, laser level, tile sounding tool.</p>
+  </div>
+
+  <div class="sec">
+    <div class="label">How it works</div>
+    <h2>From inspection to collecting your keys</h2>
+    <div class="steps">
+      <div class="step"><div class="c">1</div><div class="nm">Inspection</div><div class="d">We inspect top to bottom for hidden issues and defects.</div></div>
+      <div class="step"><div class="c">2</div><div class="nm">Report</div><div class="d">Interactive online report, delivered the same day.</div></div>
+      <div class="step"><div class="c">3</div><div class="nm">Re-Check</div><div class="d">Optional visit to confirm every repair meets standard.</div></div>
+      <div class="step"><div class="c">4</div><div class="nm">Keys</div><div class="d">Accept handover with total clarity and no costly surprises.</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="label">Why Vantage North</div>
+    <h2>The facts that matter</h2>
+    <div class="why">
+      <div class="w"><div class="nm">Independent</div><div class="d">Our reporting is completely independent of developers and agents.</div></div>
+      <div class="w"><div class="nm">Australian-led</div><div class="d">Founded by an experienced Australian renovator who knows where corners get cut.</div></div>
+            <div class="w"><div class="nm">Digital reports</div><div class="d">Annotated photos, severity tags, filtering and live resolution tracking. No 100-page PDFs.</div></div>
+      <div class="w"><div class="nm">DLP &amp; warranty</div><div class="d">Developers must fix defects in the 1-year DLP and 10-year structural warranty, if you document them properly.</div></div>
+          </div>
+  </div>
+
+  <div class="cta" style="padding:5mm 8mm;margin-top:6mm">
+    <div><h3>Book in 2 minutes</h3><p><a href="https://vantagenorth.ae/book">vantagenorth.ae/book</a> · <a href="https://wa.me/971585565311">WhatsApp +971 58 556 5311</a><br><a href="mailto:hello@vantagenorth.ae">hello@vantagenorth.ae</a> · Dubai, UAE</p></div>
+    <a class="btn" href="https://reports.vantagenorth.ae/sample">See sample report</a>
+  </div>
+  <p class="foot">Al Marsad Property Observer L.L.C S.O.C trading as Vantage North · RERA 65910. Prices in AED. We also attend remote handovers for overseas owners.</p>
+</div>
+</body></html>
