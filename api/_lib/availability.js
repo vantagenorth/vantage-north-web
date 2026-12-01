@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { getActiveCheckoutHolds, getSlotHoldingBookings } = require('./supabase');
 const { listBusy } = require('./google-calendar');
+const { alertAvailabilityDown } = require('./availability-alert');
 
 const TIME_ZONE = 'Asia/Dubai';
 const DUBAI_OFFSET = '+04:00'; // the UAE has no daylight saving
@@ -146,6 +147,7 @@ async function fetchSlots({ durationMinutes, excludeRef = null, nowMs = Date.now
       listBusy(startIso, endIso),
     ]);
   } catch (err) {
+    await alertAvailabilityDown({ reason: err.message });
     return {
       ok: false,
       status: 502,
@@ -155,6 +157,7 @@ async function fetchSlots({ durationMinutes, excludeRef = null, nowMs = Date.now
     };
   }
   if (!bookings.available || !holds.available) {
+    await alertAvailabilityDown({ reason: 'Supabase unavailable (bookings or checkout holds could not be read)' });
     return { ok: false, status: 502, error: 'Could not load availability', detail: 'Supabase unavailable', slots: {} };
   }
   const allDayDates = busy.allDayDates;
