@@ -5,6 +5,7 @@ const {
   findOrCreateProject,
   getProjectById,
   insertUnit,
+  updateUnitRooms,
   findOrCreateAgent,
   getAgentById,
   insertReport,
@@ -289,6 +290,18 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
           accessNotes: b.accessInstructions,
         });
         unitId = unit?.id || null;
+        if (unitId) {
+          // Also refreshes a unit that was saved before, so the row matches what this client picked
+          const rooms = await updateUnitRooms(unitId, { bedrooms: b.bedrooms, bathrooms: b.bathrooms });
+          if (rooms.error) {
+            await logPaymentEvent({
+              ...logBase,
+              event: 'finalize.unit_rooms_failed',
+              level: 'warn',
+              message: rooms.error,
+            }).catch(() => {});
+          }
+        }
 
         // An agent the client picked from the suggestion wins; otherwise match/create by details
         const picked = b.agentId ? await getAgentById(b.agentId) : null;
