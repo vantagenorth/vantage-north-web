@@ -120,6 +120,10 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
         </table>
       </div>
 
+      ${b.recheck ? `
+      <p style="font-size:13px; line-height:1.6; color:#2B2B2B; margin:0 0 16px;">
+        <strong>Your Re-Check:</strong> it has no date yet. Once the developer has finished the repairs from your report, we will arrange the return visit with you.
+      </p>` : ''}
       <p style="font-size:13px; line-height:1.6; color:#646464; margin:0 0 16px;">
         Please ensure DEWA (electricity &amp; water) and site access are arranged prior to the inspection. Your interactive digital report will be delivered on the same day as your inspection.
       </p>
@@ -406,6 +410,42 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
           await updatePaymentByIntentId(b.intentId, { report_id: reportId });
         } catch (payRepErr) {
           console.warn('Payment report_id link warning:', payRepErr.message);
+        }
+      }
+
+      // The Re-check add-on is its own booking with no date yet: it is arranged after the
+      // inspection, once the developer has done the fixes. A failure here never undoes the
+      // paid inspection booking; it is logged so the team can add the Re-check by hand.
+      if (b.recheck) {
+        try {
+          await insertBooking({
+            booking_reference: `${b.bookingReference}-RC`,
+            client_id: clientId,
+            unit_id: unitId,
+            agent_id: agentId,
+            report_id: reportId,
+            status: 'confirmed',
+            visit_type: 'recheck',
+            parent_booking_id: bookingRes.data.id,
+            scheduled_date: null,
+            scheduled_start: null,
+            scheduled_end: null,
+            timezone: 'Asia/Dubai',
+            terms_accepted: true,
+            terms_accepted_at: b.termsAcceptedAt,
+            notes: [
+              `Package: Re-Check${b.pricingBreakdown?.recheckAed ? ` (${b.pricingBreakdown.recheckAed} AED)` : ''}`,
+              `Bought with ${b.bookingReference}`,
+            ].join(' | '),
+          });
+          await logPaymentEvent({ ...logBase, event: 'recheck.created' });
+        } catch (recheckErr) {
+          await logPaymentEvent({
+            ...logBase,
+            event: 'recheck.create_failed',
+            level: 'error',
+            message: errorMessageOf(recheckErr),
+          });
         }
       }
 

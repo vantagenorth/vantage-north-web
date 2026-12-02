@@ -86,6 +86,12 @@ async function loadAuthorized(params) {
     return { error: 'Please confirm the email address you booked with.', status: 401, needsEmail: true };
   }
   if (!booking) return { error: 'We could not find that booking.', status: 404 };
+  if (booking.visit_type === 'recheck') {
+    return {
+      error: 'Your Re-check visit is arranged with our team once the developer has finished the fixes. Please WhatsApp us on +971 58 556 5311.',
+      status: 409,
+    };
+  }
   return { ref, booking };
 }
 
