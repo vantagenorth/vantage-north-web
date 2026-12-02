@@ -264,6 +264,35 @@ async function insertUnit(unit) {
   return Array.isArray(created.data) ? created.data[0] : created.data;
 }
 
+function parseRoomCount(n) {
+  if (n === null || n === undefined || n === '') return null;
+  const v = Number(n);
+  return Number.isInteger(v) && v >= 0 && v <= 50 ? v : null;
+}
+
+// Save the bedrooms and bathrooms the client picked onto the unit row (new or existing unit).
+// Best effort: never throws, so a problem here can't stop a booking.
+async function updateUnitRooms(unitId, { bedrooms, bathrooms } = {}) {
+  if (!isSupabaseConfigured() || !unitId) return { ok: false, skipped: true };
+  const patch = {};
+  const beds = parseRoomCount(bedrooms);
+  const baths = parseRoomCount(bathrooms);
+  if (beds !== null) patch.beds = beds;
+  if (baths !== null) patch.bathrooms = baths;
+  if (!Object.keys(patch).length) return { ok: false, skipped: true };
+  try {
+    await supabaseFetch(`units?id=eq.${encodeURIComponent(unitId)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(patch),
+    });
+    return { ok: true };
+  } catch (err) {
+    console.warn('Unit bedrooms/bathrooms update warning:', err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
 // A suggestion picked on the booking form: only accept it if that agent exists and hasn't opted out
 async function getAgentById(id) {
   if (!isSupabaseConfigured() || !id) return null;
@@ -617,6 +646,7 @@ module.exports = {
   upsertDeveloper,
   findOrCreateProject,
   insertUnit,
+  updateUnitRooms,
   findOrCreateAgent,
   insertReport,
   createCheckoutHold,
