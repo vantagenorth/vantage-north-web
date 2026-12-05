@@ -20,7 +20,9 @@
            scrolls, so a swipe always moves the form instead of the page. */
         @media (max-width: 639px) {
             html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-            body { height: 100dvh; }
+            /* Size to the visible screen. On iPhone, min-h-screen (100vh) is taller
+               than the area above Safari's toolbar, which hid the links below the form. */
+            body { height: 100vh; height: 100dvh; min-height: 0 !important; }
             #payMain { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 0.75rem; padding-bottom: 0.5rem; }
             #payIntro { margin-bottom: 0.75rem; }
             #payIntro .eyebrow, #payIntro .lede { display: none; }

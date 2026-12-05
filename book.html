@@ -68,9 +68,7 @@
 
                 <!-- STEP 1: Project -->
                 <section data-step="project" class="step-panel hidden">
-                    <p class="text-xs uppercase tracking-widest text-vnGray font-medium mb-2">Book your inspection</p>
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Which project is the property in?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">Search for your building or community.</p>
 
                     <div id="projectSearchBox" class="mt-5">
                         <div class="relative">
@@ -79,7 +77,7 @@
                                 class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
                             <svg id="projectSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                         </div>
-                        <p id="projectStatus" class="mt-3 text-sm text-vnGray" aria-live="polite">Type at least 3 letters.</p>
+                        <p id="projectStatus" class="mt-3 empty:hidden text-sm text-vnGray" aria-live="polite"></p>
                         <div id="projectResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                         <button id="notFoundBtn" type="button" class="mt-5 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">
                             I can't find my project
@@ -286,7 +284,7 @@
                 <!-- STEP 7: Re-check (opt-in) -->
                 <section data-step="recheck" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">Once the developer has fixed the snags, we'll promptly return to your property, check every item again and update your report.</p>
+                    <p class="text-sm text-vnGray mt-1.5">Once all snags have been repaired, we'll promptly return to your property, check every item again and update your report.</p>
                     <button id="recheckCard" type="button" role="switch" aria-checked="false"
                         class="mt-5 w-full text-left rounded-2xl border-2 p-5 sm:p-6 transition border-emerald-200 bg-emerald-50 hover:border-emerald-400">
                         <span class="flex items-start gap-4">
@@ -667,7 +665,7 @@
                 clearTimeout(timer);
                 const q = input.value.trim();
                 $('projectSpinner').classList.add('hidden');
-                if (q.length < 3) { lastQ = ''; list = []; render(); return setStatus('Type at least 3 letters.'); }
+                if (q.length < 3) { lastQ = ''; list = []; render(); return setStatus(''); }
                 $('projectSpinner').classList.remove('hidden');
                 setStatus('Searching projects…');
                 timer = setTimeout(async () => {
