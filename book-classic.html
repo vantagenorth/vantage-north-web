@@ -770,7 +770,7 @@
                 box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
                     const p = list[Number(btn.dataset.i)];
                     nameEl.value = p.name;
-                    idEl.value = p.id || '';   // empty for projects from the Reelly list
+                    idEl.value = p.id || '';
                     // Prefill, but leave editable. Unit number stays for the client to fill in.
                     if (p.area) areaEl.value = p.area;
                     if (p.developer) devEl.value = p.developer;
