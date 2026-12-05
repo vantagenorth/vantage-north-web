@@ -51,6 +51,11 @@
       "source": "/booking",
       "destination": "/book",
       "permanent": false
+    },
+    {
+      "source": "/booking-test",
+      "destination": "/book",
+      "permanent": false
     }
   ],
   "rewrites": [
