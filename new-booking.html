@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Book Your Inspection | Vantage North</title>
+    <!-- Trial of the step-by-step booking flow. /book stays the live page until this replaces it. -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#FAFAFA">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FAFAFA; color: #000000; font-family: 'Epilogue', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Urbanist', sans-serif; }
+        .chip { transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+        .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: #000; color: #fff; border-color: #000; }
+        .step-panel { animation: stepIn .2s ease; }
+        @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    </style>
+    <!-- Tailwind, prebuilt (see tailwind.config.js). -->
+    <link rel="stylesheet" href="/assets/site.css">
+    <!-- Same price table as the homepage and /book: window.VN_PRICING. The server recalculates the price at checkout. -->
+    <script src="/pricing.js"></script>
+</head>
+<body class="bg-vnBg text-vnBlack min-h-screen flex flex-col">
+
+    <header class="w-full border-b border-neutral-200 bg-white sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center">
+                <img src="/logo/vantage_north_logo_light.png" alt="Vantage North" class="h-6 sm:h-7 w-auto">
+            </a>
+            <a href="https://wa.me/971585565311" target="_blank" rel="noopener" class="text-sm px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-black transition font-medium">
+                Got questions?
+            </a>
+        </div>
+        <!-- Progress -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+            <div class="flex items-center justify-between text-xs text-vnGray mb-1.5">
+                <span id="progressLabel" class="font-medium text-black">Step 1 of 7 · Your project</span>
+                <span id="progressNext" class="hidden sm:inline"></span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="progressBar">
+                <div id="progressFill" class="h-full bg-black rounded-full transition-all duration-300" style="width: 14%"></div>
+            </div>
+        </div>
+    </header>
+
+    <div id="cancelledBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-sm py-3 px-4 text-center">
+        Your payment was cancelled. Your details are saved. Please pick a time again to continue.
+    </div>
+
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-10 pb-48 lg:pb-12 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-8">
+
+                <!-- STEP 1: Project -->
+                <section data-step="project" class="step-panel hidden">
+                    <p class="text-xs uppercase tracking-widest text-vnGray font-medium mb-2">Book your inspection</p>
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Which project is the property in?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Search for your building or community.</p>
+
+                    <div id="projectSearchBox" class="mt-5">
+                        <div class="relative">
+                            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                            <input id="projectQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. Creek Vista, Sobha Hartland" aria-label="Project name"
+                                class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
+                            <svg id="projectSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                        </div>
+                        <p id="projectStatus" class="mt-3 text-sm text-vnGray" aria-live="polite">Type at least 3 letters.</p>
+                        <div id="projectResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <button id="notFoundBtn" type="button" class="mt-5 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">
+                            I can't find my project
+                        </button>
+                    </div>
+
+                    <!-- Picked project -->
+                    <div id="projectPicked" class="hidden mt-5"></div>
+
+                    <!-- Manual project (the current project fields, without the search) -->
+                    <div id="projectManual" class="hidden mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 class="text-lg font-semibold">Tell us about the project</h2>
+                            <button id="backToSearchBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black">Search again</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="mProjectName" class="block text-xs font-medium mb-1">Project / building name *</label>
+                                <input id="mProjectName" type="text" autocomplete="off" placeholder="e.g. Creek Vista" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="mArea" class="block text-xs font-medium mb-1">Area / community *</label>
+                                <input id="mArea" type="text" autocomplete="off" placeholder="e.g. Dubai Creek Harbour" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="mDeveloper" class="block text-xs font-medium mb-1">Developer (if known)</label>
+                                <input id="mDeveloper" type="text" autocomplete="off" placeholder="e.g. Emaar, Nakheel, Sobha" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-medium mb-1.5">Property type *</span>
+                            <div class="grid grid-cols-3 gap-2" data-type-group="manual"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 2: Unit -->
+                <section data-step="unit" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Tell us about your unit</h1>
+                    <p id="unitIntro" class="text-sm text-vnGray mt-1.5"></p>
+
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Property type</span>
+                            <div class="grid grid-cols-3 gap-2" data-type-group="unit"></div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-baseline justify-between gap-2 mb-2">
+                                <span class="text-xs uppercase tracking-wider text-vnGray font-medium">Bedrooms</span>
+                                <span id="bedHint" class="text-xs text-vnGray"></span>
+                            </div>
+                            <div id="bedChips" class="flex flex-wrap gap-2" role="radiogroup" aria-label="Bedrooms"></div>
+                            <p class="text-xs text-vnGray mt-2">Count a maid's room, driver's room, majlis or study as a bedroom.</p>
+                        </div>
+
+                        <div id="bathBlock">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <span class="block text-xs uppercase tracking-wider text-vnGray font-medium">Bathrooms</span>
+                                    <span id="bathHint" class="text-xs text-vnGray"></span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="bathMinus" type="button" aria-label="Fewer bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
+                                    <span id="bathValue" class="w-8 text-center font-urbanist font-bold text-xl" aria-live="polite">2</span>
+                                    <button id="bathPlus" type="button" aria-label="More bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
+                                </div>
+                            </div>
+                            <p class="text-xs text-vnGray mt-2">Count any room with plumbing, including a powder room.</p>
+                        </div>
+
+                        <div id="customQuoteCard" class="hidden bg-neutral-900 text-white rounded-2xl p-6 text-center space-y-3">
+                            <h3 class="text-xl font-semibold">Contact us for pricing</h3>
+                            <p class="text-sm text-neutral-300 max-w-md mx-auto">Homes with 6 or more bedrooms, luxury homes and homes over 5,000 sq ft get a custom quote.</p>
+                            <a href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20Luxury%20Home%20inspection." target="_blank" rel="noopener" class="inline-flex bg-white text-black px-6 py-3 rounded-xl font-medium text-sm hover:bg-neutral-200 transition">Chat on WhatsApp</a>
+                        </div>
+
+                        <div id="unitRest" class="space-y-6">
+                            <div>
+                                <label for="unitNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Unit / villa number *</label>
+                                <input id="unitNumber" type="text" autocomplete="off" placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+
+                            <label for="recheckInput" id="recheckCard" class="border border-neutral-200 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-black transition">
+                                <input id="recheckInput" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
+                                <span class="flex-1">
+                                    <span class="flex items-start justify-between gap-2">
+                                        <span class="font-urbanist font-semibold text-sm">Add a Re-Check</span>
+                                        <span id="recheckPrice" class="text-xs font-semibold text-vnDarkGray whitespace-nowrap">+299 AED</span>
+                                    </span>
+                                    <span class="block text-xs text-vnGray mt-1.5 leading-relaxed">One return visit within 90 days to confirm the developer's repairs, with an updated report.</span>
+                                </span>
+                            </label>
+
+                            <p class="text-xs text-vnGray">Luxury home or over 5,000 sq ft? <a class="underline underline-offset-2 hover:text-black" href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20Luxury%20Home%20inspection." target="_blank" rel="noopener">Ask for a custom quote</a>.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 3: Date & time -->
+                <section data-step="when" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Pick a date and time</h1>
+                    <p class="text-sm text-vnGray mt-1.5">All times are Dubai time (GST). <span id="durationNote"></span></p>
+
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-4 sm:p-6">
+                        <div id="slotsLoading" class="text-sm text-vnGray py-8 text-center">Loading available dates…</div>
+                        <div id="slotsError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4"></div>
+                        <div id="slotsContainer" class="hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <div class="md:col-span-7">
+                                <div class="flex items-center justify-between mb-3">
+                                    <button id="prevMonthBtn" type="button" class="p-2 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Previous month">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                                    </button>
+                                    <h3 id="calendarMonthLabel" class="font-urbanist font-semibold text-base"></h3>
+                                    <button id="nextMonthBtn" type="button" class="p-2 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Next month">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-7 gap-1 text-center text-[11px] uppercase tracking-wider text-vnGray font-medium mb-2">
+                                    <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                                </div>
+                                <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+                            </div>
+                            <div class="md:col-span-5">
+                                <p id="selectedDateHeading" class="scroll-mt-36 text-xs uppercase tracking-wider text-vnGray font-medium mb-2.5">Available times</p>
+                                <div id="timeList" class="grid grid-cols-2 gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 4: Client -->
+                <section data-step="you" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Your details</h1>
+                    <p class="text-sm text-vnGray mt-1.5">We'll send your confirmation and report here.</p>
+                    <!-- Its own <form> so Safari and Chrome offer AutoFill. Never submitted. -->
+                    <form id="contactForm" autocomplete="on" onsubmit="return false" class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 gap-4">
+                        <div>
+                            <label for="fullName" class="block text-xs font-medium mb-1">Full name *</label>
+                            <input id="fullName" name="name" type="text" autocomplete="name" placeholder="John Smith" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-xs font-medium mb-1">Email *</label>
+                            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@example.com" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-xs font-medium mb-1">Phone / WhatsApp *</label>
+                            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                    </form>
+                </section>
+
+                <!-- STEP 5: Agent (optional) -->
+                <section data-step="agent" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Is an agent involved?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Optional. Add your agent and we'll keep them in the loop, or skip this step.</p>
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="agentName" class="block text-xs font-medium mb-1">Agent name</label>
+                            <div class="relative">
+                                <input id="agentName" type="text" autocomplete="off" placeholder="Agent full name" class="w-full border border-neutral-300 rounded-xl pl-3.5 pr-10 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                                <svg id="agentSpinner" class="hidden absolute right-3 top-3.5 h-4 w-4 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                            </div>
+                            <p id="agentStatus" class="hidden mt-1.5 text-xs text-neutral-500" aria-live="polite"></p>
+                            <div id="agentSuggest" class="hidden mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-sm" role="listbox" aria-label="Matching agents"></div>
+                            <p id="agentLinked" class="hidden mt-1.5 text-xs text-neutral-500"></p>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="agentAgency" class="block text-xs font-medium mb-1">Agency / brokerage</label>
+                            <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="agentEmail" class="block text-xs font-medium mb-1">Agent email</label>
+                            <input id="agentEmail" type="email" autocomplete="off" inputmode="email" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="agentPhone" class="block text-xs font-medium mb-1">Agent phone</label>
+                            <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 6: Access -->
+                <section data-step="access" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Access on the day</h1>
+                    <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</span>
+                            <div id="reasonChips" class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Reason for the report"></div>
+                        </div>
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Is DEWA (electricity &amp; water) on? *</span>
+                            <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="DEWA connected">
+                                <button type="button" data-dewa="true" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Yes, it's on</button>
+                                <button type="button" data-dewa="false" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Not yet</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="accessInstructions" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</label>
+                            <input id="accessInstructions" type="text" autocomplete="off" placeholder="e.g. Key with concierge / NOC ready" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="notes" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Anything else we should know?</label>
+                            <textarea id="notes" rows="3" maxlength="1000" placeholder="e.g. Concerns about damp in the master bathroom, parking instructions…" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 7: Review & pay -->
+                <section data-step="review" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
+                    <div id="reviewList" class="mt-5 bg-white border border-neutral-200 rounded-2xl divide-y divide-neutral-100"></div>
+                    <label class="mt-5 flex items-start gap-3 cursor-pointer text-sm text-vnDarkGray">
+                        <input id="termsAccepted" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
+                        <span>I agree to Vantage North's <a href="/terms" target="_blank" class="underline font-medium text-black">Terms of Service</a> and confirm that the access details are accurate.</span>
+                    </label>
+                    <p class="text-[11px] text-vnGray mt-4 leading-relaxed">Secure checkout by Ziina (Apple Pay, Visa, Mastercard). Instant confirmation and email receipt.</p>
+                </section>
+
+                <div id="stepError" class="hidden mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3.5" role="alert"></div>
+
+                <!-- Navigation: fixed to the bottom on phones (with the price), under the step on desktop -->
+                <div id="navBar" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-neutral-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] safe-bottom lg:static lg:mt-6 lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
+                    <div id="mobileSummary" class="hidden lg:hidden max-h-[50vh] overflow-y-auto px-4 pt-4 pb-2 border-b border-neutral-100"></div>
+                    <button id="mobileSummaryToggle" type="button" aria-expanded="false" aria-controls="mobileSummary" class="lg:hidden w-full flex items-center justify-between gap-3 px-4 pt-3 pb-2 text-left">
+                        <span class="min-w-0">
+                            <span id="mobileSummaryLine" class="block text-xs text-vnGray truncate">Booking summary</span>
+                            <span class="text-sm font-medium inline-flex items-center gap-1">View summary
+                                <svg id="mobileSummaryChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                            </span>
+                        </span>
+                        <span id="mobileTotal" class="font-urbanist font-bold text-xl whitespace-nowrap">899 AED</span>
+                    </button>
+                    <div class="flex gap-2 px-4 pb-1 pt-1 lg:p-0">
+                        <button id="backBtn" type="button" class="px-5 py-3.5 rounded-xl border border-neutral-300 font-medium text-sm hover:border-black transition">Back</button>
+                        <button id="nextBtn" type="button" class="flex-1 bg-black text-white py-3.5 px-5 rounded-xl font-medium text-sm hover:bg-neutral-800 transition disabled:opacity-40 disabled:cursor-not-allowed">Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary (desktop) -->
+            <aside class="hidden lg:block lg:col-span-4 lg:sticky lg:top-36 bg-white border border-neutral-200 rounded-2xl p-6 space-y-5">
+                <h2 class="text-lg font-semibold border-b border-neutral-100 pb-3">Booking summary</h2>
+                <div id="summaryRows"></div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+    (function () {
+        const PRICING = window.VN_PRICING;
+        const CUSTOM_QUOTE_BEDS = 6;
+        const STORE_KEY = 'vn_new_booking_v1';
+        const HOME_TYPES = ['Apartment', 'Townhouse', 'Villa'];
+        const REASONS = [
+            ['Handover', 'Handover (new build)'],
+            ['Secondary purchase', 'Secondary purchase'],
+            ['Move in', 'Move in'],
+            ['Move out', 'Move out'],
+            ['Post-renovation', 'Post-renovation'],
+            ['Before DLP ends', 'Before the DLP ends'],
+            ['Rental property check', 'Rental property check'],
+            ['Before selling', 'Before selling'],
+        ];
+        const STEPS = [
+            { key: 'project', title: 'Your project' },
+            { key: 'unit', title: 'Your unit' },
+            { key: 'when', title: 'Date & time' },
+            { key: 'you', title: 'Your details' },
+            { key: 'agent', title: 'Agent (optional)' },
+            { key: 'access', title: 'Access' },
+            { key: 'review', title: 'Review & pay' },
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const aed = (n) => `${Number(n).toLocaleString('en-US')} AED`;
+
+        // ---------- State (saved in this browser so a refresh keeps the entries) ----------
+        const S = {
+            step: 0,
+            project: null,          // picked from the search: { id, name, area, developer, propertyType, photoUrl }
+            manual: false,          // "I can't find my project"
+            mName: '', mArea: '', mDeveloper: '',
+            homeType: null,         // Apartment | Townhouse | Villa
+            studio: false,
+            bedrooms: null, bathrooms: null,
+            recheck: false,
+            unitNumber: '',
+            slot: null, slotDate: null,
+            fullName: '', email: '', phone: '',
+            agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '', agentLinkedText: '',
+            reason: 'Handover', dewa: null, access: '', notes: '',
+            terms: false,
+            pendingRef: null,       // set when we hand over to the payment page
+        };
+        const FRESH = JSON.parse(JSON.stringify(S));
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+            if (saved && typeof saved === 'object') Object.keys(S).forEach((k) => { if (k in saved) S[k] = saved[k]; });
+        } catch {}
+        const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} };
+
+        // ?reason=… preselects the reason, as on /book
+        (function () {
+            const r = (new URLSearchParams(location.search).get('reason') || '').toLowerCase();
+            const hit = REASONS.find(([v]) => v.toLowerCase() === r);
+            if (hit) S.reason = hit[0];
+        })();
+
+        // ---------- Pricing (same rules as /book; the server recalculates) ----------
+        const priceType = () => (S.homeType === 'Apartment' && S.studio ? 'Studio' : S.homeType);
+        const customQuote = () => S.bedrooms != null && S.bedrooms >= CUSTOM_QUOTE_BEDS;
+        function quote() {
+            const t = priceType();
+            const cfg = t && PRICING[t];
+            if (!cfg || customQuote()) return null;
+            const beds = t === 'Studio' ? 0 : (S.bedrooms ?? cfg.includedBeds);
+            const baths = t === 'Studio' ? 1 : (S.bathrooms ?? cfg.includedBaths);
+            const extra = Math.max(0, beds - cfg.includedBeds) + Math.max(0, baths - cfg.includedBaths);
+            const base = cfg.base + extra * cfg.extraRoom;
+            const recheckAed = S.recheck ? cfg.recheck : 0;
+            return { type: t, beds, baths, base, recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
+                     label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
+        }
+        function setHomeType(t, { reset = true } = {}) {
+            if (!HOME_TYPES.includes(t)) return;
+            const changed = S.homeType !== t;
+            S.homeType = t;
+            if (t !== 'Apartment') S.studio = false;
+            if (changed && reset) {
+                const cfg = PRICING[t];
+                S.bedrooms = cfg.includedBeds;
+                S.bathrooms = cfg.includedBaths;
+                S.studio = false;
+            }
+        }
+
+        const projectName = () => (S.manual ? S.mName.trim() : S.project?.name || '');
+        const projectArea = () => (S.manual ? S.mArea.trim() : S.project?.area || '');
+        const projectDeveloper = () => (S.manual ? S.mDeveloper.trim() : S.project?.developer || '');
+        const sizeText = () => {
+            const q = quote();
+            if (!S.homeType) return '';
+            if (customQuote()) return `${S.homeType}, ${CUSTOM_QUOTE_BEDS}+ bed`;
+            if (!q) return S.homeType;
+            return q.type === 'Studio' ? 'Studio apartment, 1 bath' : `${q.type}, ${q.beds} bed, ${q.baths} bath`;
+        };
+
+        // ---------- Formatting ----------
+        const fmtTime = (iso) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
+        const fmtDateTime = (iso) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
+        const fmtHeading = (d) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00+04:00`));
+
+        // ---------- Validation per step ----------
+        const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+        function stepError(key) {
+            switch (key) {
+                case 'project':
+                    if (S.manual) {
+                        if (!S.mName.trim() || !S.mArea.trim()) return 'Please add the project name and area.';
+                        if (!S.homeType) return 'Please choose the property type.';
+                        return '';
+                    }
+                    return S.project ? '' : 'Please search for your project, or tap "I can\'t find my project".';
+                case 'unit':
+                    if (!S.homeType) return 'Please choose the property type.';
+                    if (customQuote()) return 'Homes with 6 or more bedrooms need a custom quote. Please chat with us on WhatsApp.';
+                    if (!S.unitNumber.trim()) return 'Please add your unit or villa number.';
+                    return '';
+                case 'when': return S.slot ? '' : 'Please pick a date and time.';
+                case 'you':
+                    if (!S.fullName.trim()) return 'Please add your full name.';
+                    if (!emailOk(S.email.trim())) return 'Please add a valid email address.';
+                    if (S.phone.replace(/\D/g, '').length < 7) return 'Please add your phone number.';
+                    return '';
+                case 'agent':
+                    if (!S.agentId && S.agentEmail.trim() && !emailOk(S.agentEmail.trim())) return "The agent's email doesn't look right.";
+                    return '';
+                case 'access':
+                    if (S.dewa === null) return 'Please tell us whether DEWA is on.';
+                    if (!S.access.trim()) return 'Please tell us how we get into the property.';
+                    return '';
+                case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
+            }
+            return '';
+        }
+        // A saved step is only reopened if every step before it is still complete.
+        function firstIncomplete() {
+            for (let i = 0; i < STEPS.length - 1; i++) if (stepError(STEPS[i].key)) return i;
+            return STEPS.length - 1;
+        }
+
+        // ---------- Summary (desktop panel and phone sheet) ----------
+        function summaryHtml() {
+            const q = quote();
+            const row = (label, value, cls = '') => `<div class="flex justify-between gap-3 py-1.5"><span class="text-vnGray shrink-0">${label}</span><span class="font-medium text-right ${cls}">${value}</span></div>`;
+            const name = projectName();
+            const photo = !S.manual && S.project?.photoUrl;
+            let html = '';
+            if (name) {
+                html += `<div class="flex items-center gap-3 pb-3 mb-1 border-b border-neutral-100">
+                    ${photo ? `<img src="${esc(photo)}" alt="" class="w-14 h-14 rounded-lg object-cover bg-neutral-100 shrink-0" onerror="this.remove()">` : ''}
+                    <div class="min-w-0"><div class="font-urbanist font-semibold truncate">${esc(name)}${S.unitNumber.trim() ? `, ${esc(S.unitNumber.trim())}` : ''}</div>
+                    <div class="text-xs text-vnGray truncate">${esc(projectArea())}</div></div></div>`;
+            }
+            html += '<div class="text-sm">';
+            html += row('Property', S.homeType ? esc(sizeText()) : '<span class="text-neutral-400">Not chosen yet</span>');
+            if (q) {
+                html += row('Initial Inspection', aed(q.base));
+                if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
+            }
+            html += row('Thermal &amp; moisture testing', 'Included', 'text-emerald-600');
+            html += row('Date &amp; time', S.slot ? esc(fmtDateTime(S.slot)) : 'Not picked yet', S.slot ? '' : 'text-neutral-400');
+            if (S.slot) html += row('Inspector', 'Andy Hopkins 🇦🇺');
+            html += '</div>';
+            html += `<div class="border-t border-neutral-200 mt-3 pt-3 flex items-baseline justify-between">
+                <span class="text-sm text-vnGray">Total</span>
+                <span class="text-2xl font-urbanist font-bold">${q ? aed(q.total) : customQuote() ? 'On request' : '—'}</span></div>`;
+            return html;
+        }
+        function renderSummary() {
+            const html = summaryHtml();
+            $('summaryRows').innerHTML = html;
+            $('mobileSummary').innerHTML = html;
+            const q = quote();
+            $('mobileTotal').textContent = q ? aed(q.total) : customQuote() ? 'On request' : '—';
+            const bits = [projectName(), S.homeType ? sizeText() : '', S.slot ? fmtDateTime(S.slot) : ''].filter(Boolean);
+            $('mobileSummaryLine').textContent = bits.join(' · ') || 'Booking summary';
+        }
+        $('mobileSummaryToggle').addEventListener('click', () => {
+            const open = $('mobileSummary').classList.toggle('hidden') === false;
+            $('mobileSummaryToggle').setAttribute('aria-expanded', String(open));
+            $('mobileSummaryChevron').style.transform = open ? 'rotate(180deg)' : '';
+        });
+
+        // ---------- Steps ----------
+        function showError(msg) {
+            const el = $('stepError');
+            el.textContent = msg || '';
+            el.classList.toggle('hidden', !msg);
+        }
+        function goTo(i, { scroll = true } = {}) {
+            S.step = Math.max(0, Math.min(STEPS.length - 1, i));
+            save();
+            showError('');
+            document.querySelectorAll('[data-step]').forEach((el) => el.classList.toggle('hidden', el.dataset.step !== STEPS[S.step].key));
+            const n = S.step + 1;
+            $('progressLabel').textContent = `Step ${n} of ${STEPS.length} · ${STEPS[S.step].title}`;
+            $('progressNext').textContent = STEPS[S.step + 1] ? `Next: ${STEPS[S.step + 1].title}` : '';
+            $('progressFill').style.width = `${Math.round((n / STEPS.length) * 100)}%`;
+            $('progressBar').setAttribute('aria-valuenow', String(n));
+            $('backBtn').classList.toggle('hidden', S.step === 0);
+            renderStep();
+            renderNav();
+            renderSummary();
+            if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function renderNav() {
+            const key = STEPS[S.step].key;
+            const btn = $('nextBtn');
+            if (key === 'review') {
+                const q = quote();
+                btn.textContent = q ? `Pay ${aed(q.total)}` : 'Pay';
+            } else if (key === 'agent') {
+                btn.textContent = (S.agentId || S.agentName.trim()) ? 'Continue' : 'Skip';
+            } else {
+                btn.textContent = 'Continue';
+            }
+            btn.disabled = key === 'unit' && customQuote();
+            // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
+            btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
+        }
+        function renderStep() {
+            const key = STEPS[S.step].key;
+            if (key === 'project') renderProjectStep();
+            if (key === 'unit') renderUnitStep();
+            if (key === 'when') ensureSlots();
+            if (key === 'you') { $('fullName').value = S.fullName; $('email').value = S.email; $('phone').value = S.phone; }
+            if (key === 'agent') renderAgentStep();
+            if (key === 'access') renderAccessStep();
+            if (key === 'review') renderReview();
+        }
+        $('backBtn').addEventListener('click', () => goTo(S.step - 1));
+        $('nextBtn').addEventListener('click', () => {
+            const key = STEPS[S.step].key;
+            const err = stepError(key);
+            if (err) return showError(err);
+            if (key === 'review') return pay();
+            goTo(S.step + 1);
+        });
+
+        // ---------- Step 1: project search ----------
+        function typeButtons(group) {
+            const box = document.querySelector(`[data-type-group="${group}"]`);
+            box.innerHTML = HOME_TYPES.map((t) => `<button type="button" data-type="${t}" aria-pressed="${S.homeType === t}" class="chip border border-neutral-300 rounded-xl px-2 py-3 text-sm font-medium hover:border-black">${t}</button>`).join('');
+            box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                setHomeType(b.dataset.type);
+                save();
+                typeButtons(group);
+                if (group === 'unit') renderUnitStep();
+                renderNav();
+                renderSummary();
+            }));
+        }
+        function renderProjectStep() {
+            const picked = !S.manual && S.project;
+            $('projectSearchBox').classList.toggle('hidden', S.manual || Boolean(picked));
+            $('projectManual').classList.toggle('hidden', !S.manual);
+            $('projectPicked').classList.toggle('hidden', !picked);
+            if (S.manual) {
+                $('mProjectName').value = S.mName; $('mArea').value = S.mArea; $('mDeveloper').value = S.mDeveloper;
+                typeButtons('manual');
+            }
+            if (picked) {
+                const p = S.project;
+                $('projectPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl overflow-hidden">
+                    ${cardImage(p, 'h-40 sm:h-48')}
+                    <div class="p-4 flex items-start justify-between gap-3">
+                        <div class="min-w-0"><div class="font-urbanist font-semibold text-lg">${esc(p.name)}</div>
+                        <div class="text-sm text-vnGray">${esc([p.area, p.developer].filter(Boolean).join(' · '))}</div></div>
+                        <button id="changeProjectBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Change</button>
+                    </div></div>`;
+                $('changeProjectBtn').addEventListener('click', () => {
+                    S.project = null; save();
+                    renderProjectStep(); renderNav(); renderSummary();
+                    $('projectQuery').focus();
+                });
+            }
+        }
+        function cardImage(p, size) {
+            const badge = p.propertyType ? `<span class="absolute top-2 left-2 text-[11px] font-medium bg-white/90 text-black px-2 py-0.5 rounded-full">${esc(p.propertyType)}</span>` : '';
+            const placeholder = `<div class="absolute inset-0 flex items-center justify-center text-neutral-300"><svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg></div>`;
+            return `<div class="relative ${size} bg-neutral-100">${placeholder}${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : ''}${badge}</div>`;
+        }
+        (function projectSearch() {
+            const input = $('projectQuery');
+            const results = $('projectResults');
+            const status = $('projectStatus');
+            let timer = null, lastQ = '', list = [];
+            const setStatus = (t) => { status.textContent = t; };
+            function render() {
+                results.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
+                    ${cardImage(p, 'h-32')}
+                    <div class="p-3.5"><div class="font-urbanist font-semibold">${esc(p.name)}</div>
+                    <div class="text-xs text-vnGray mt-0.5">${esc([p.area, p.developer].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>
+                </button>`).join('');
+                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(list[Number(b.dataset.i)])));
+            }
+            function pick(p) {
+                S.project = p;
+                S.manual = false;
+                if (p.propertyType) setHomeType(p.propertyType);
+                save();
+                renderSummary();
+                goTo(1);
+            }
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                $('projectSpinner').classList.add('hidden');
+                if (q.length < 3) { lastQ = ''; list = []; render(); return setStatus('Type at least 3 letters.'); }
+                $('projectSpinner').classList.remove('hidden');
+                setStatus('Searching projects…');
+                timer = setTimeout(async () => {
+                    if (q === lastQ) { $('projectSpinner').classList.add('hidden'); return; }
+                    lastQ = q;
+                    try {
+                        const res = await fetch('/api/project-suggest?cards=1&q=' + encodeURIComponent(q));
+                        const data = await res.json();
+                        if (input.value.trim() !== q) return;   // a newer search is running
+                        list = data.projects || [];
+                        setStatus(list.length ? 'Tap your project.' : 'No match yet. Check the spelling, or tap "I can\'t find my project".');
+                    } catch {
+                        if (input.value.trim() !== q) return;
+                        list = [];
+                        setStatus('Search is not working just now. Tap "I can\'t find my project" to carry on.');
+                    }
+                    $('projectSpinner').classList.add('hidden');
+                    render();
+                }, 250);
+            });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            $('notFoundBtn').addEventListener('click', () => {
+                S.manual = true;
+                S.project = null;
+                if (!S.mName && input.value.trim()) S.mName = input.value.trim();
+                save();
+                renderProjectStep(); renderNav(); renderSummary();
+                $('mProjectName').focus();
+            });
+            $('backToSearchBtn').addEventListener('click', () => {
+                S.manual = false; save();
+                renderProjectStep(); renderNav(); renderSummary();
+                input.focus();
+            });
+            [['mProjectName', 'mName'], ['mArea', 'mArea'], ['mDeveloper', 'mDeveloper']].forEach(([id, k]) => {
+                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderSummary(); });
+            });
+        })();
+
+        // ---------- Step 2: unit ----------
+        function renderUnitStep() {
+            typeButtons('unit');
+            const name = projectName();
+            $('unitIntro').textContent = name ? `At ${name}${projectArea() ? ', ' + projectArea() : ''}.` : '';
+            const has = Boolean(S.homeType);
+            $('bedChips').parentElement.classList.toggle('hidden', !has);
+            $('bathBlock').classList.toggle('hidden', !has || customQuote());
+            $('customQuoteCard').classList.toggle('hidden', !customQuote());
+            $('unitRest').classList.toggle('hidden', !has || customQuote());
+            if (!has) return;
+
+            const cfg = PRICING[S.homeType];
+            const t = priceType();
+            const chips = [];
+            if (S.homeType === 'Apartment') chips.push({ v: 'studio', label: 'Studio' });
+            for (let b = cfg.minBeds; b <= cfg.maxBeds; b++) chips.push({ v: String(b), label: String(b) });
+            chips.push({ v: '6', label: '6+' });
+            const current = t === 'Studio' ? 'studio' : String(Math.min(S.bedrooms ?? cfg.includedBeds, CUSTOM_QUOTE_BEDS));
+            $('bedChips').innerHTML = chips.map((c) => `<button type="button" role="radio" aria-checked="${c.v === current}" data-v="${c.v}" class="chip min-w-[3.25rem] border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">${c.label}</button>`).join('');
+            $('bedChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                if (b.dataset.v === 'studio') { S.studio = true; S.bedrooms = 0; S.bathrooms = 1; }
+                else {
+                    if (S.studio) S.bathrooms = cfg.includedBaths;
+                    S.studio = false; S.bedrooms = Number(b.dataset.v);
+                }
+                save(); renderUnitStep(); renderNav(); renderSummary();
+            }));
+            const pc = PRICING[t];
+            $('bedHint').textContent = t === 'Studio' ? 'Studio: 699 AED' : `${pc.includedBeds} included, +${pc.extraRoom} AED each extra`;
+            if (t === 'Studio') S.bathrooms = 1;
+            S.bathrooms = Math.max(pc.minBaths, Math.min(pc.maxBaths, S.bathrooms ?? pc.includedBaths));
+            $('bathValue').textContent = S.bathrooms;
+            $('bathHint').textContent = t === 'Studio' ? 'Studios have 1 bathroom' : `${pc.includedBaths} included, +${pc.extraRoom} AED each extra`;
+            $('bathMinus').disabled = S.bathrooms <= pc.minBaths;
+            $('bathPlus').disabled = S.bathrooms >= pc.maxBaths;
+            const q = quote();
+            if (q) $('recheckPrice').textContent = `+${aed(q.recheckPrice)}`;
+            $('recheckInput').checked = S.recheck;
+            $('recheckCard').classList.toggle('border-black', S.recheck);
+            $('unitNumber').value = S.unitNumber;
+        }
+        $('bathMinus').addEventListener('click', () => { S.bathrooms -= 1; save(); renderUnitStep(); renderSummary(); });
+        $('bathPlus').addEventListener('click', () => { S.bathrooms += 1; save(); renderUnitStep(); renderSummary(); });
+        $('recheckInput').addEventListener('change', (e) => { S.recheck = e.target.checked; save(); renderUnitStep(); renderSummary(); });
+        $('unitNumber').addEventListener('input', (e) => { S.unitNumber = e.target.value; save(); renderSummary(); });
+
+        // ---------- Step 3: calendar (same /api/slots as /book) ----------
+        const cal = { key: null, slotsByDate: {}, year: null, month: null, loading: false };
+        function slotKey() { const q = quote(); return q ? `${q.type}:${q.beds}` : null; }
+        async function ensureSlots() {
+            const key = slotKey();
+            if (!key) return;
+            const mins = (q => (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 2 : q.type === 'Apartment' ? 3 : 4)(quote());
+            $('durationNote').textContent = `Your inspection takes about ${mins} hours.`;
+            if (cal.key === key && !cal.loading) return renderCalendar(), renderTimes();
+            cal.key = key; cal.loading = true;
+            $('slotsLoading').classList.remove('hidden');
+            $('slotsError').classList.add('hidden');
+            $('slotsContainer').classList.add('hidden');
+            try {
+                const q = quote();
+                const res = await fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not load available times.');
+                if (cal.key !== key) return;
+                cal.slotsByDate = data.slots || {};
+                const dates = Object.keys(cal.slotsByDate).filter((d) => (cal.slotsByDate[d] || []).length).sort();
+                $('slotsLoading').classList.add('hidden');
+                if (!dates.length) {
+                    $('slotsError').textContent = 'No available times in the next 14 days. Please chat with us on WhatsApp for urgent bookings.';
+                    $('slotsError').classList.remove('hidden');
+                    return;
+                }
+                // Keep a saved time only if it is still open
+                const stillOpen = S.slot && (cal.slotsByDate[S.slotDate] || []).some((s) => s.start === S.slot);
+                if (!stillOpen) { S.slot = null; S.slotDate = dates[0]; save(); renderSummary(); }
+                const [y, m] = S.slotDate.split('-').map(Number);
+                cal.year = y; cal.month = m - 1;
+                renderCalendar(); renderTimes();
+                $('slotsContainer').classList.remove('hidden');
+            } catch (err) {
+                $('slotsLoading').classList.add('hidden');
+                $('slotsError').textContent = err.message;
+                $('slotsError').classList.remove('hidden');
+                cal.key = null;
+            } finally {
+                cal.loading = false;
+            }
+        }
+        function renderCalendar() {
+            if (cal.year == null) return;
+            const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            $('calendarMonthLabel').textContent = `${months[cal.month]} ${cal.year}`;
+            const first = new Date(Date.UTC(cal.year, cal.month, 1));
+            const offset = (first.getUTCDay() + 6) % 7;
+            const days = new Date(Date.UTC(cal.year, cal.month + 1, 0)).getUTCDate();
+            let html = '';
+            for (let i = 0; i < offset; i++) html += '<div class="h-11"></div>';
+            for (let d = 1; d <= days; d++) {
+                const ds = `${cal.year}-${String(cal.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const open = (cal.slotsByDate[ds] || []).length > 0;
+                const sel = ds === S.slotDate;
+                html += open
+                    ? `<button type="button" data-date="${ds}" class="h-11 rounded-lg text-sm font-medium transition ${sel ? 'bg-black text-white font-semibold' : 'bg-neutral-100 hover:bg-neutral-200'}">${d}</button>`
+                    : `<div class="h-11 flex items-center justify-center text-sm text-neutral-300 select-none">${d}</div>`;
+            }
+            $('calendarGrid').innerHTML = html;
+            $('calendarGrid').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                S.slotDate = b.dataset.date; S.slot = null; save();
+                renderCalendar(); renderTimes(); renderSummary();
+                // On phones the times sit under the calendar
+                if (window.innerWidth < 768) $('selectedDateHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }));
+        }
+        function renderTimes() {
+            $('selectedDateHeading').textContent = S.slotDate ? fmtHeading(S.slotDate) : 'Available times';
+            const slots = cal.slotsByDate[S.slotDate] || [];
+            $('timeList').innerHTML = slots.map((s) => `<button type="button" data-start="${esc(s.start)}" class="px-3 py-3 rounded-xl border text-sm font-medium transition ${s.start === S.slot ? 'bg-black text-white border-black' : 'bg-white border-neutral-200 hover:border-black'}">${fmtTime(s.start)}</button>`).join('');
+            $('timeList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                S.slot = b.dataset.start; save();
+                renderTimes(); renderSummary(); showError('');
+            }));
+        }
+        $('prevMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (--cal.month < 0) { cal.month = 11; cal.year--; } renderCalendar(); });
+        $('nextMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (++cal.month > 11) { cal.month = 0; cal.year++; } renderCalendar(); });
+
+        // ---------- Step 4: client ----------
+        [['fullName', 'fullName'], ['email', 'email'], ['phone', 'phone']].forEach(([id, k]) => {
+            $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
+            $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); });   // AutoFill
+        });
+
+        // ---------- Step 5: agent (same /api/agent-suggest as /book) ----------
+        const agentLockable = ['agentAgency', 'agentEmail', 'agentPhone'];
+        function renderAgentStep() {
+            $('agentName').value = S.agentName;
+            $('agentAgency').value = S.agentAgency;
+            $('agentEmail').value = S.agentEmail;
+            $('agentPhone').value = S.agentPhone;
+            agentLockable.forEach((id) => {
+                $(id).readOnly = Boolean(S.agentId);
+                $(id).classList.toggle('bg-neutral-100', Boolean(S.agentId));
+                $(id).classList.toggle('text-neutral-500', Boolean(S.agentId));
+            });
+            $('agentLinked').textContent = S.agentLinkedText;
+            $('agentLinked').classList.toggle('hidden', !S.agentId);
+        }
+        (function agentSearch() {
+            const nameEl = $('agentName'), box = $('agentSuggest');
+            let timer = null, lastQ = '';
+            const setStatus = (t) => { $('agentStatus').textContent = t || ''; $('agentStatus').classList.toggle('hidden', !t); };
+            const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
+            function render(list) {
+                if (!list.length) return hide();
+                box.innerHTML = '<p class="px-2 pb-1 text-xs text-neutral-500">Did you mean</p>' + list.map((a, i) =>
+                    `<button type="button" data-i="${i}" role="option" class="w-full text-left px-2 py-2 rounded-lg hover:bg-white focus:bg-white focus:outline-none">
+                        <span class="font-medium text-black">${esc(a.name)}</span>${a.agency ? `<span class="text-neutral-500"> · ${esc(a.agency)}</span>` : ''}</button>`).join('');
+                box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                    const a = list[Number(b.dataset.i)];
+                    // Email and phone are shown masked; the full details stay on file server-side.
+                    Object.assign(S, { agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: a.emailHint || '', agentPhone: a.phoneHint || '',
+                        agentLinkedText: 'Linked to ' + a.name + (a.agency ? ', ' + a.agency : '') });
+                    save(); setStatus(''); hide(); renderAgentStep(); renderNav();
+                }));
+                box.classList.remove('hidden');
+            }
+            nameEl.addEventListener('input', () => {
+                if (S.agentId) Object.assign(S, { agentId: '', agentAgency: '', agentEmail: '', agentPhone: '', agentLinkedText: '' });
+                S.agentName = nameEl.value; save(); renderAgentStep(); renderNav();
+                clearTimeout(timer);
+                const q = nameEl.value.trim();
+                if (q.length < 3) { lastQ = ''; $('agentSpinner').classList.add('hidden'); setStatus(''); return hide(); }
+                if (q !== lastQ) { $('agentSpinner').classList.remove('hidden'); setStatus('Searching saved agents…'); }
+                timer = setTimeout(async () => {
+                    if (q === lastQ) return;
+                    lastQ = q;
+                    try {
+                        const res = await fetch('/api/agent-suggest?q=' + encodeURIComponent(q));
+                        const data = await res.json();
+                        if (nameEl.value.trim() !== q) return;
+                        const list = data.suggestions || [];
+                        $('agentSpinner').classList.add('hidden');
+                        setStatus(list.length ? '' : 'No saved agent found. Just add their details below.');
+                        render(list);
+                    } catch {
+                        if (nameEl.value.trim() === q) { $('agentSpinner').classList.add('hidden'); setStatus(''); hide(); }
+                    }
+                }, 250);
+            });
+            nameEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+            document.addEventListener('click', (e) => { if (!box.contains(e.target) && e.target !== nameEl) hide(); });
+            [['agentAgency', 'agentAgency'], ['agentEmail', 'agentEmail'], ['agentPhone', 'agentPhone']].forEach(([id, k]) => {
+                $(id).addEventListener('input', (e) => { if (!S.agentId) { S[k] = e.target.value; save(); } });
+            });
+        })();
+
+        // ---------- Step 6: access ----------
+        function renderAccessStep() {
+            $('reasonChips').innerHTML = REASONS.map(([v, label]) => `<button type="button" role="radio" aria-checked="${S.reason === v}" data-v="${esc(v)}" class="chip text-left border border-neutral-300 rounded-xl px-3.5 py-3 text-sm font-medium hover:border-black">${esc(label)}</button>`).join('');
+            $('reasonChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { S.reason = b.dataset.v; save(); renderAccessStep(); }));
+            document.querySelectorAll('[data-dewa]').forEach((b) => b.setAttribute('aria-checked', String(S.dewa !== null && String(S.dewa) === b.dataset.dewa)));
+            $('accessInstructions').value = S.access;
+            $('notes').value = S.notes;
+        }
+        document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
+        $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
+        $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
+
+        // ---------- Step 7: review & pay ----------
+        function renderReview() {
+            const q = quote();
+            const reasonLabel = (REASONS.find(([v]) => v === S.reason) || [, S.reason])[1];
+            const block = (title, stepKey, lines) => `<div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+                <div class="min-w-0"><div class="text-xs uppercase tracking-wider text-vnGray font-medium mb-1">${title}</div>
+                ${lines.filter(Boolean).map((l) => `<div class="text-sm break-words">${l}</div>`).join('')}</div>
+                <button type="button" data-edit="${stepKey}" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Edit</button></div>`;
+            $('reviewList').innerHTML = [
+                block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), projectDeveloper() ? esc(projectDeveloper()) : '']),
+                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText()), q ? esc(q.label) : '']),
+                block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
+                block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
+                block('Agent', 'agent', S.agentName.trim() ? [esc(S.agentName.trim()), esc(S.agentAgency.trim())] : ['<span class="text-vnGray">No agent</span>']),
+                block('Access', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+            ].join('');
+            $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(STEPS.findIndex((s) => s.key === b.dataset.edit))));
+            $('termsAccepted').checked = S.terms;
+        }
+        $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); });
+
+        async function pay() {
+            // Every earlier step must still be complete (e.g. after editing)
+            const bad = firstIncomplete();
+            if (bad < STEPS.length - 1) { goTo(bad); return showError(stepError(STEPS[bad].key)); }
+            const q = quote();
+            const payload = {
+                propertyType: q.type,
+                bedrooms: q.beds,
+                bathrooms: q.baths,
+                packageType: S.recheck ? 'initial_recheck' : 'initial',
+                recheck: S.recheck,
+                scheduledStart: S.slot,
+                fullName: S.fullName.trim(),
+                email: S.email.trim(),
+                phone: S.phone.trim(),
+                projectId: S.manual ? null : S.project?.id || null,
+                projectName: projectName(),
+                areaCommunity: projectArea() || 'Not specified',
+                unitNumber: S.unitNumber.trim(),
+                developer: projectDeveloper(),
+                inspectionPurpose: S.reason,
+                dewaConnected: Boolean(S.dewa),
+                accessInstructions: S.access.trim(),
+                agentId: S.agentId || null,
+                agentName: S.agentName.trim(),
+                agentAgency: S.agentAgency.trim(),
+                agentEmail: S.agentId ? '' : S.agentEmail.trim(),
+                agentPhone: S.agentId ? '' : S.agentPhone.trim(),
+                // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
+                notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
+                termsAccepted: S.terms,
+                returnPath: '/new-booking',
+            };
+            const btn = $('nextBtn');
+            btn.disabled = true;
+            btn.textContent = 'Preparing checkout…';
+            try {
+                const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (res.status === 409) { S.slot = null; cal.key = null; save(); goTo(STEPS.findIndex((s) => s.key === 'when')); }
+                    throw new Error(data.error || 'Checkout failed. Please try again.');
+                }
+                S.pendingRef = data.bookingReference;
+                save();
+                try {
+                    localStorage.setItem(`vn_intent_${data.bookingReference}`, data.paymentIntentId);
+                    if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
+                } catch {}
+                if (data.embeddedUrl) {
+                    location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl, hosted: data.checkoutUrl, amount: String(data.priceAed || '') })}`;
+                } else {
+                    location.href = data.checkoutUrl;
+                }
+            } catch (err) {
+                showError(err.message);
+                btn.disabled = false;
+                renderNav();
+            }
+        }
+
+        // ---------- Start ----------
+        const params = new URLSearchParams(location.search);
+        let start = Math.min(Number(S.step) || 0, firstIncomplete());
+        if (params.get('cancelled') === '1') {
+            // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
+            $('cancelledBanner').classList.remove('hidden');
+            S.slot = null;
+            start = Math.min(start, STEPS.findIndex((s) => s.key === 'when'));
+            S.pendingRef = null;
+            history.replaceState(null, '', location.pathname);
+        } else if (S.pendingRef) {
+            // Came back after going to payment without cancelling (most likely paid): start a new booking.
+            Object.assign(S, JSON.parse(JSON.stringify(FRESH)));
+            start = 0;
+        }
+        renderSummary();
+        goTo(start, { scroll: false });
+    })();
+    </script>
+</body>
+</html>
