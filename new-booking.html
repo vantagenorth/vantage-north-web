@@ -148,6 +148,10 @@
                         </div>
 
                         <div id="unitRest" class="space-y-6">
+                            <div id="unitAreaBlock" class="hidden">
+                                <label for="unitArea" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Area / community *</label>
+                                <input id="unitArea" type="text" autocomplete="off" placeholder="e.g. Dubai Creek Harbour" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
                             <div>
                                 <label for="unitNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Unit / villa number *</label>
                                 <input id="unitNumber" type="text" autocomplete="off" placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
@@ -361,6 +365,7 @@
             bedrooms: null, bathrooms: null,
             recheck: false,
             unitNumber: '',
+            unitArea: '',           // asked only when the picked project has no area on file
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '', agentLinkedText: '',
@@ -411,7 +416,8 @@
         }
 
         const projectName = () => (S.manual ? S.mName.trim() : S.project?.name || '');
-        const projectArea = () => (S.manual ? S.mArea.trim() : S.project?.area || '');
+        const needsArea = () => !S.manual && S.project && !S.project.area;
+        const projectArea = () => (S.manual ? S.mArea.trim() : S.project?.area || S.unitArea.trim());
         const projectDeveloper = () => (S.manual ? S.mDeveloper.trim() : S.project?.developer || '');
         const sizeText = () => {
             const q = quote();
@@ -440,6 +446,7 @@
                 case 'unit':
                     if (!S.homeType) return 'Please choose the property type.';
                     if (customQuote()) return 'Homes with 6 or more bedrooms need a custom quote. Please chat with us on WhatsApp.';
+                    if (needsArea() && !S.unitArea.trim()) return 'Please add the area or community.';
                     if (!S.unitNumber.trim()) return 'Please add your unit or villa number.';
                     return '';
                 case 'when': return S.slot ? '' : 'Please pick a date and time.';
@@ -624,6 +631,7 @@
             function pick(p) {
                 S.project = p;
                 S.manual = false;
+                S.unitArea = '';
                 if (p.propertyType) setHomeType(p.propertyType);
                 save();
                 renderSummary();
@@ -714,7 +722,10 @@
             $('recheckInput').checked = S.recheck;
             $('recheckCard').classList.toggle('border-black', S.recheck);
             $('unitNumber').value = S.unitNumber;
+            $('unitAreaBlock').classList.toggle('hidden', !needsArea());
+            $('unitArea').value = S.unitArea;
         }
+        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); });
         $('bathMinus').addEventListener('click', () => { S.bathrooms -= 1; save(); renderUnitStep(); renderSummary(); });
         $('bathPlus').addEventListener('click', () => { S.bathrooms += 1; save(); renderUnitStep(); renderSummary(); });
         $('recheckInput').addEventListener('change', (e) => { S.recheck = e.target.checked; save(); renderUnitStep(); renderSummary(); });
@@ -920,7 +931,7 @@
                 phone: S.phone.trim(),
                 projectId: S.manual ? null : S.project?.id || null,
                 projectName: projectName(),
-                areaCommunity: projectArea() || 'Not specified',
+                areaCommunity: projectArea(),
                 unitNumber: S.unitNumber.trim(),
                 developer: projectDeveloper(),
                 inspectionPurpose: S.reason,
