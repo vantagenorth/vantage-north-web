@@ -146,11 +146,23 @@ async function claimBookingStatus(bookingReference, fromStatuses, patch) {
 
 async function insertPayment(payment) {
   if (!isSupabaseConfigured()) return { skipped: true, data: null };
-  const res = await supabaseFetch('payments', {
+  const id = crypto.randomUUID();
+  const post = (row) => supabaseFetch('payments', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ id: crypto.randomUUID(), ...payment }),
+    body: JSON.stringify({ id, ...row }),
   });
+  let res;
+  try {
+    res = await post(payment);
+  } catch (err) {
+    // If the package columns are missing (migration 20261205060000 not applied), save the
+    // payment without them rather than lose it.
+    if (!/package_label|pricing_breakdown/.test(err.message)) throw err;
+    console.warn('payments package columns missing; saving payment without them');
+    const { package_label, pricing_breakdown, ...rest } = payment;
+    res = await post(rest);
+  }
   return { skipped: false, data: Array.isArray(res.data) ? res.data[0] : res.data };
 }
 
