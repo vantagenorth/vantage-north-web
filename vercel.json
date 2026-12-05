@@ -41,6 +41,16 @@
       ],
       "destination": "https://vantagenorth.ae/cancel",
       "permanent": false
+    },
+    {
+      "source": "/new-booking",
+      "destination": "/book",
+      "permanent": false
+    },
+    {
+      "source": "/booking",
+      "destination": "/book",
+      "permanent": false
     }
   ],
   "rewrites": [

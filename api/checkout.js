@@ -45,7 +45,6 @@ module.exports = async function handler(req, res) {
       agentPhone,
       notes,
       termsAccepted,
-      returnPath,
     } = body;
 
     if (!termsAccepted) {
@@ -139,9 +138,7 @@ module.exports = async function handler(req, res) {
     const token = signBookingToken(bookingPayload);
     const siteUrl = getSiteUrl(req);
     const successUrl = `${siteUrl}/booking-confirmation?booking_ref=${encodeURIComponent(bookingReference)}`;
-    // A cancelled payment goes back to the page it came from: /book, or the /new-booking trial.
-    const bookPath = returnPath === '/new-booking' ? '/new-booking' : '/book';
-    const cancelUrl = `${siteUrl}${bookPath}?cancelled=1&booking_ref=${encodeURIComponent(bookingReference)}`;
+    const cancelUrl = `${siteUrl}/book?cancelled=1&booking_ref=${encodeURIComponent(bookingReference)}`;
     const isTest = process.env.ZIINA_TEST_MODE === 'true';
 
     // Create Ziina Payment Intent (no permanent Supabase records until payment is confirmed)

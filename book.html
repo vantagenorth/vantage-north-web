@@ -2,11 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Book a Snagging Inspection in Dubai | Vantage North</title>
     <meta name="description" content="Book your RERA-certified property handover inspection or snagging service in Dubai. Instant pricing, live calendar slots, and secure online payment.">
     <link rel="canonical" href="https://vantagenorth.ae/book">
-    <meta name="theme-color" content="#FAFAFA">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vantagenorth.ae/book">
     <meta property="og:site_name" content="Vantage North">
@@ -17,196 +16,166 @@
     <meta name="twitter:title" content="Book a Snagging Inspection in Dubai | Vantage North">
     <meta name="twitter:description" content="Instant pricing, live calendar slots and secure online payment. Same-day digital report.">
     <meta name="twitter:image" content="https://vantagenorth.ae/assets/og-image.jpg">
+    <meta name="theme-color" content="#FAFAFA">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { background-color: #FAFAFA; color: #000000; font-family: 'Epilogue', sans-serif; }
         h1, h2, h3, h4 { font-family: 'Urbanist', sans-serif; }
-        .option-card { transition: all 0.15s ease; }
-        .option-card.active { border-color: #000000; background-color: #FFFFFF; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .chip { transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+        .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+        .step-panel { animation: stepIn .2s ease; }
+        @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
     </style>
-    <!-- Tailwind, prebuilt (see tailwind.config.js). Kept last so it overrides page styles, as the old CDN did. -->
+    <!-- Tailwind, prebuilt (see tailwind.config.js). -->
     <link rel="stylesheet" href="/assets/site.css">
+    <!-- Same price table as the homepage and /book: window.VN_PRICING. The server recalculates the price at checkout. -->
+    <script src="/pricing.js"></script>
 </head>
 <body class="bg-vnBg text-vnBlack min-h-screen flex flex-col">
 
-    <!-- Header -->
     <header class="w-full border-b border-neutral-200 bg-white sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
             <a href="/" class="flex items-center">
-                <img src="/logo/vantage_north_logo_light.png" alt="Vantage North" class="h-7 w-auto">
+                <img src="/logo/vantage_north_logo_light.png" alt="Vantage North" class="h-6 sm:h-7 w-auto">
             </a>
-            <div class="flex items-center gap-4 text-sm">
-                <a href="https://wa.me/971585565311" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-black transition font-medium">
-                    Got questions?
-                </a>
+            <a href="https://wa.me/971585565311" target="_blank" rel="noopener" class="text-sm px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-black transition font-medium">
+                Got questions?
+            </a>
+        </div>
+        <!-- Progress -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
+            <div class="flex items-center justify-between text-xs text-vnGray mb-1.5">
+                <span id="progressLabel" class="font-medium text-black">Step 1 of 8 · Your project</span>
+                <span id="progressNext" class="hidden sm:inline"></span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="progressBar">
+                <div id="progressFill" class="h-full bg-black rounded-full transition-all duration-300" style="width: 13%"></div>
             </div>
         </div>
     </header>
 
-    <!-- Cancelled Banner -->
     <div id="cancelledBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-sm py-3 px-4 text-center">
-        Your payment was cancelled. Your details are still below — you can select a slot and try again anytime.
+        Your payment was cancelled. Your details are saved. Please pick a time again to continue.
     </div>
 
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 flex-1">
-        <div class="mb-8">
-            <p class="text-xs uppercase tracking-widest text-vnGray font-medium mb-2">RERA-Certified Property Snagging</p>
-            <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Book Your Inspection</h1>
-            <p class="text-vnGray mt-2 max-w-2xl text-sm sm:text-base">
-                Select your property size, choose an available inspection slot, and complete your booking online. Interactive digital report delivered the same day.
-            </p>
-        </div>
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-10 pb-48 lg:pb-12 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-8">
 
-        <!-- Booking Grid -->
-        <div id="bookingLayout" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <!-- Left Form Column -->
-            <div class="lg:col-span-8 space-y-8">
+                <!-- STEP 1: Project -->
+                <section data-step="project" class="step-panel hidden">
+                    <p class="text-xs uppercase tracking-widest text-vnGray font-medium mb-2">Book your inspection</p>
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Which project is the property in?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Search for your building or community.</p>
 
-                <!-- 1. Property & Package -->
-                <section class="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8">
-                    <div class="flex items-center gap-3 mb-6">
-                        <span class="w-7 h-7 rounded-full bg-black text-white text-xs font-semibold flex items-center justify-center">1</span>
-                        <h2 class="text-xl font-semibold">Property Type &amp; Package</h2>
-                    </div>
-
-                    <!-- Property Type (5 options including Studio & Luxury) -->
-                    <label class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Property Type</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6" id="propertyTypeGroup">
-                        <button type="button" data-type="Studio" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
-                            <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"></path></svg>
-                            <div class="font-urbanist font-semibold text-sm sm:text-base">Studio</div>
-                            <div class="text-xs text-vnGray mt-0.5">From 699 AED</div>
-                        </button>
-                        <button type="button" data-type="Apartment" class="option-card active border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
-                            <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"></path></svg>
-                            <div class="font-urbanist font-semibold text-sm sm:text-base">Apartment</div>
-                            <div class="text-xs text-vnGray mt-0.5">From 899 AED</div>
-                        </button>
-                        <button type="button" data-type="Townhouse" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
-                            <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
-                            <div class="font-urbanist font-semibold text-sm sm:text-base">Townhouse</div>
-                            <div class="text-xs text-vnGray mt-0.5">From 1,999 AED</div>
-                        </button>
-                        <button type="button" data-type="Villa" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
-                            <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M2 21h20M4 21V10l8-6 8 6v11M9 21v-6h6v6M12 7v.01"></path></svg>
-                            <div class="font-urbanist font-semibold text-sm sm:text-base">Villa</div>
-                            <div class="text-xs text-vnGray mt-0.5">From 2,499 AED</div>
-                        </button>
-                        <button type="button" data-type="Luxury" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400 col-span-2 sm:col-span-1">
-                            <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"></path></svg>
-                            <div class="font-urbanist font-semibold text-sm sm:text-base">Luxury</div>
-                            <div class="text-xs text-vnGray mt-0.5">On request</div>
-                        </button>
-                    </div>
-
-                    <!-- Luxury Contact Card (shown when Luxury is selected, closes rest of form) -->
-                    <div id="luxuryContactCard" class="hidden bg-neutral-900 text-white rounded-2xl p-6 sm:p-8 text-center space-y-4">
-                        <span class="inline-block text-[11px] uppercase tracking-widest bg-white/15 px-3 py-1 rounded-full">Luxury Homes</span>
-                        <h3 class="text-2xl font-semibold">Contact us for pricing</h3>
-                        <p class="text-sm text-neutral-300 max-w-md mx-auto leading-relaxed">
-                            Luxury homes, homes over 5,000 sq ft and homes with 6 or more bedrooms get a custom quote. Chat with our team directly on WhatsApp.
-                        </p>
-                        <div class="pt-2">
-                            <a href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20Luxury%20Home%20inspection." target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-xl font-medium text-sm hover:bg-neutral-200 transition">
-                                Let's Chat on WhatsApp
-                            </a>
+                    <div id="projectSearchBox" class="mt-5">
+                        <div class="relative">
+                            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                            <input id="projectQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. Creek Vista, Sobha Hartland" aria-label="Project name"
+                                class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
+                            <svg id="projectSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                         </div>
+                        <p id="projectStatus" class="mt-3 text-sm text-vnGray" aria-live="polite">Type at least 3 letters.</p>
+                        <div id="projectResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <button id="notFoundBtn" type="button" class="mt-5 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">
+                            I can't find my project
+                        </button>
                     </div>
 
-                    <!-- Standard Property Size & Packages -->
-                    <div id="standardPropertyConfig">
-                        <!-- Bedrooms & Bathrooms Steppers -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                            <div class="border border-neutral-200 rounded-xl p-4 flex items-center justify-between gap-3">
-                                <div>
-                                    <div class="flex items-center"><label for="bedroomsInput" class="font-urbanist font-semibold text-sm">Bedrooms</label><span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1 w-4 h-4 rounded-full border border-neutral-400 text-[10px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bedroom?" aria-expanded="false" aria-controls="bedroomsInfo">i</button><span id="bedroomsInfo" role="tooltip" class="info-pop hidden absolute left-0 top-6 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal leading-relaxed p-3 shadow-lg">Count a maid's room, driver's room, majlis or study as a bedroom.</span></span></div>
-                                    <p id="bedroomsHint" class="text-[11px] text-vnGray mt-0.5">1 included</p>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button id="bedMinusBtn" type="button" aria-label="Decrease bedrooms" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center text-base font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
-                                    <input id="bedroomsInput" type="number" min="0" max="15" value="1" class="w-12 text-center font-urbanist font-bold text-base border border-neutral-200 rounded-lg py-1 focus:outline-none focus:border-black">
-                                    <button id="bedPlusBtn" type="button" aria-label="Increase bedrooms" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center text-base font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
-                                </div>
-                            </div>
+                    <!-- Picked project -->
+                    <div id="projectPicked" class="hidden mt-5"></div>
 
-                            <div class="border border-neutral-200 rounded-xl p-4 flex items-center justify-between gap-3">
-                                <div>
-                                    <div class="flex items-center"><label for="bathroomsInput" class="font-urbanist font-semibold text-sm">Bathrooms</label><span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1 w-4 h-4 rounded-full border border-neutral-400 text-[10px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bathroom?" aria-expanded="false" aria-controls="bathroomsInfo">i</button><span id="bathroomsInfo" role="tooltip" class="info-pop hidden absolute left-0 top-6 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal leading-relaxed p-3 shadow-lg">Count any room with plumbing (including a powder room) as a bathroom.</span></span></div>
-                                    <p id="bathroomsHint" class="text-[11px] text-vnGray mt-0.5">2 included</p>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button id="bathMinusBtn" type="button" aria-label="Decrease bathrooms" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center text-base font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
-                                    <input id="bathroomsInput" type="number" min="1" max="15" value="2" class="w-12 text-center font-urbanist font-bold text-base border border-neutral-200 rounded-lg py-1 focus:outline-none focus:border-black">
-                                    <button id="bathPlusBtn" type="button" aria-label="Increase bathrooms" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center text-base font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
-                                </div>
-                            </div>
+                    <!-- Manual project (the current project fields, without the search) -->
+                    <div id="projectManual" class="hidden mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 class="text-lg font-semibold">Tell us about the project</h2>
+                            <button id="backToSearchBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black">Search again</button>
                         </div>
-
-                        <!-- Base Inspection (Pre-Selected Dark Card) + Add-ons -->
-                        <div id="packageBlock" class="space-y-4">
-                            <div class="border border-neutral-900 rounded-xl p-4 sm:p-5 bg-neutral-900 text-white flex items-center justify-between gap-4 shadow-sm">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-9 h-9 rounded-lg bg-white text-black flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                                    </div>
-                                    <div>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-urbanist font-semibold text-base">Initial Inspection</span>
-                                            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Selected</span>
-                                        </div>
-                                        <p class="text-xs text-neutral-300 mt-1">Comprehensive RERA-certified snagging &amp; same-day interactive digital report.</p>
-                                    </div>
-                                </div>
-                                <div id="basePriceDisplay" class="font-urbanist font-bold text-lg whitespace-nowrap">899 AED</div>
-                            </div>
-
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Optional Add-On</label>
-                                <label for="recheckInput" id="recheckCard" class="border border-neutral-200 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-black transition">
-                                    <input id="recheckInput" type="checkbox" class="mt-0.5 w-4 h-4 accent-black shrink-0">
-                                    <span class="flex-1">
-                                        <span class="flex items-start justify-between gap-2">
-                                            <span class="font-urbanist font-semibold text-sm">Re-Check</span>
-                                            <span id="recheckPrice" class="text-xs font-semibold text-vnDarkGray whitespace-nowrap">+299 AED</span>
-                                        </span>
-                                        <span class="block text-xs text-vnGray mt-1.5 leading-relaxed">One return visit within 90 days to confirm the developer's repairs, with an updated report.</span>
-                                    </span>
-                                </label>
+                                <label for="mProjectName" class="block text-xs font-medium mb-1">Project / building name *</label>
+                                <input id="mProjectName" type="text" autocomplete="off" placeholder="e.g. Creek Vista" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="mArea" class="block text-xs font-medium mb-1">Area / community *</label>
+                                <input id="mArea" type="text" autocomplete="off" placeholder="e.g. Dubai Creek Harbour" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="mDeveloper" class="block text-xs font-medium mb-1">Developer (if known)</label>
+                                <input id="mDeveloper" type="text" autocomplete="off" placeholder="e.g. Emaar, Nakheel, Sobha" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- Remaining Booking Flow (hidden when Luxury is selected) -->
-                <div id="restOfForm" class="space-y-8">
-                    <!-- 2. Calendar & Time Slot -->
-                    <section id="scheduleSection" class="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center gap-3">
-                                <span class="w-7 h-7 rounded-full bg-black text-white text-xs font-semibold flex items-center justify-center">2</span>
-                                <h2 class="text-xl font-semibold">Select Inspection Date &amp; Time</h2>
-                            </div>
-                            <span class="text-xs text-vnGray">Dubai Time (GST)</span>
+                <!-- STEP 2: Unit -->
+                <section data-step="unit" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Tell us about your unit</h1>
+                    <p id="unitIntro" class="text-sm text-vnGray mt-1.5"></p>
+
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Property type</span>
+                            <div id="typeChips" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Property type"></div>
                         </div>
 
-                        <div id="slotsLoading" class="text-sm text-vnGray py-6 text-center">Loading available dates...</div>
-                        <div id="slotsError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4"></div>
+                        <div id="bedBlock" class="flex items-center justify-between gap-3">
+                            <div class="flex items-center text-xs uppercase tracking-wider text-vnGray font-medium">Bedrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1.5 w-5 h-5 rounded-full border border-neutral-400 text-[11px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bedroom?" aria-expanded="false" aria-controls="bedInfo">i</button><span id="bedInfo" role="tooltip" class="info-pop hidden absolute left-0 top-7 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal normal-case tracking-normal leading-relaxed p-3 shadow-lg">Count a maid's room, driver's room, majlis or study as a bedroom.</span></span></div>
+                            <div class="flex items-center gap-2">
+                                <button id="bedMinus" type="button" aria-label="Fewer bedrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
+                                <span id="bedValue" class="w-9 text-center font-urbanist font-bold text-xl" aria-live="polite"></span>
+                                <button id="bedPlus" type="button" aria-label="More bedrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
+                            </div>
+                        </div>
 
+                        <div id="bathBlock" class="flex items-center justify-between gap-3">
+                            <div class="flex items-center text-xs uppercase tracking-wider text-vnGray font-medium">Bathrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1.5 w-5 h-5 rounded-full border border-neutral-400 text-[11px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bathroom?" aria-expanded="false" aria-controls="bathInfo">i</button><span id="bathInfo" role="tooltip" class="info-pop hidden absolute left-0 top-7 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal normal-case tracking-normal leading-relaxed p-3 shadow-lg">Count any room with plumbing, including a powder room.</span></span></div>
+                            <div class="flex items-center gap-2">
+                                <button id="bathMinus" type="button" aria-label="Fewer bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
+                                <span id="bathValue" class="w-9 text-center font-urbanist font-bold text-xl" aria-live="polite"></span>
+                                <button id="bathPlus" type="button" aria-label="More bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
+                            </div>
+                        </div>
+
+                        <div id="customQuoteCard" class="hidden bg-neutral-900 text-white rounded-2xl p-6 text-center space-y-3">
+                            <h3 class="text-xl font-semibold">Contact us for pricing</h3>
+                            <p class="text-sm text-neutral-300">Homes with 6 or more bedrooms or bathrooms get a custom quote.</p>
+                            <a href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20large%20home%20inspection." target="_blank" rel="noopener" class="inline-flex bg-white text-black px-6 py-3 rounded-xl font-medium text-sm hover:bg-neutral-200 transition">Chat on WhatsApp</a>
+                        </div>
+
+                        <div id="unitRest" class="space-y-6">
+                            <div id="unitAreaBlock" class="hidden">
+                                <label for="unitArea" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Area / community *</label>
+                                <input id="unitArea" type="text" autocomplete="off" placeholder="e.g. Dubai Creek Harbour" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="unitNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Unit / villa number *</label>
+                                <input id="unitNumber" type="text" autocomplete="off" placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STEP 3: Date & time -->
+                <section data-step="when" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Pick a date and time</h1>
+                    <p class="text-sm text-vnGray mt-1.5">All times are Dubai time (GST). <span id="durationNote"></span></p>
+
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-4 sm:p-6">
+                        <div id="slotsLoading" class="text-sm text-vnGray py-8 text-center">Loading available dates…</div>
+                        <div id="slotsError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-4"></div>
                         <div id="slotsContainer" class="hidden grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                            <!-- Calendar Grid -->
-                            <div class="md:col-span-7 border border-neutral-200 rounded-xl p-4">
-                                <div class="flex items-center justify-between mb-4">
-                                    <button id="prevMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Previous month">
+                            <div class="md:col-span-7">
+                                <div class="flex items-center justify-between mb-3">
+                                    <button id="prevMonthBtn" type="button" class="p-2 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Previous month">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                                     </button>
-                                    <h3 id="calendarMonthLabel" class="font-urbanist font-semibold text-sm sm:text-base"></h3>
-                                    <button id="nextMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Next month">
+                                    <h3 id="calendarMonthLabel" class="font-urbanist font-semibold text-base"></h3>
+                                    <button id="nextMonthBtn" type="button" class="p-2 rounded-lg hover:bg-neutral-100 text-vnGray hover:text-black transition" aria-label="Next month">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                                     </button>
                                 </div>
@@ -215,822 +184,912 @@
                                 </div>
                                 <div id="calendarGrid" class="grid grid-cols-7 gap-1 text-center"></div>
                             </div>
-
-                            <!-- Time Slots for Selected Date -->
                             <div class="md:col-span-5">
-                                <label id="selectedDateHeading" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2.5">Available Times</label>
+                                <p id="selectedDateHeading" class="scroll-mt-36 text-xs uppercase tracking-wider text-vnGray font-medium mb-2.5">Available times</p>
                                 <div id="timeList" class="grid grid-cols-2 gap-2"></div>
                             </div>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <!-- 3. Client & Unit Details -->
-                    <section class="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 space-y-6">
-                        <div class="flex items-center gap-3">
-                            <span class="w-7 h-7 rounded-full bg-black text-white text-xs font-semibold flex items-center justify-center">3</span>
-                            <h2 class="text-xl font-semibold">Your Details &amp; Property Info</h2>
-                        </div>
-
-                        <!-- Personal Info -->
+                <!-- STEP 4: Client -->
+                <section data-step="you" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Your details</h1>
+                    <p class="text-sm text-vnGray mt-1.5">We'll send your confirmation and report here.</p>
+                    <!-- Its own <form> so Safari and Chrome offer AutoFill. Never submitted. -->
+                    <form id="contactForm" autocomplete="on" onsubmit="return false" class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 gap-4">
                         <div>
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-vnGray mb-3 flex items-center gap-2">
-                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                                Personal Information
-                            </h3>
-                            <!-- Its own <form> so Safari and Chrome treat these three as one contact form and offer AutoFill.
-                                 Never submitted: the booking is sent by the Pay button's script. -->
-                            <form id="contactForm" autocomplete="on" onsubmit="return false" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <label for="fullName" class="block text-xs font-medium mb-1">Full Name *</label>
-                                    <input id="fullName" name="name" type="text" autocomplete="name" required placeholder="John Smith" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                                <div>
-                                    <label for="email" class="block text-xs font-medium mb-1">Email Address *</label>
-                                    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="john@example.com" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                                <div>
-                                    <label for="phone" class="block text-xs font-medium mb-1">Phone / WhatsApp *</label>
-                                    <input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+971 50 123 4567" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                            </form>
+                            <label for="fullName" class="block text-xs font-medium mb-1">Full name *</label>
+                            <input id="fullName" name="name" type="text" autocomplete="name" placeholder="John Smith" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                         </div>
+                        <div>
+                            <label for="email" class="block text-xs font-medium mb-1">Email *</label>
+                            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@example.com" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-xs font-medium mb-1">Phone / WhatsApp *</label>
+                            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                    </form>
+                </section>
 
-                        <!-- Unit Info -->
-                        <div class="pt-4 border-t border-neutral-100">
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-vnGray mb-3 flex items-center gap-2">
-                                <svg class="w-4 h-4 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                Unit Information
-                            </h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Project / Building Name *</label>
-                                    <div class="relative">
-                                        <input id="projectName" type="text" required autocomplete="off" placeholder="Start typing, e.g. Creek Vista" class="w-full border border-neutral-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-black">
-                                        <svg id="projectSpinner" class="hidden absolute right-3 top-3 h-4 w-4 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                                        <p id="projectStatus" class="hidden mt-1.5 text-xs text-neutral-500" aria-live="polite"></p>
-                                        <input id="projectId" type="hidden" value="">
-                                        <div id="projectSuggest" class="hidden mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-sm" role="listbox" aria-label="Matching projects"></div>
-                                        <p id="projectLinked" class="hidden mt-1.5 text-xs text-neutral-500"></p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Area / Community *</label>
-                                    <input id="areaCommunity" type="text" required placeholder="e.g. Dubai Creek Harbour" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Unit / Villa Number *</label>
-                                    <input id="unitNumber" type="text" required placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Developer (if known)</label>
-                                    <input id="developer" type="text" placeholder="e.g. Emaar, Nakheel, Sobha" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Reason for Report *</label>
-                                    <select id="inspectionPurpose" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black">
-                                        <option value="Handover">Handover (new build)</option>
-                                        <option value="Secondary purchase">Secondary purchase</option>
-                                        <option value="Move in">Move in</option>
-                                        <option value="Move out">Move out</option>
-                                        <option value="Post-renovation">Post-renovation</option>
-                                        <option value="Before DLP ends">Before the DLP ends</option>
-                                        <option value="Rental property check">Rental property check</option>
-                                        <option value="Before selling">Before selling</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">Is DEWA (Electricity &amp; Water) On? *</label>
-                                    <select id="dewaConnected" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black">
-                                        <option value="true">Yes — Electricity &amp; water are on</option>
-                                        <option value="false">No — Not yet connected</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium mb-1">On-Site Access Instructions *</label>
-                                    <input id="accessInstructions" type="text" required placeholder="e.g. Key with concierge / NOC ready" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                </div>
+                <!-- STEP 5: Agent (optional) -->
+                <section data-step="agent" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Is an agent involved?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Optional. Search for your agent, or skip this step.</p>
+                    <div class="mt-5">
+                        <div id="agentSearchBox">
+                            <div class="relative">
+                                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                                <input id="agentQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="Agent name" aria-label="Agent name"
+                                    class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
+                                <svg id="agentSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                            </div>
+                            <p id="agentStatus" class="hidden mt-3 text-sm text-vnGray" aria-live="polite"></p>
+                            <div id="agentResults" class="mt-3 space-y-2"></div>
+                            <button id="agentAddBtn" type="button" class="hidden mt-3 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">Add agent details</button>
+                        </div>
+                        <div id="agentPicked" class="hidden"></div>
+                        <div id="agentForm" class="hidden bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2 flex items-center justify-between gap-3">
+                                <h2 class="text-lg font-semibold">Agent details</h2>
+                                <button id="agentFormCancel" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black">Search again</button>
+                            </div>
+                            <div>
+                                <label for="agentName" class="block text-xs font-medium mb-1">Name *</label>
+                                <input id="agentName" type="text" autocomplete="off" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentPhone" class="block text-xs font-medium mb-1">Phone *</label>
+                                <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentEmail" class="block text-xs font-medium mb-1">Email</label>
+                                <input id="agentEmail" type="email" autocomplete="off" inputmode="email" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentAgency" class="block text-xs font-medium mb-1">Agency</label>
+                                <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                             </div>
                         </div>
+                    </div>
+                </section>
 
-                        <!-- Optional Agent Info -->
-                        <div class="pt-4 border-t border-neutral-100">
-                            <details class="group">
-                                <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-vnGray">
-                                    <span>Agent Details (Optional)</span>
-                                    <span class="text-xs font-normal normal-case text-neutral-400 group-open:hidden">+ Add agent info</span>
-                                    <span class="text-xs font-normal normal-case text-neutral-400 hidden group-open:inline">− Hide</span>
-                                </summary>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-                                    <div>
-                                        <label class="block text-xs font-medium mb-1">Agent Name</label>
-                                        <div class="relative">
-                                            <input id="agentName" type="text" autocomplete="off" placeholder="Agent full name" class="w-full border border-neutral-300 rounded-xl pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-black">
-                                            <svg id="agentSpinner" class="hidden absolute right-3 top-3 h-4 w-4 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                                            <p id="agentStatus" class="hidden mt-1.5 text-xs text-neutral-500" aria-live="polite"></p>
-                                            <input id="agentId" type="hidden" value="">
-                                            <div id="agentSuggest" class="hidden mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-sm" role="listbox" aria-label="Matching agents"></div>
-                                            <p id="agentLinked" class="hidden mt-1.5 text-xs text-neutral-500"></p>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-medium mb-1">Agency / Brokerage</label>
-                                        <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-medium mb-1">Agent Email</label>
-                                        <input id="agentEmail" type="email" autocomplete="off" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-medium mb-1">Agent Phone</label>
-                                        <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-black">
-                                    </div>
-                                </div>
-                            </details>
+                <!-- STEP 6: Access -->
+                <section data-step="access" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Access on the day</h1>
+                    <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
+                        <div>
+                            <label for="reasonSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</label>
+                            <select id="reasonSelect" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
                         </div>
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Is DEWA (electricity &amp; water) on? *</span>
+                            <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="DEWA connected">
+                                <button type="button" data-dewa="true" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Yes, it's on</button>
+                                <button type="button" data-dewa="false" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Not yet</button>
+                            </div>
+                            <p id="dewaWarning" class="hidden mt-3 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3.5">Without electricity and water we can't test the AC, electrics, plumbing, water heaters or appliances. These will be left out of the report.</p>
+                        </div>
+                        <div>
+                            <label for="accessInstructions" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</label>
+                            <input id="accessInstructions" type="text" autocomplete="off" placeholder="e.g. Key with concierge / NOC ready" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        </div>
+                        <div>
+                            <label for="notes" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Anything else we should know?</label>
+                            <textarea id="notes" rows="3" maxlength="1000" placeholder="e.g. Concerns about damp in the master bathroom, parking instructions…" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black"></textarea>
+                        </div>
+                    </div>
+                </section>
 
-                        <!-- Terms -->
-                        <div class="pt-4 border-t border-neutral-100">
-                            <label class="flex items-start gap-3 cursor-pointer text-sm text-vnDarkGray">
-                                <input id="termsAccepted" type="checkbox" class="mt-1 w-4 h-4 rounded border-neutral-300 text-black focus:ring-black">
-                                <span>
-                                    I agree to Vantage North's <a href="/terms" target="_blank" class="underline font-medium text-black">Terms of Service</a> and confirm that property access details are accurate.
+                <!-- STEP 7: Re-check (opt-in) -->
+                <section data-step="recheck" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Once the developer has fixed the snags, we'll promptly return to your property, check every item again and update your report.</p>
+                    <button id="recheckCard" type="button" role="switch" aria-checked="false"
+                        class="mt-5 w-full text-left rounded-2xl border-2 p-5 sm:p-6 transition border-emerald-200 bg-emerald-50 hover:border-emerald-400">
+                        <span class="flex items-start gap-4">
+                            <span id="recheckIcon" class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-white text-emerald-600 border border-emerald-200">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </span>
+                            <span class="flex-1 min-w-0">
+                                <span class="flex items-start justify-between gap-3">
+                                    <span class="font-urbanist font-bold text-lg text-emerald-900">Re-Check visit</span>
+                                    <span id="recheckPrice" class="font-urbanist font-bold text-lg text-emerald-900 whitespace-nowrap">+299 AED</span>
                                 </span>
-                            </label>
-                        </div>
+                                <span class="block text-sm text-emerald-800 mt-1">Make sure every snag is really fixed before you sign off.</span>
+                                <span id="recheckCta" class="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold bg-emerald-600 text-white">Tap to add</span>
+                            </span>
+                        </span>
+                    </button>
+                    <p class="text-sm font-medium mt-4">Re-Check is not available after booking.</p>
+                </section>
 
-                        <div id="formError" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3.5"></div>
-                    </section>
+                <!-- STEP 8: Review & pay -->
+                <section data-step="review" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
+                    <div id="reviewList" class="mt-5 bg-white border border-neutral-200 rounded-2xl divide-y divide-neutral-100"></div>
+                    <label class="mt-5 flex items-start gap-3 cursor-pointer text-sm text-vnDarkGray">
+                        <input id="termsAccepted" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
+                        <span>I agree to Vantage North's <a href="/terms" target="_blank" class="underline font-medium text-black">Terms of Service</a> and confirm that the access details are accurate.</span>
+                    </label>
+                    <p class="text-[11px] text-vnGray mt-4 leading-relaxed">Secure checkout by Ziina (Apple Pay, Visa, Mastercard). Instant confirmation and email receipt.</p>
+                </section>
+
+                <div id="stepError" class="hidden mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3.5" role="alert"></div>
+
+                <!-- Navigation: fixed to the bottom on phones (with the price), under the step on desktop -->
+                <div id="navBar" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-neutral-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] safe-bottom lg:static lg:mt-6 lg:bg-transparent lg:border-0 lg:shadow-none lg:p-0">
+                    <div id="mobileSummary" class="hidden lg:hidden max-h-[50vh] overflow-y-auto px-4 pt-4 pb-2 border-b border-neutral-100"></div>
+                    <button id="mobileSummaryToggle" type="button" aria-expanded="false" aria-controls="mobileSummary" class="lg:hidden w-full flex items-center justify-between gap-3 px-4 pt-3 pb-2 text-left">
+                        <span class="min-w-0">
+                            <span id="mobileSummaryLine" class="block text-xs text-vnGray truncate">Booking summary</span>
+                            <span class="text-sm font-medium inline-flex items-center gap-1">View summary
+                                <svg id="mobileSummaryChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                            </span>
+                        </span>
+                        <span id="mobileTotal" class="font-urbanist font-bold text-xl whitespace-nowrap">899 AED</span>
+                    </button>
+                    <div class="flex gap-2 px-4 pb-1 pt-1 lg:p-0">
+                        <button id="backBtn" type="button" class="px-5 py-3.5 rounded-xl border border-neutral-300 font-medium text-sm hover:border-black transition">Back</button>
+                        <button id="nextBtn" type="button" class="flex-1 bg-black text-white py-3.5 px-5 rounded-xl font-medium text-sm hover:bg-neutral-800 transition disabled:opacity-40 disabled:cursor-not-allowed">Continue</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- Right Sticky Summary -->
-            <aside id="summaryAside" class="lg:col-span-4 lg:sticky lg:top-24 bg-white border border-neutral-200 rounded-2xl p-6 space-y-5">
-                <h2 class="text-lg font-semibold border-b border-neutral-100 pb-3">Booking Summary</h2>
-
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-vnGray">Property</span>
-                        <span id="sumProperty" class="font-medium text-right">Apartment — Studio</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-vnGray">Package</span>
-                        <span id="sumPackage" class="font-medium text-right">Initial Inspection</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-vnGray">Thermal &amp; moisture testing</span>
-                        <span class="font-medium text-right text-emerald-600">Included</span>
-                    </div>
-                    <div id="sumSlotRow" class="flex justify-between gap-2">
-                        <span class="text-vnGray">Slot (Dubai)</span>
-                        <span id="sumSlot" class="font-medium text-right text-amber-600">Select a slot</span>
-                    </div>
-                    <div id="sumInspectorRow" class="hidden flex justify-between gap-2">
-                        <span class="text-vnGray">Inspector</span>
-                        <span class="font-medium text-right">Andy Hopkins 🇦🇺</span>
-                    </div>
-                </div>
-
-                <div class="border-t border-neutral-200 pt-4">
-                    <div class="flex items-baseline justify-between">
-                        <span class="text-sm text-vnGray">Total</span>
-                        <span id="sumTotal" class="text-2xl font-urbanist font-bold">899 AED</span>
-                    </div>
-                </div>
-
-                <button id="submitBtn" type="button"
-                    class="w-full bg-black text-white py-3.5 px-5 rounded-xl font-medium text-sm hover:bg-neutral-800 transition disabled:opacity-50 disabled:cursor-not-allowed">
-                    Proceed to Payment
-                </button>
-
-                <p class="text-[11px] text-vnGray text-center leading-relaxed">
-                    Secure checkout powered by Ziina (Apple Pay, Visa, Mastercard). Instant confirmation &amp; email receipt.
-                </p>
+            <!-- Summary (desktop) -->
+            <aside class="hidden lg:block lg:col-span-4 lg:sticky lg:top-36 bg-white border border-neutral-200 rounded-2xl p-6 space-y-5">
+                <h2 class="text-lg font-semibold border-b border-neutral-100 pb-3">Booking summary</h2>
+                <div id="summaryRows"></div>
             </aside>
         </div>
     </main>
 
     <script>
-        // Pricing (AED). Keep in sync with BASE_RATES in api/_lib/config.js and Q_PRICING in index.html.
-        const PRICING = {
-            Studio: { base: 699, includedBeds: 0, includedBaths: 1, minBeds: 0, maxBeds: 0, minBaths: 1, maxBaths: 1, extraRoom: 0, recheck: 299 },
-            Apartment: { base: 899, includedBeds: 1, includedBaths: 2, minBeds: 1, maxBeds: 5, minBaths: 1, maxBaths: 15, extraRoom: 99, recheck: 299 },
-            Townhouse: { base: 1999, includedBeds: 3, includedBaths: 3, minBeds: 1, maxBeds: 5, minBaths: 1, maxBaths: 15, extraRoom: 199, recheck: 499 },
-            Villa: { base: 2499, includedBeds: 4, includedBaths: 4, minBeds: 1, maxBeds: 5, minBaths: 1, maxBaths: 15, extraRoom: 199, recheck: 499 }
+    (function () {
+        const PRICING = window.VN_PRICING;
+        const CUSTOM_QUOTE_ROOMS = 6;   // 6+ bedrooms or 6+ bathrooms: custom quote
+        const STORE_KEY = 'vn_new_booking_v2';
+        const ALL_TYPES = ['Studio', 'Apartment', 'Townhouse', 'Villa'];
+        const REASONS = [
+            ['Handover', 'Handover (new build)'],
+            ['Secondary purchase', 'Secondary purchase'],
+            ['Move in', 'Move in'],
+            ['Move out', 'Move out'],
+            ['Post-renovation', 'Post-renovation'],
+            ['Before DLP ends', 'Before the DLP ends'],
+            ['Rental property check', 'Rental property check'],
+            ['Before selling', 'Before selling'],
+        ];
+        const STEPS = [
+            { key: 'project', title: 'Your project' },
+            { key: 'unit', title: 'Your unit' },
+            { key: 'when', title: 'Date & time' },
+            { key: 'you', title: 'Your details' },
+            { key: 'agent', title: 'Agent (optional)' },
+            { key: 'access', title: 'Access' },
+            { key: 'recheck', title: 'Re-Check' },
+            { key: 'review', title: 'Review & pay' },
+        ];
+        const stepIndex = (key) => STEPS.findIndex((s) => s.key === key);
+
+        const $ = (id) => document.getElementById(id);
+        const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const aed = (n) => `${Number(n).toLocaleString('en-US')} AED`;
+
+        // ---------- State (saved in this browser so a refresh keeps the entries) ----------
+        const S = {
+            step: 0,
+            project: null,          // picked from the search: { id, name, area, developer, propertyType, photoUrl }
+            manual: false,          // "I can't find my project"
+            mName: '', mArea: '', mDeveloper: '',
+            type: null,             // Studio | Apartment | Townhouse | Villa (the price table's types)
+            bedrooms: null, bathrooms: null,
+            unitNumber: '',
+            unitArea: '',           // asked only when the picked project has no area on file
+            slot: null, slotDate: null,
+            fullName: '', email: '', phone: '',
+            agentMode: 'search',    // search | picked | form
+            agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
+            reason: 'Handover', dewa: true, access: '', notes: '',
+            recheck: false,         // opt-in on its own step
+            terms: false,
+            pendingRef: null,       // set when we hand over to the payment page
         };
-        const CUSTOM_QUOTE_BEDS = 6; // 6+ bedrooms: custom quote via WhatsApp
+        const FRESH = JSON.parse(JSON.stringify(S));
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+            if (saved && typeof saved === 'object') Object.keys(S).forEach((k) => { if (k in saved) S[k] = saved[k]; });
+        } catch {}
+        const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} };
 
-        const state = {
-            propertyType: 'Apartment',
-            bedrooms: 1,
-            bathrooms: 2,
-            recheck: false,
-            slotsByDate: {},
-            selectedDate: null,
-            selectedSlot: null,
-            calYear: null,
-            calMonth: null,
-        };
-
-        if (new URLSearchParams(window.location.search).get('cancelled') === '1') {
-            document.getElementById('cancelledBanner').classList.remove('hidden');
-        }
-
-        function needsCustomQuote() {
-            return state.propertyType === 'Luxury' || state.bedrooms >= CUSTOM_QUOTE_BEDS;
-        }
-
-        function getPackageSelection() {
-            const cfg = PRICING[state.propertyType];
-            // Rooms above the included count add to the price; fewer rooms never go below the base.
-            const extraBeds = Math.max(0, state.bedrooms - cfg.includedBeds);
-            const extraBaths = Math.max(0, state.bathrooms - cfg.includedBaths);
-            const baseWithExtras = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
-            const recheckAed = state.recheck ? cfg.recheck : 0;
-            return {
-                key: state.recheck ? 'initial_recheck' : 'initial',
-                label: state.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection',
-                baseWithExtras,
-                recheckPrice: cfg.recheck,
-                recheckAed,
-                price: baseWithExtras + recheckAed,
-            };
-        }
-
-        function renderPropertyMode() {
-            const isLuxury = state.propertyType === 'Luxury';
-            const custom = needsCustomQuote();
-            document.getElementById('luxuryContactCard').classList.toggle('hidden', !custom);
-            // Keep the room counters visible at 6+ bedrooms so the customer can step back down.
-            document.getElementById('standardPropertyConfig').classList.toggle('hidden', isLuxury);
-            document.getElementById('packageBlock').classList.toggle('hidden', custom);
-            document.getElementById('restOfForm').classList.toggle('hidden', custom);
-            document.getElementById('summaryAside').classList.toggle('hidden', custom);
-        }
-
-        function renderSteppers() {
-            if (state.propertyType === 'Luxury') return;
-            const cfg = PRICING[state.propertyType];
-            // Allow one step past maxBeds (6+) so the custom-quote card can show.
-            const bedCap = cfg.maxBeds === 0 ? 0 : CUSTOM_QUOTE_BEDS;
-            state.bedrooms = Math.max(cfg.minBeds, Math.min(bedCap, state.bedrooms));
-            state.bathrooms = Math.max(cfg.minBaths, Math.min(cfg.maxBaths, state.bathrooms));
-
-            const bedInput = document.getElementById('bedroomsInput');
-            const bathInput = document.getElementById('bathroomsInput');
-            bedInput.min = cfg.minBeds;
-            bedInput.max = bedCap;
-            bedInput.value = state.bedrooms;
-            bedInput.disabled = cfg.maxBeds === 0;
-
-            bathInput.min = cfg.minBaths;
-            bathInput.max = cfg.maxBaths;
-            bathInput.value = state.bathrooms;
-            bathInput.disabled = cfg.minBaths === cfg.maxBaths;
-
-            document.getElementById('bedMinusBtn').disabled = state.bedrooms <= cfg.minBeds;
-            document.getElementById('bedPlusBtn').disabled = state.bedrooms >= bedCap;
-            document.getElementById('bathMinusBtn').disabled = state.bathrooms <= cfg.minBaths;
-            document.getElementById('bathPlusBtn').disabled = state.bathrooms >= cfg.maxBaths;
-
-            document.getElementById('bedroomsHint').textContent = cfg.maxBeds === 0
-                ? 'Studio (0 bedrooms)'
-                : state.bedrooms >= CUSTOM_QUOTE_BEDS
-                    ? '6+ bedrooms: custom quote'
-                    : `${cfg.includedBeds} included`;
-            document.getElementById('bathroomsHint').textContent = cfg.extraRoom === 0
-                ? 'Studio (1 bathroom)'
-                : `${cfg.includedBaths} included`;
-            renderPropertyMode();
-        }
-
-        function renderAddons() {
-            if (needsCustomQuote()) return;
-            const pkg = getPackageSelection();
-            document.getElementById('basePriceDisplay').textContent = `${pkg.baseWithExtras.toLocaleString()} AED`;
-            document.getElementById('recheckPrice').textContent = `+${pkg.recheckPrice.toLocaleString()} AED`;
-            document.getElementById('recheckInput').checked = state.recheck;
-            document.getElementById('recheckCard').classList.toggle('border-black', state.recheck);
-            document.getElementById('recheckCard').classList.toggle('border-neutral-200', !state.recheck);
-            updateSummary();
-        }
-
-        function updateSummary() {
-            if (needsCustomQuote()) return;
-            const pkg = getPackageSelection();
-            const bedText = state.propertyType === 'Studio' ? 'Studio' : `${state.bedrooms} Bed`;
-            document.getElementById('sumProperty').textContent = `${state.propertyType} — ${bedText}, ${state.bathrooms} Bath`;
-            document.getElementById('sumPackage').textContent = pkg.label;
-            document.getElementById('sumTotal').textContent = `${pkg.price.toLocaleString()} AED`;
-
-            const slotEl = document.getElementById('sumSlot');
-            const inspectorRow = document.getElementById('sumInspectorRow');
-            if (state.selectedSlot) {
-                slotEl.textContent = formatDubaiDateTime(state.selectedSlot);
-                slotEl.classList.remove('text-amber-600');
-                inspectorRow.classList.remove('hidden');
-            } else {
-                slotEl.textContent = 'Select a slot';
-                slotEl.classList.add('text-amber-600');
-                inspectorRow.classList.add('hidden');
-            }
-        }
-
-        function formatTimeLabel(iso) {
-            return new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
-        }
-
-        function formatDubaiDateTime(iso) {
-            return new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
-        }
-
-        function formatHeadingDate(dateStr) {
-            const d = new Date(`${dateStr}T12:00:00+04:00`);
-            return new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(d);
-        }
-
-        async function loadSlots() {
-            if (needsCustomQuote()) return;
-            const loading = document.getElementById('slotsLoading');
-            const errorEl = document.getElementById('slotsError');
-            const container = document.getElementById('slotsContainer');
-
-            loading.classList.remove('hidden');
-            errorEl.classList.add('hidden');
-            container.classList.add('hidden');
-            state.selectedSlot = null;
-            updateSummary();
-
-            try {
-                const params = new URLSearchParams({
-                    propertyType: state.propertyType,
-                    bedrooms: String(state.bedrooms),
-                });
-                const res = await fetch(`/api/slots?${params.toString()}`);
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Could not load slots');
-
-                state.slotsByDate = data.slots || {};
-                const dates = Object.keys(state.slotsByDate).filter(d => Array.isArray(state.slotsByDate[d]) && state.slotsByDate[d].length > 0);
-                loading.classList.add('hidden');
-
-                if (dates.length === 0) {
-                    errorEl.textContent = 'No available slots in the next 14 days. Please chat with us for urgent scheduling.';
-                    errorEl.classList.remove('hidden');
-                    return;
-                }
-
-                state.selectedDate = dates[0];
-                const [y, m] = state.selectedDate.split('-').map(Number);
-                state.calYear = y;
-                state.calMonth = m - 1; // 0-indexed
-                renderCalendar();
-                renderTimes();
-                container.classList.remove('hidden');
-            } catch (err) {
-                loading.classList.add('hidden');
-                errorEl.textContent = err.message;
-                errorEl.classList.remove('hidden');
-            }
-        }
-
-        function renderCalendar() {
-            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-            document.getElementById('calendarMonthLabel').textContent = `${monthNames[state.calMonth]} ${state.calYear}`;
-
-            const firstDay = new Date(Date.UTC(state.calYear, state.calMonth, 1));
-            // Monday = 0 ... Sunday = 6
-            const startOffset = (firstDay.getUTCDay() + 6) % 7;
-            const daysInMonth = new Date(Date.UTC(state.calYear, state.calMonth + 1, 0)).getUTCDate();
-
-            const grid = document.getElementById('calendarGrid');
-            let html = '';
-
-            for (let i = 0; i < startOffset; i++) {
-                html += `<div class="h-9"></div>`;
-            }
-
-            for (let day = 1; day <= daysInMonth; day++) {
-                const mm = String(state.calMonth + 1).padStart(2, '0');
-                const dd = String(day).padStart(2, '0');
-                const dateStr = `${state.calYear}-${mm}-${dd}`;
-                const hasSlots = Array.isArray(state.slotsByDate[dateStr]) && state.slotsByDate[dateStr].length > 0;
-                const isSelected = dateStr === state.selectedDate;
-
-                if (hasSlots) {
-                    html += `<button type="button" data-date="${dateStr}" class="h-9 rounded-lg text-xs sm:text-sm font-medium transition ${isSelected ? 'bg-black text-white font-semibold' : 'bg-neutral-100 text-black hover:bg-neutral-200'}">${day}</button>`;
-                } else {
-                    html += `<div class="h-9 flex items-center justify-center text-xs sm:text-sm text-neutral-300 select-none">${day}</div>`;
-                }
-            }
-
-            grid.innerHTML = html;
-            grid.querySelectorAll('button[data-date]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.selectedDate = btn.dataset.date;
-                    state.selectedSlot = null;
-                    renderCalendar();
-                    renderTimes();
-                    updateSummary();
-                });
-            });
-        }
-
-        function renderTimes() {
-            const heading = document.getElementById('selectedDateHeading');
-            heading.textContent = state.selectedDate ? formatHeadingDate(state.selectedDate) : 'Available Times';
-
-            const timeList = document.getElementById('timeList');
-            const slots = state.slotsByDate[state.selectedDate] || [];
-            timeList.innerHTML = slots.map(s => {
-                const active = s.start === state.selectedSlot;
-                return `<button type="button" data-start="${s.start}" class="px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition ${active ? 'bg-black text-white border-black' : 'bg-white border-neutral-200 hover:border-black'}">${formatTimeLabel(s.start)}</button>`;
-            }).join('');
-
-            timeList.querySelectorAll('button').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    state.selectedSlot = btn.dataset.start;
-                    renderTimes();
-                    updateSummary();
-                });
-            });
-        }
-
-        document.getElementById('prevMonthBtn').addEventListener('click', () => {
-            if (state.calMonth === null) return;
-            state.calMonth -= 1;
-            if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
-            renderCalendar();
-        });
-
-        document.getElementById('nextMonthBtn').addEventListener('click', () => {
-            if (state.calMonth === null) return;
-            state.calMonth += 1;
-            if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
-            renderCalendar();
-        });
-
-        document.getElementById('recheckInput').addEventListener('change', (e) => {
-            state.recheck = e.target.checked;
-            renderAddons();
-        });
-
-        document.getElementById('bedMinusBtn').addEventListener('click', () => {
-            state.bedrooms -= 1;
-            renderSteppers();
-            renderAddons();
-            loadSlots();
-        });
-        document.getElementById('bedPlusBtn').addEventListener('click', () => {
-            state.bedrooms += 1;
-            renderSteppers();
-            renderAddons();
-            loadSlots();
-        });
-        document.getElementById('bedroomsInput').addEventListener('change', (e) => {
-            state.bedrooms = parseInt(e.target.value, 10) || 0;
-            renderSteppers();
-            renderAddons();
-            loadSlots();
-        });
-
-        document.getElementById('bathMinusBtn').addEventListener('click', () => {
-            state.bathrooms -= 1;
-            renderSteppers();
-            renderAddons();
-        });
-        document.getElementById('bathPlusBtn').addEventListener('click', () => {
-            state.bathrooms += 1;
-            renderSteppers();
-            renderAddons();
-        });
-        document.getElementById('bathroomsInput').addEventListener('change', (e) => {
-            state.bathrooms = parseInt(e.target.value, 10) || 1;
-            renderSteppers();
-            renderAddons();
-        });
-
-        document.querySelectorAll('#propertyTypeGroup button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('#propertyTypeGroup button').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.propertyType = btn.dataset.type;
-                if (state.propertyType !== 'Luxury') {
-                    const cfg = PRICING[state.propertyType];
-                    state.bedrooms = cfg.includedBeds;
-                    state.bathrooms = cfg.includedBaths;
-                }
-                renderPropertyMode();
-                if (state.propertyType !== 'Luxury') {
-                    renderSteppers();
-                    renderAddons();
-                    loadSlots();
-                }
-            });
-        });
-
-        // Project name: suggest saved projects after 3 letters and prefill area and developer,
-        // so the same building isn't saved under different spellings. Free text always allowed.
+        // Links from the homepage: ?reason=… preselects the reason, and the quote tool's
+        // ?type=&beds=&baths=&recheck=1 carries over the size and Re-Check.
         (function () {
-            const nameEl = document.getElementById('projectName');
-            const idEl = document.getElementById('projectId');
-            const areaEl = document.getElementById('areaCommunity');
-            const devEl = document.getElementById('developer');
-            const box = document.getElementById('projectSuggest');
-            const linked = document.getElementById('projectLinked');
-            const spinner = document.getElementById('projectSpinner');
-            const status = document.getElementById('projectStatus');
-            let timer = null;
-            let lastQuery = '';
-            let filled = null;   // what we prefilled, so we only clear values the client didn't change
-
-            const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const setStatus = (text) => { status.textContent = text || ''; status.classList.toggle('hidden', !text); };
-            const loading = (on) => { spinner.classList.toggle('hidden', !on); if (on) setStatus('Searching projects…'); };
-            const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
-            const unlink = () => {
-                if (filled) {
-                    if (areaEl.value === filled.area) areaEl.value = '';
-                    if (devEl.value === filled.developer) devEl.value = '';
-                    filled = null;
-                }
-                idEl.value = '';
-                linked.classList.add('hidden');
-            };
-
-            function render(list) {
-                if (!list.length) return hide();
-                box.innerHTML = '<p class="px-2 pb-1 text-xs text-neutral-500">Did you mean</p>' + list.map((p, i) => {
-                    const meta = [p.area, p.developer].filter(Boolean).map(esc).join(' · ');
-                    return `<button type="button" data-i="${i}" role="option" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-white focus:bg-white focus:outline-none">
-                        <span class="font-medium text-black">${esc(p.name)}</span>${meta ? `<span class="text-neutral-500"> · ${meta}</span>` : ''}
-                    </button>`;
-                }).join('');   // DLD / Data Dubai credit (CC BY 4.0) is on the terms page
-                box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
-                    const p = list[Number(btn.dataset.i)];
-                    nameEl.value = p.name;
-                    idEl.value = p.id || '';   // empty for projects from the Reelly list
-                    // Prefill, but leave editable. Unit number stays for the client to fill in.
-                    if (p.area) areaEl.value = p.area;
-                    if (p.developer) devEl.value = p.developer;
-                    filled = { area: p.area ? areaEl.value : null, developer: p.developer ? devEl.value : null };
-                    linked.textContent = 'Area and developer filled in for ' + p.name + '. Please add your unit number.';
-                    linked.classList.remove('hidden');
-                    setStatus('');
-                    hide();
-                    document.getElementById('unitNumber').focus();
-                }));
-                box.classList.remove('hidden');
-            }
-
-            nameEl.addEventListener('input', () => {
-                // Any edit after picking unlinks the project, so typed text is what gets saved
-                if (filled || idEl.value) unlink();
-                clearTimeout(timer);
-                const q = nameEl.value.trim();
-                if (q.length < 3) { lastQuery = ''; loading(false); setStatus(''); return hide(); }
-                if (q !== lastQuery) loading(true);
-                timer = setTimeout(async () => {
-                    if (q === lastQuery) return;
-                    lastQuery = q;
-                    try {
-                        const res = await fetch('/api/project-suggest?q=' + encodeURIComponent(q));
-                        const data = await res.json();
-                        if (nameEl.value.trim() !== q) return;   // a newer search is running
-                        const list = data.suggestions || [];
-                        loading(false);
-                        setStatus(list.length ? '' : 'Not in our list yet. Just type the full name and fill in the area below.');
-                        render(list);
-                    } catch {
-                        if (nameEl.value.trim() === q) { loading(false); setStatus(''); hide(); }
-                    }
-                }, 250);
-            });
-
-            nameEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-            document.addEventListener('click', (e) => {
-                if (!box.contains(e.target) && e.target !== nameEl) hide();
-            });
-        })();
-
-        // Agent name: suggest matching agents from the database after 3 letters. Free text always allowed.
-        (function () {
-            const nameEl = document.getElementById('agentName');
-            const agencyEl = document.getElementById('agentAgency');
-            const idEl = document.getElementById('agentId');
-            const emailEl = document.getElementById('agentEmail');
-            const phoneEl = document.getElementById('agentPhone');
-            const lockable = [agencyEl, emailEl, phoneEl];
-            const lock = (on) => lockable.forEach((el) => {
-                el.readOnly = on;
-                el.classList.toggle('bg-neutral-100', on);
-                el.classList.toggle('text-neutral-500', on);
-                if (!on && el.dataset.filled) { el.value = ''; delete el.dataset.filled; }
-            });
-            const box = document.getElementById('agentSuggest');
-            const linked = document.getElementById('agentLinked');
-            let timer = null;
-            let lastQuery = '';
-
-            const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-            const spinner = document.getElementById('agentSpinner');
-            const status = document.getElementById('agentStatus');
-            const setStatus = (text) => { status.textContent = text || ''; status.classList.toggle('hidden', !text); };
-            const loading = (on) => { spinner.classList.toggle('hidden', !on); if (on) setStatus('Searching saved agents…'); };
-            const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
-
-            function render(list) {
-                if (!list.length) return hide();
-                box.innerHTML = '<p class="px-2 pb-1 text-xs text-neutral-500">Did you mean</p>' + list.map((a, i) =>
-                    `<button type="button" data-i="${i}" role="option" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-white focus:bg-white focus:outline-none">
-                        <span class="font-medium text-black">${esc(a.name)}</span>${a.agency ? `<span class="text-neutral-500"> · ${esc(a.agency)}</span>` : ''}
-                    </button>`).join('');
-                box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => {
-                    const a = list[Number(btn.dataset.i)];
-                    nameEl.value = a.name;
-                    idEl.value = a.id;
-                    // Fill from the agent's record. Email and phone are shown masked;
-                    // the full details stay on file and are used server-side.
-                    agencyEl.value = a.agency || '';
-                    emailEl.value = a.emailHint || '';
-                    phoneEl.value = a.phoneHint || '';
-                    lockable.forEach((el) => { el.dataset.filled = '1'; });
-                    lock(true);
-                    linked.textContent = 'Linked to ' + a.name + (a.agency ? ', ' + a.agency : '');
-                    linked.classList.remove('hidden');
-                    setStatus('');
-                    hide();
-                }));
-                box.classList.remove('hidden');
-            }
-
-            nameEl.addEventListener('input', () => {
-                // Any edit after picking unlinks the suggestion, so typed text is what gets saved
-                if (idEl.value) lock(false);
-                idEl.value = '';
-                linked.classList.add('hidden');
-                clearTimeout(timer);
-                const q = nameEl.value.trim();
-                if (q.length < 3) { lastQuery = ''; loading(false); setStatus(''); return hide(); }
-                if (q !== lastQuery) loading(true);   // show the spinner straight away, not after the pause
-                timer = setTimeout(async () => {
-                    if (q === lastQuery) return;
-                    lastQuery = q;
-                    try {
-                        const res = await fetch('/api/agent-suggest?q=' + encodeURIComponent(q));
-                        const data = await res.json();
-                        if (nameEl.value.trim() !== q) return;   // a newer search is running
-                        const list = data.suggestions || [];
-                        loading(false);
-                        setStatus(list.length ? '' : 'No saved agent found. Just add their details below.');
-                        render(list);
-                    } catch {
-                        if (nameEl.value.trim() === q) { loading(false); setStatus(''); hide(); }
-                    }
-                }, 250);
-            });
-
-            nameEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-            document.addEventListener('click', (e) => {
-                if (!box.contains(e.target) && e.target !== nameEl) hide();
-            });
-        })();
-
-        document.getElementById('submitBtn').addEventListener('click', async () => {
-            const errorEl = document.getElementById('formError');
-            errorEl.classList.add('hidden');
-
-            const pkg = getPackageSelection();
-            const payload = {
-                propertyType: state.propertyType,
-                bedrooms: state.bedrooms,
-                bathrooms: state.bathrooms,
-                packageType: pkg.key,
-                recheck: state.recheck,
-                scheduledStart: state.selectedSlot,
-                fullName: document.getElementById('fullName').value.trim(),
-                email: document.getElementById('email').value.trim(),
-                phone: document.getElementById('phone').value.trim(),
-                projectId: document.getElementById('projectId').value || null,
-                projectName: document.getElementById('projectName').value.trim(),
-                areaCommunity: document.getElementById('areaCommunity').value.trim(),
-                unitNumber: document.getElementById('unitNumber').value.trim(),
-                developer: document.getElementById('developer').value.trim(),
-                inspectionPurpose: document.getElementById('inspectionPurpose').value,
-                dewaConnected: document.getElementById('dewaConnected').value === 'true',
-                accessInstructions: document.getElementById('accessInstructions').value.trim(),
-                agentId: document.getElementById('agentId').value || null,
-                agentName: document.getElementById('agentName').value.trim(),
-                agentAgency: document.getElementById('agentAgency').value.trim(),
-                agentEmail: document.getElementById('agentId').value ? '' : document.getElementById('agentEmail').value.trim(),
-                agentPhone: document.getElementById('agentId').value ? '' : document.getElementById('agentPhone').value.trim(),
-                termsAccepted: document.getElementById('termsAccepted').checked,
-            };
-
-            if (!payload.fullName || !payload.email || !payload.phone || !payload.projectName || !payload.areaCommunity || !payload.unitNumber || !payload.accessInstructions) {
-                errorEl.textContent = 'Please fill in all required (*) personal, unit, and on-site access fields.';
-                errorEl.classList.remove('hidden');
-                return;
-            }
-            if (!payload.scheduledStart) {
-                errorEl.textContent = 'Please select an available inspection date and time slot.';
-                errorEl.classList.remove('hidden');
-                return;
-            }
-            if (!payload.termsAccepted) {
-                errorEl.textContent = 'Please accept the Vantage North Terms of Service to continue.';
-                errorEl.classList.remove('hidden');
-                return;
-            }
-
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.textContent = 'Preparing Checkout...';
-
-            try {
-                const res = await fetch('/api/checkout', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Checkout failed');
-
-                try {
-                    localStorage.setItem(`vn_intent_${data.bookingReference}`, data.paymentIntentId);
-                    if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
-                } catch {}
-
-                if (data.embeddedUrl) {
-                    const q = new URLSearchParams({
-                        booking_ref: data.bookingReference,
-                        embed: data.embeddedUrl,
-                        hosted: data.checkoutUrl,
-                        amount: String(data.priceAed || ''),
-                    });
-                    window.location.href = `/pay?${q}`;
-                } else {
-                    window.location.href = data.checkoutUrl;
-                }
-            } catch (err) {
-                errorEl.textContent = err.message;
-                errorEl.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = 'Proceed to Payment';
-            }
-        });
-
-        // Pre-load quote selections if passed from /clients
-        (function applyInitialQuery() {
-            const q = new URLSearchParams(window.location.search);
+            const q = new URLSearchParams(location.search);
+            const r = (q.get('reason') || '').toLowerCase();
+            const hit = REASONS.find(([v]) => v.toLowerCase() === r);
+            if (hit) S.reason = hit[0];
             const t = q.get('type');
-            if (t && (PRICING[t] || t === 'Luxury')) {
-                state.propertyType = t;
-                document.querySelectorAll('#propertyTypeGroup button').forEach(b => {
-                    b.classList.toggle('active', b.dataset.type === t);
-                });
-                if (t !== 'Luxury') {
-                    const cfg = PRICING[t];
-                    const bedsParam = parseInt(q.get('beds'), 10);
-                    const bathsParam = parseInt(q.get('baths'), 10);
-                    state.bedrooms = Number.isFinite(bedsParam) ? bedsParam : cfg.includedBeds;
-                    state.bathrooms = Number.isFinite(bathsParam) ? bathsParam : cfg.includedBaths;
-                }
+            if (t && PRICING[t]) {
+                const cfg = PRICING[t];
+                const num = (v, d) => (Number.isFinite(parseInt(v, 10)) ? parseInt(v, 10) : d);
+                S.type = t;
+                S.bedrooms = Math.max(cfg.minBeds, Math.min(CUSTOM_QUOTE_ROOMS, num(q.get('beds'), cfg.includedBeds)));
+                S.bathrooms = Math.max(cfg.minBaths, Math.min(CUSTOM_QUOTE_ROOMS, num(q.get('baths'), cfg.includedBaths)));
             }
-            if (q.get('recheck') === '1') state.recheck = true;
-            // ?reason=… from the homepage "Who it's for" picker preselects the reason for report
-            const reason = (q.get('reason') || '').toLowerCase();
-            const reasonOpt = [...document.getElementById('inspectionPurpose').options].find(o => o.value.toLowerCase() === reason);
-            if (reasonOpt) reasonOpt.selected = true;
+            if (q.get('recheck') === '1') S.recheck = true;
         })();
 
+        // ---------- Pricing (same table as /book and the homepage; the server recalculates) ----------
+        const customQuote = () => S.type !== 'Studio' && ((S.bedrooms ?? 0) >= CUSTOM_QUOTE_ROOMS || (S.bathrooms ?? 0) >= CUSTOM_QUOTE_ROOMS);
+        function quote() {
+            const cfg = S.type && PRICING[S.type];
+            if (!cfg || customQuote()) return null;
+            const beds = S.type === 'Studio' ? 0 : (S.bedrooms ?? cfg.includedBeds);
+            const baths = S.type === 'Studio' ? 1 : (S.bathrooms ?? cfg.includedBaths);
+            const extraBeds = Math.max(0, beds - cfg.includedBeds);
+            const extraBaths = Math.max(0, baths - cfg.includedBaths);
+            const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
+            const recheckAed = S.recheck ? cfg.recheck : 0;
+            return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
+                     recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
+                     label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
+        }
+        // Types offered on the unit step: an apartment project only needs Studio or Apartment,
+        // a villa/townhouse project only Townhouse or Villa. Unknown or typed-in projects get all four.
+        function typeOptions() {
+            const t = S.manual ? null : S.project?.propertyType;
+            if (t === 'Apartment') return ['Studio', 'Apartment'];
+            if (t === 'Villa' || t === 'Townhouse') return ['Townhouse', 'Villa'];
+            return ALL_TYPES;
+        }
+        function setType(t) {
+            if (!PRICING[t] || S.type === t) return;
+            S.type = t;
+            S.bedrooms = PRICING[t].includedBeds;
+            S.bathrooms = PRICING[t].includedBaths;
+        }
 
-        // (i) pop-ups next to the room counters: tap or click to open, tap elsewhere or Escape to close.
+        const projectName = () => (S.manual ? S.mName.trim() : S.project?.name || '');
+        const needsArea = () => !S.manual && S.project && !S.project.area;
+        const projectArea = () => (S.manual ? S.mArea.trim() : S.project?.area || S.unitArea.trim());
+        const projectDeveloper = () => (S.manual ? S.mDeveloper.trim() : S.project?.developer || '');
+        const roomCount = (n) => (n >= CUSTOM_QUOTE_ROOMS ? `${CUSTOM_QUOTE_ROOMS}+` : String(n));
+        const sizeText = () => {
+            if (!S.type) return '';
+            if (S.type === 'Studio') return 'Studio';
+            return `${S.type}, ${roomCount(S.bedrooms)} bed, ${roomCount(S.bathrooms)} bath`;
+        };
+        const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+        // ---------- Formatting ----------
+        const fmtTime = (iso) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
+        const fmtDateTime = (iso) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
+        const fmtHeading = (d) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00+04:00`));
+
+        // ---------- Validation per step ----------
+        const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+        const phoneOk = (p) => p.replace(/\D/g, '').length >= 7;
+        function stepError(key) {
+            switch (key) {
+                case 'project':
+                    if (S.manual) return S.mName.trim() && S.mArea.trim() ? '' : 'Please add the project name and area.';
+                    return S.project ? '' : 'Please search for your project, or tap "I can\'t find my project".';
+                case 'unit':
+                    if (!S.type) return 'Please choose the property type.';
+                    if (customQuote()) return 'Homes with 6 or more bedrooms or bathrooms need a custom quote. Please chat with us on WhatsApp.';
+                    if (needsArea() && !S.unitArea.trim()) return 'Please add the area or community.';
+                    if (!S.unitNumber.trim()) return 'Please add your unit or villa number.';
+                    return '';
+                case 'when': return S.slot ? '' : 'Please pick a date and time.';
+                case 'you':
+                    if (!S.fullName.trim()) return 'Please add your full name.';
+                    if (!emailOk(S.email.trim())) return 'Please add a valid email address.';
+                    if (!phoneOk(S.phone)) return 'Please add your phone number.';
+                    return '';
+                case 'agent':
+                    if (S.agentMode !== 'form') return '';
+                    if (!S.agentName.trim()) return "Please add the agent's name, or tap Search again to skip.";
+                    if (!phoneOk(S.agentPhone)) return "Please add the agent's phone number.";
+                    if (S.agentEmail.trim() && !emailOk(S.agentEmail.trim())) return "The agent's email doesn't look right.";
+                    return '';
+                case 'access':
+                    return S.access.trim() ? '' : 'Please tell us how we get into the property.';
+                case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
+            }
+            return '';
+        }
+        // A saved step is only reopened if every step before it is still complete.
+        function firstIncomplete() {
+            for (let i = 0; i < STEPS.length - 1; i++) if (stepError(STEPS[i].key)) return i;
+            return STEPS.length - 1;
+        }
+
+        // ---------- Summary (desktop panel and phone sheet) ----------
+        function summaryHtml() {
+            const q = quote();
+            const row = (label, value, cls = '') => `<div class="flex justify-between gap-3 py-1.5"><span class="text-vnGray shrink-0">${label}</span><span class="font-medium text-right ${cls}">${value}</span></div>`;
+            const name = projectName();
+            const photo = !S.manual && S.project?.photoUrl;
+            let html = '';
+            if (name) {
+                html += `<div class="flex items-center gap-3 pb-3 mb-1 border-b border-neutral-100">
+                    ${photo ? `<img src="${esc(photo)}" alt="" class="w-14 h-14 rounded-lg object-cover bg-neutral-100 shrink-0" onerror="this.remove()">` : ''}
+                    <div class="min-w-0"><div class="font-urbanist font-semibold truncate">${esc(name)}${S.unitNumber.trim() ? `, ${esc(S.unitNumber.trim())}` : ''}</div>
+                    <div class="text-xs text-vnGray truncate">${esc([projectArea(), sizeText()].filter(Boolean).join(' · '))}</div></div></div>`;
+            }
+            html += '<div class="text-sm">';
+            if (q) {
+                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}`, aed(q.baseRate));
+                if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
+                if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
+                if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
+            } else if (!S.type) {
+                html += row('Property', 'Not chosen yet', 'text-neutral-400');
+            }
+            html += row('Thermal &amp; moisture testing', 'Included', 'text-emerald-600');
+            html += row('Date &amp; time', S.slot ? esc(fmtDateTime(S.slot)) : 'Not picked yet', S.slot ? '' : 'text-neutral-400');
+            if (S.slot) html += row('Inspector', 'Andy Hopkins 🇦🇺');
+            html += '</div>';
+            html += `<div class="border-t border-neutral-200 mt-3 pt-3 flex items-baseline justify-between">
+                <span class="text-sm text-vnGray">Total</span>
+                <span class="text-2xl font-urbanist font-bold">${totalText()}</span></div>`;
+            return html;
+        }
+        const totalText = () => { const q = quote(); return q ? aed(q.total) : customQuote() ? 'On request' : '—'; };
+        function renderSummary() {
+            const html = summaryHtml();
+            $('summaryRows').innerHTML = html;
+            $('mobileSummary').innerHTML = html;
+            $('mobileTotal').textContent = totalText();
+            const bits = [projectName(), sizeText(), S.slot ? fmtDateTime(S.slot) : ''].filter(Boolean);
+            $('mobileSummaryLine').textContent = bits.join(' · ') || 'Booking summary';
+        }
+        $('mobileSummaryToggle').addEventListener('click', () => {
+            const open = $('mobileSummary').classList.toggle('hidden') === false;
+            $('mobileSummaryToggle').setAttribute('aria-expanded', String(open));
+            $('mobileSummaryChevron').style.transform = open ? 'rotate(180deg)' : '';
+        });
+
+        // ---------- Steps ----------
+        function showError(msg) {
+            const el = $('stepError');
+            el.textContent = msg || '';
+            el.classList.toggle('hidden', !msg);
+        }
+        function goTo(i, { scroll = true } = {}) {
+            S.step = Math.max(0, Math.min(STEPS.length - 1, i));
+            save();
+            showError('');
+            document.querySelectorAll('[data-step]').forEach((el) => el.classList.toggle('hidden', el.dataset.step !== STEPS[S.step].key));
+            const n = S.step + 1;
+            $('progressLabel').textContent = `Step ${n} of ${STEPS.length} · ${STEPS[S.step].title}`;
+            $('progressNext').textContent = STEPS[S.step + 1] ? `Next: ${STEPS[S.step + 1].title}` : '';
+            $('progressFill').style.width = `${Math.round((n / STEPS.length) * 100)}%`;
+            $('progressBar').setAttribute('aria-valuenow', String(n));
+            $('progressBar').setAttribute('aria-valuemax', String(STEPS.length));
+            $('backBtn').classList.toggle('hidden', S.step === 0);
+            renderStep();
+            renderNav();
+            renderSummary();
+            if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function renderNav() {
+            const key = STEPS[S.step].key;
+            const btn = $('nextBtn');
+            btn.textContent = key === 'review' ? `Pay ${totalText()}`
+                : key === 'agent' && S.agentMode === 'search' ? 'Skip'
+                : 'Continue';
+            btn.disabled = key === 'unit' && customQuote();
+            // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
+            btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
+        }
+        function renderStep() {
+            const key = STEPS[S.step].key;
+            if (key === 'project') renderProjectStep();
+            if (key === 'unit') renderUnitStep();
+            if (key === 'when') ensureSlots();
+            if (key === 'you') { $('fullName').value = S.fullName; $('email').value = S.email; $('phone').value = S.phone; }
+            if (key === 'agent') renderAgentStep();
+            if (key === 'access') renderAccessStep();
+            if (key === 'recheck') renderRecheckStep();
+            if (key === 'review') renderReview();
+        }
+        $('backBtn').addEventListener('click', () => goTo(S.step - 1));
+        $('nextBtn').addEventListener('click', () => {
+            const key = STEPS[S.step].key;
+            const err = stepError(key);
+            if (err) return showError(err);
+            if (key === 'review') return pay();
+            goTo(S.step + 1);
+        });
+
+        // ---------- Step 1: project search ----------
+        function renderProjectStep() {
+            const picked = !S.manual && S.project;
+            $('projectSearchBox').classList.toggle('hidden', S.manual || Boolean(picked));
+            $('projectManual').classList.toggle('hidden', !S.manual);
+            $('projectPicked').classList.toggle('hidden', !picked);
+            if (S.manual) { $('mProjectName').value = S.mName; $('mArea').value = S.mArea; $('mDeveloper').value = S.mDeveloper; }
+            if (picked) {
+                const p = S.project;
+                $('projectPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl overflow-hidden">
+                    ${cardImage(p, 'h-40 sm:h-48')}
+                    <div class="p-4 flex items-start justify-between gap-3">
+                        <div class="min-w-0"><div class="font-urbanist font-semibold text-lg">${esc(p.name)}</div>
+                        <div class="text-sm text-vnGray">${esc([p.area, p.developer].filter(Boolean).join(' · '))}</div></div>
+                        <button id="changeProjectBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Change</button>
+                    </div></div>`;
+                $('changeProjectBtn').addEventListener('click', () => {
+                    S.project = null; save();
+                    renderProjectStep(); renderNav(); renderSummary();
+                    $('projectQuery').focus();
+                });
+            }
+        }
+        function cardImage(p, size) {
+            const badge = p.propertyType ? `<span class="absolute top-2 left-2 text-[11px] font-medium bg-white/90 text-black px-2 py-0.5 rounded-full">${esc(p.propertyType)}</span>` : '';
+            const placeholder = `<div class="absolute inset-0 flex items-center justify-center text-neutral-300"><svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg></div>`;
+            return `<div class="relative ${size} bg-neutral-100">${placeholder}${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : ''}${badge}</div>`;
+        }
+        (function projectSearch() {
+            const input = $('projectQuery');
+            const results = $('projectResults');
+            const status = $('projectStatus');
+            let timer = null, lastQ = '', list = [];
+            const setStatus = (t) => { status.textContent = t; };
+            function render() {
+                results.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
+                    ${cardImage(p, 'h-32')}
+                    <div class="p-3.5"><div class="font-urbanist font-semibold">${esc(p.name)}</div>
+                    <div class="text-xs text-vnGray mt-0.5">${esc([p.area, p.developer].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>
+                </button>`).join('');
+                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(list[Number(b.dataset.i)])));
+            }
+            function pick(p) {
+                S.project = p;
+                S.manual = false;
+                S.unitArea = '';
+                // Start from the project's type; keep the client's choice if it still fits this project
+                if (!S.type || !typeOptions().includes(S.type)) {
+                    S.type = null;
+                    if (p.propertyType) setType(p.propertyType);
+                }
+                save();
+                prefetchSlots();
+                renderSummary();
+                goTo(1);
+            }
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                $('projectSpinner').classList.add('hidden');
+                if (q.length < 3) { lastQ = ''; list = []; render(); return setStatus('Type at least 3 letters.'); }
+                $('projectSpinner').classList.remove('hidden');
+                setStatus('Searching projects…');
+                timer = setTimeout(async () => {
+                    if (q === lastQ) { $('projectSpinner').classList.add('hidden'); return; }
+                    lastQ = q;
+                    try {
+                        const res = await fetch('/api/project-suggest?cards=1&q=' + encodeURIComponent(q));
+                        const data = await res.json();
+                        if (input.value.trim() !== q) return;   // a newer search is running
+                        list = data.projects || [];
+                        setStatus(list.length ? 'Tap your project.' : 'No match yet. Check the spelling, or tap "I can\'t find my project".');
+                    } catch {
+                        if (input.value.trim() !== q) return;
+                        list = [];
+                        setStatus('Search is not working just now. Tap "I can\'t find my project" to carry on.');
+                    }
+                    $('projectSpinner').classList.add('hidden');
+                    render();
+                }, 250);
+            });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            $('notFoundBtn').addEventListener('click', () => {
+                S.manual = true;
+                S.project = null;
+                if (!S.mName && input.value.trim()) S.mName = input.value.trim();
+                save();
+                renderProjectStep(); renderNav(); renderSummary();
+                $('mProjectName').focus();
+            });
+            $('backToSearchBtn').addEventListener('click', () => {
+                S.manual = false; save();
+                renderProjectStep(); renderNav(); renderSummary();
+                input.focus();
+            });
+            [['mProjectName', 'mName'], ['mArea', 'mArea'], ['mDeveloper', 'mDeveloper']].forEach(([id, k]) => {
+                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderSummary(); });
+            });
+        })();
+
+        // ---------- Step 2: unit ----------
+        function renderUnitStep() {
+            const name = projectName();
+            $('unitIntro').textContent = name ? `At ${name}${projectArea() ? ', ' + projectArea() : ''}.` : '';
+            const opts = typeOptions();
+            if (S.type && !opts.includes(S.type)) S.type = null;
+            $('typeChips').innerHTML = opts.map((t) => `<button type="button" role="radio" aria-checked="${S.type === t}" data-type="${t}" class="chip border border-neutral-300 rounded-xl px-2 py-3 text-sm font-medium hover:border-black">${t}</button>`).join('');
+            $('typeChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                setType(b.dataset.type); save(); renderUnitStep(); renderNav(); renderSummary(); prefetchSlots();
+            }));
+
+            const rooms = Boolean(S.type) && S.type !== 'Studio';
+            $('bedBlock').classList.toggle('hidden', !rooms);
+            $('bathBlock').classList.toggle('hidden', !rooms);
+            $('customQuoteCard').classList.toggle('hidden', !customQuote());
+            $('unitRest').classList.toggle('hidden', !S.type || customQuote());
+            if (rooms) {
+                const cfg = PRICING[S.type];
+                $('bedValue').textContent = roomCount(S.bedrooms);
+                $('bathValue').textContent = roomCount(S.bathrooms);
+                $('bedMinus').disabled = S.bedrooms <= cfg.minBeds;
+                $('bedPlus').disabled = S.bedrooms >= CUSTOM_QUOTE_ROOMS;
+                $('bathMinus').disabled = S.bathrooms <= cfg.minBaths;
+                $('bathPlus').disabled = S.bathrooms >= CUSTOM_QUOTE_ROOMS;
+            }
+            $('unitNumber').value = S.unitNumber;
+            $('unitAreaBlock').classList.toggle('hidden', !needsArea());
+            $('unitArea').value = S.unitArea;
+        }
+        const bump = (k, d) => () => { S[k] = (S[k] ?? 0) + d; save(); renderUnitStep(); renderNav(); renderSummary(); prefetchSlots(); };
+        $('bedMinus').addEventListener('click', bump('bedrooms', -1));
+        $('bedPlus').addEventListener('click', bump('bedrooms', 1));
+        $('bathMinus').addEventListener('click', bump('bathrooms', -1));
+        $('bathPlus').addEventListener('click', bump('bathrooms', 1));
+        $('unitNumber').addEventListener('input', (e) => { S.unitNumber = e.target.value; save(); renderSummary(); });
+        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); });
+
+        // (i) pop-ups: tap to open, tap elsewhere or Escape to close (as on /book)
         (function () {
-            const closeAll = (except) => document.querySelectorAll('.info-btn').forEach(b => {
+            const closeAll = (except) => document.querySelectorAll('.info-btn').forEach((b) => {
                 if (b === except) return;
                 b.setAttribute('aria-expanded', 'false');
-                document.getElementById(b.getAttribute('aria-controls')).classList.add('hidden');
+                $(b.getAttribute('aria-controls')).classList.add('hidden');
             });
-            document.querySelectorAll('.info-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const pop = document.getElementById(btn.getAttribute('aria-controls'));
-                    const open = pop.classList.contains('hidden');
-                    closeAll(btn);
-                    pop.classList.toggle('hidden', !open);
-                    btn.setAttribute('aria-expanded', String(open));
-                });
-            });
+            document.querySelectorAll('.info-btn').forEach((btn) => btn.addEventListener('click', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                const pop = $(btn.getAttribute('aria-controls'));
+                const open = pop.classList.contains('hidden');
+                closeAll(btn);
+                pop.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+            }));
             document.addEventListener('click', () => closeAll());
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
         })();
 
-        // Initialize
-        renderPropertyMode();
-        renderSteppers();
-        renderAddons();
-        loadSlots();
+        // ---------- Step 3: calendar (same /api/slots as /book) ----------
+        // Open times depend only on how long the inspection takes (same rule as the server), so they're
+        // fetched in the background as soon as the size is known and reused for 5 minutes.
+        // The time is checked again at checkout, so a slightly old list can't double-book.
+        const cal = { key: null, slotsByDate: {}, year: null, month: null };
+        const slotCache = {};   // minutes -> { at, promise }
+        const inspectionMinutes = (q) => (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 120 : q.type === 'Apartment' ? 180 : 240;
+        function loadSlots(q) {
+            const mins = inspectionMinutes(q);
+            const hit = slotCache[mins];
+            if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.promise;
+            const promise = fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`)
+                .then(async (res) => {
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not load available times.');
+                    return data.slots || {};
+                })
+                .catch((err) => { delete slotCache[mins]; throw err; });
+            slotCache[mins] = { at: Date.now(), promise };
+            return promise;
+        }
+        let prefetchTimer = null;
+        function prefetchSlots() {
+            clearTimeout(prefetchTimer);
+            prefetchTimer = setTimeout(() => { const q = quote(); if (q) loadSlots(q).catch(() => {}); }, 300);
+        }
+        async function ensureSlots() {
+            const q = quote();
+            if (!q) return;
+            const key = inspectionMinutes(q);
+            $('durationNote').textContent = `Your inspection takes about ${key / 60} hours.`;
+            cal.key = key;
+            let settled = false;
+            const pending = loadSlots(q);
+            pending.then(() => { settled = true; }, () => { settled = true; });
+            await Promise.resolve();
+            if (!settled) {
+                $('slotsLoading').classList.remove('hidden');
+                $('slotsContainer').classList.add('hidden');
+            }
+            $('slotsError').classList.add('hidden');
+            try {
+                const slots = await pending;
+                if (cal.key !== key || STEPS[S.step].key !== 'when') return;
+                cal.slotsByDate = slots;
+                const dates = Object.keys(slots).filter((d) => (slots[d] || []).length).sort();
+                $('slotsLoading').classList.add('hidden');
+                if (!dates.length) {
+                    $('slotsContainer').classList.add('hidden');
+                    $('slotsError').textContent = 'No available times in the next 14 days. Please chat with us on WhatsApp for urgent bookings.';
+                    $('slotsError').classList.remove('hidden');
+                    return;
+                }
+                // Keep a saved time only if it is still open
+                const stillOpen = S.slot && (slots[S.slotDate] || []).some((x) => x.start === S.slot);
+                if (!stillOpen) {
+                    if (S.slot) S.slot = null;
+                    if (!(slots[S.slotDate] || []).length) S.slotDate = dates[0];
+                    save(); renderSummary();
+                }
+                const [y, m] = S.slotDate.split('-').map(Number);
+                cal.year = y; cal.month = m - 1;
+                renderCalendar(); renderTimes();
+                $('slotsContainer').classList.remove('hidden');
+            } catch (err) {
+                $('slotsLoading').classList.add('hidden');
+                $('slotsError').textContent = err.message;
+                $('slotsError').classList.remove('hidden');
+            }
+        }
+        function renderCalendar() {
+            if (cal.year == null) return;
+            const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            $('calendarMonthLabel').textContent = `${months[cal.month]} ${cal.year}`;
+            const first = new Date(Date.UTC(cal.year, cal.month, 1));
+            const offset = (first.getUTCDay() + 6) % 7;
+            const days = new Date(Date.UTC(cal.year, cal.month + 1, 0)).getUTCDate();
+            let html = '';
+            for (let i = 0; i < offset; i++) html += '<div class="h-11"></div>';
+            for (let d = 1; d <= days; d++) {
+                const ds = `${cal.year}-${String(cal.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const open = (cal.slotsByDate[ds] || []).length > 0;
+                const sel = ds === S.slotDate;
+                html += open
+                    ? `<button type="button" data-date="${ds}" class="h-11 rounded-lg text-sm font-medium transition ${sel ? 'bg-black text-white font-semibold' : 'bg-neutral-100 hover:bg-neutral-200'}">${d}</button>`
+                    : `<div class="h-11 flex items-center justify-center text-sm text-neutral-300 select-none">${d}</div>`;
+            }
+            $('calendarGrid').innerHTML = html;
+            $('calendarGrid').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                S.slotDate = b.dataset.date; S.slot = null; save();
+                renderCalendar(); renderTimes(); renderSummary();
+                // On phones the times sit under the calendar
+                if (window.innerWidth < 768) $('selectedDateHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }));
+        }
+        function renderTimes() {
+            $('selectedDateHeading').textContent = S.slotDate ? fmtHeading(S.slotDate) : 'Available times';
+            const slots = cal.slotsByDate[S.slotDate] || [];
+            $('timeList').innerHTML = slots.map((s) => `<button type="button" data-start="${esc(s.start)}" class="px-3 py-3 rounded-xl border text-sm font-medium transition ${s.start === S.slot ? 'bg-black text-white border-black' : 'bg-white border-neutral-200 hover:border-black'}">${fmtTime(s.start)}</button>`).join('');
+            $('timeList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                S.slot = b.dataset.start; save();
+                renderTimes(); renderSummary(); showError('');
+            }));
+        }
+        $('prevMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (--cal.month < 0) { cal.month = 11; cal.year--; } renderCalendar(); });
+        $('nextMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (++cal.month > 11) { cal.month = 0; cal.year++; } renderCalendar(); });
+
+        // ---------- Step 4: client ----------
+        [['fullName', 'fullName'], ['email', 'email'], ['phone', 'phone']].forEach(([id, k]) => {
+            $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
+            $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); });   // AutoFill
+        });
+
+        // ---------- Step 5: agent: search first (same /api/agent-suggest as /book), details only if not found ----------
+        function renderAgentStep() {
+            $('agentSearchBox').classList.toggle('hidden', S.agentMode !== 'search');
+            $('agentPicked').classList.toggle('hidden', S.agentMode !== 'picked');
+            $('agentForm').classList.toggle('hidden', S.agentMode !== 'form');
+            if (S.agentMode === 'picked') {
+                $('agentPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl p-4 flex items-start justify-between gap-3">
+                    <div class="min-w-0"><div class="font-urbanist font-semibold text-lg">${esc(S.agentName)}</div>
+                    <div class="text-sm text-vnGray">${esc(S.agentAgency || 'Agent on file')}</div></div>
+                    <button id="agentRemoveBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Remove</button></div>`;
+                $('agentRemoveBtn').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); $('agentQuery').focus(); });
+            }
+            if (S.agentMode === 'form') {
+                $('agentName').value = S.agentName; $('agentPhone').value = S.agentPhone;
+                $('agentEmail').value = S.agentEmail; $('agentAgency').value = S.agentAgency;
+            }
+        }
+        function clearAgent() {
+            Object.assign(S, { agentMode: 'search', agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '' });
+            save();
+        }
+        (function agentSearch() {
+            const input = $('agentQuery'), results = $('agentResults');
+            let timer = null, lastQ = '';
+            const setStatus = (t) => { $('agentStatus').textContent = t || ''; $('agentStatus').classList.toggle('hidden', !t); };
+            function render(list) {
+                results.innerHTML = list.map((a, i) => `<button type="button" data-i="${i}" class="w-full text-left bg-white border border-neutral-200 rounded-xl px-4 py-3 hover:border-black transition">
+                    <span class="font-medium">${esc(a.name)}</span>${a.agency ? `<span class="text-vnGray"> · ${esc(a.agency)}</span>` : ''}</button>`).join('');
+                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                    const a = list[Number(b.dataset.i)];
+                    // The agent's full contact details stay on file and are used server-side.
+                    Object.assign(S, { agentMode: 'picked', agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: '', agentPhone: '' });
+                    save(); renderAgentStep(); renderNav();
+                }));
+            }
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                $('agentAddBtn').classList.add('hidden');
+                if (q.length < 3) { lastQ = ''; $('agentSpinner').classList.add('hidden'); setStatus(''); return render([]); }
+                $('agentSpinner').classList.remove('hidden');
+                timer = setTimeout(async () => {
+                    lastQ = q;
+                    let list = [];
+                    try {
+                        const res = await fetch('/api/agent-suggest?q=' + encodeURIComponent(q));
+                        list = (await res.json()).suggestions || [];
+                    } catch {}
+                    if (input.value.trim() !== q) return;
+                    $('agentSpinner').classList.add('hidden');
+                    setStatus(list.length ? 'Tap your agent.' : 'No saved agent with that name.');
+                    render(list);
+                    $('agentAddBtn').textContent = list.length ? 'Not listed? Add agent details' : 'Add agent details';
+                    $('agentAddBtn').classList.remove('hidden');
+                }, 250);
+            });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            $('agentAddBtn').addEventListener('click', () => {
+                Object.assign(S, { agentMode: 'form', agentId: '', agentName: input.value.trim(), agentAgency: '', agentEmail: '', agentPhone: '' });
+                save(); renderAgentStep(); renderNav();
+                $('agentPhone').focus();
+            });
+            $('agentFormCancel').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); showError(''); input.focus(); });
+            [['agentName', 'agentName'], ['agentPhone', 'agentPhone'], ['agentEmail', 'agentEmail'], ['agentAgency', 'agentAgency']].forEach(([id, k]) => {
+                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
+            });
+        })();
+
+        // ---------- Step 6: access ----------
+        $('reasonSelect').innerHTML = REASONS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
+        function renderAccessStep() {
+            $('reasonSelect').value = S.reason;
+            document.querySelectorAll('[data-dewa]').forEach((b) => b.setAttribute('aria-checked', String(String(S.dewa) === b.dataset.dewa)));
+            $('dewaWarning').classList.toggle('hidden', S.dewa !== false);
+            $('accessInstructions').value = S.access;
+            $('notes').value = S.notes;
+        }
+        $('reasonSelect').addEventListener('change', (e) => { S.reason = e.target.value; save(); });
+        document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
+        $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
+        $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
+
+        // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
+        const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
+        const RECHECK_SVG = $('recheckIcon').innerHTML;
+        function renderRecheckStep() {
+            const cfg = S.type && PRICING[S.type];
+            if (cfg) $('recheckPrice').textContent = `+${aed(cfg.recheck)}`;
+            const on = Boolean(S.recheck);
+            const card = $('recheckCard');
+            card.setAttribute('aria-checked', String(on));
+            card.classList.toggle('border-emerald-600', on);
+            card.classList.toggle('border-emerald-200', !on);
+            const icon = $('recheckIcon');
+            icon.innerHTML = on ? CHECK_SVG : RECHECK_SVG;
+            icon.classList.toggle('bg-emerald-600', on);
+            icon.classList.toggle('text-white', on);
+            icon.classList.toggle('bg-white', !on);
+            icon.classList.toggle('text-emerald-600', !on);
+            $('recheckCta').textContent = on ? 'Added · tap to remove' : 'Tap to add';
+            $('recheckCta').classList.toggle('bg-emerald-600', !on);
+            $('recheckCta').classList.toggle('text-white', !on);
+            $('recheckCta').classList.toggle('bg-white', on);
+            $('recheckCta').classList.toggle('text-emerald-700', on);
+            $('recheckCta').classList.toggle('border', on);
+            $('recheckCta').classList.toggle('border-emerald-300', on);
+        }
+        $('recheckCard').addEventListener('click', () => {
+            S.recheck = !S.recheck; save();
+            renderRecheckStep(); renderNav(); renderSummary();
+        });
+
+        // ---------- Step 8: review & pay ----------
+        function renderReview() {
+            const q = quote();
+            const reasonLabel = (REASONS.find(([v]) => v === S.reason) || [, S.reason])[1];
+            const block = (title, stepKey, lines) => `<div class="p-4 sm:p-5 flex items-start justify-between gap-4">
+                <div class="min-w-0"><div class="text-xs uppercase tracking-wider text-vnGray font-medium mb-1">${title}</div>
+                ${lines.filter(Boolean).map((l) => `<div class="text-sm break-words">${l}</div>`).join('')}</div>
+                <button type="button" data-edit="${stepKey}" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Edit</button></div>`;
+            $('reviewList').innerHTML = [
+                block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), esc(projectDeveloper())]),
+                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
+                block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
+                block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
+                block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
+                block('Access', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+                block('Package', 'recheck', [q ? esc(q.label) : '']),
+            ].join('');
+            $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
+            $('termsAccepted').checked = S.terms;
+        }
+        $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); });
+
+        async function pay() {
+            // Every earlier step must still be complete (e.g. after editing)
+            const bad = firstIncomplete();
+            if (bad < STEPS.length - 1) { goTo(bad); return showError(stepError(STEPS[bad].key)); }
+            const q = quote();
+            const withAgent = S.agentMode !== 'search';
+            const payload = {
+                propertyType: q.type,
+                bedrooms: q.beds,
+                bathrooms: q.baths,
+                packageType: S.recheck ? 'initial_recheck' : 'initial',
+                recheck: Boolean(S.recheck),
+                scheduledStart: S.slot,
+                fullName: S.fullName.trim(),
+                email: S.email.trim(),
+                phone: S.phone.trim(),
+                projectId: S.manual ? null : S.project?.id || null,
+                projectName: projectName(),
+                areaCommunity: projectArea(),
+                unitNumber: S.unitNumber.trim(),
+                developer: projectDeveloper(),
+                inspectionPurpose: S.reason,
+                dewaConnected: Boolean(S.dewa),
+                accessInstructions: S.access.trim(),
+                agentId: S.agentMode === 'picked' ? S.agentId : null,
+                agentName: withAgent ? S.agentName.trim() : '',
+                agentAgency: withAgent ? S.agentAgency.trim() : '',
+                agentEmail: S.agentMode === 'form' ? S.agentEmail.trim() : '',
+                agentPhone: S.agentMode === 'form' ? S.agentPhone.trim() : '',
+                // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
+                notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
+                termsAccepted: S.terms,
+            };
+            const btn = $('nextBtn');
+            btn.disabled = true;
+            btn.textContent = 'Preparing checkout…';
+            try {
+                const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
+                    throw new Error(data.error || 'Checkout failed. Please try again.');
+                }
+                S.pendingRef = data.bookingReference;
+                save();
+                try {
+                    localStorage.setItem(`vn_intent_${data.bookingReference}`, data.paymentIntentId);
+                    if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
+                } catch {}
+                if (data.embeddedUrl) {
+                    location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl, hosted: data.checkoutUrl, amount: String(data.priceAed || '') })}`;
+                } else {
+                    location.href = data.checkoutUrl;
+                }
+            } catch (err) {
+                showError(err.message);
+                btn.disabled = false;
+                renderNav();
+            }
+        }
+
+        // ---------- Start ----------
+        const params = new URLSearchParams(location.search);
+        let start = Math.min(Number(S.step) || 0, firstIncomplete());
+        if (params.get('cancelled') === '1') {
+            // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
+            $('cancelledBanner').classList.remove('hidden');
+            S.slot = null;
+            S.pendingRef = null;
+            start = Math.min(start, stepIndex('when'));
+            history.replaceState(null, '', location.pathname);
+        } else if (S.pendingRef) {
+            // Came back after going to payment without cancelling (most likely paid): start a new booking.
+            Object.assign(S, JSON.parse(JSON.stringify(FRESH)));
+            start = 0;
+        }
+        renderSummary();
+        goTo(start, { scroll: false });
+        if (S.type) prefetchSlots();
+    })();
     </script>
 </body>
 </html>
