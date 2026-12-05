@@ -104,7 +104,7 @@
             const fallbackLink = document.getElementById('fallbackLink');
             const cancelLink = document.getElementById('cancelLink');
 
-            const backPath = isTest ? '/booking-test' : '/book';
+            const backPath = '/book';
             const cancelUrl = `${backPath}?cancelled=1&booking_ref=${encodeURIComponent(ref)}`;
             const successUrl = `/booking-confirmation?booking_ref=${encodeURIComponent(ref)}`;
             cancelLink.href = cancelUrl;
