@@ -142,7 +142,9 @@ alter table public.payments
     add column if not exists is_test boolean not null default false,
     add column if not exists checkout_url text,
     add column if not exists paid_at timestamptz,
-    add column if not exists raw_response jsonb;
+    add column if not exists raw_response jsonb,
+    add column if not exists package_label text,
+    add column if not exists pricing_breakdown jsonb;
 
 -- Indexes for app.vantagenorth.ae
 create index if not exists idx_bookings_client_id on public.bookings(client_id);

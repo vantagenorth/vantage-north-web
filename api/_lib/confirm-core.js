@@ -60,6 +60,20 @@ async function sendResendEmail({ to, subject, html }) {
   return { sent: true, id: data.id };
 }
 
+// What the payment bought, for payments.pricing_breakdown.
+function paymentBreakdown(b) {
+  const pb = b.pricingBreakdown;
+  return {
+    propertyType: b.propertyType || null,
+    bedrooms: b.bedrooms ?? null,
+    bathrooms: b.bathrooms ?? null,
+    packageType: b.packageType || null,
+    recheck: Boolean(b.recheck),
+    ...(Array.isArray(pb) ? { lines: pb } : pb && typeof pb === 'object' ? pb : {}),
+    totalAed: b.priceAed ?? (pb && pb.totalAed) ?? null,
+  };
+}
+
 function buildItemizedRowsHtml(b) {
   const pb = b.pricingBreakdown;
   if (!pb) {
@@ -403,6 +417,8 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
         checkout_url: ziinaData?.redirect_url || null,
         paid_at: new Date().toISOString(),
         raw_response: ziinaData,
+        package_label: b.packageLabel || null,
+        pricing_breakdown: paymentBreakdown(b),
       });
 
       if (reportId) {
