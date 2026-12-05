@@ -15,7 +15,7 @@
         body { background-color: #FAFAFA; color: #000000; font-family: 'Epilogue', sans-serif; }
         h1, h2, h3, h4 { font-family: 'Urbanist', sans-serif; }
         .chip { transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
-        .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: #000; color: #fff; border-color: #000; }
+        .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: #000 !important; color: #fff !important; border-color: #000 !important; }
         .step-panel { animation: stepIn .2s ease; }
         @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
@@ -39,11 +39,11 @@
         <!-- Progress -->
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3">
             <div class="flex items-center justify-between text-xs text-vnGray mb-1.5">
-                <span id="progressLabel" class="font-medium text-black">Step 1 of 7 · Your project</span>
+                <span id="progressLabel" class="font-medium text-black">Step 1 of 8 · Your project</span>
                 <span id="progressNext" class="hidden sm:inline"></span>
             </div>
-            <div class="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="progressBar">
-                <div id="progressFill" class="h-full bg-black rounded-full transition-all duration-300" style="width: 14%"></div>
+            <div class="h-1.5 w-full rounded-full bg-neutral-200 overflow-hidden" role="progressbar" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1" id="progressBar">
+                <div id="progressFill" class="h-full bg-black rounded-full transition-all duration-300" style="width: 13%"></div>
             </div>
         </div>
     </header>
@@ -99,10 +99,6 @@
                                 <input id="mDeveloper" type="text" autocomplete="off" placeholder="e.g. Emaar, Nakheel, Sobha" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                             </div>
                         </div>
-                        <div>
-                            <span class="block text-xs font-medium mb-1.5">Property type *</span>
-                            <div class="grid grid-cols-3 gap-2" data-type-group="manual"></div>
-                        </div>
                     </div>
                 </section>
 
@@ -114,37 +110,31 @@
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
                             <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Property type</span>
-                            <div class="grid grid-cols-3 gap-2" data-type-group="unit"></div>
+                            <div id="typeChips" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Property type"></div>
                         </div>
 
-                        <div>
-                            <div class="flex items-baseline justify-between gap-2 mb-2">
-                                <span class="text-xs uppercase tracking-wider text-vnGray font-medium">Bedrooms</span>
-                                <span id="bedHint" class="text-xs text-vnGray"></span>
+                        <div id="bedBlock" class="flex items-center justify-between gap-3">
+                            <div class="flex items-center text-xs uppercase tracking-wider text-vnGray font-medium">Bedrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1.5 w-5 h-5 rounded-full border border-neutral-400 text-[11px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bedroom?" aria-expanded="false" aria-controls="bedInfo">i</button><span id="bedInfo" role="tooltip" class="info-pop hidden absolute left-0 top-7 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal normal-case tracking-normal leading-relaxed p-3 shadow-lg">Count a maid's room, driver's room, majlis or study as a bedroom.</span></span></div>
+                            <div class="flex items-center gap-2">
+                                <button id="bedMinus" type="button" aria-label="Fewer bedrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
+                                <span id="bedValue" class="w-9 text-center font-urbanist font-bold text-xl" aria-live="polite"></span>
+                                <button id="bedPlus" type="button" aria-label="More bedrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
                             </div>
-                            <div id="bedChips" class="flex flex-wrap gap-2" role="radiogroup" aria-label="Bedrooms"></div>
-                            <p class="text-xs text-vnGray mt-2">Count a maid's room, driver's room, majlis or study as a bedroom.</p>
                         </div>
 
-                        <div id="bathBlock">
-                            <div class="flex items-center justify-between gap-3">
-                                <div>
-                                    <span class="block text-xs uppercase tracking-wider text-vnGray font-medium">Bathrooms</span>
-                                    <span id="bathHint" class="text-xs text-vnGray"></span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button id="bathMinus" type="button" aria-label="Fewer bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
-                                    <span id="bathValue" class="w-8 text-center font-urbanist font-bold text-xl" aria-live="polite">2</span>
-                                    <button id="bathPlus" type="button" aria-label="More bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
-                                </div>
+                        <div id="bathBlock" class="flex items-center justify-between gap-3">
+                            <div class="flex items-center text-xs uppercase tracking-wider text-vnGray font-medium">Bathrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1.5 w-5 h-5 rounded-full border border-neutral-400 text-[11px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bathroom?" aria-expanded="false" aria-controls="bathInfo">i</button><span id="bathInfo" role="tooltip" class="info-pop hidden absolute left-0 top-7 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal normal-case tracking-normal leading-relaxed p-3 shadow-lg">Count any room with plumbing, including a powder room.</span></span></div>
+                            <div class="flex items-center gap-2">
+                                <button id="bathMinus" type="button" aria-label="Fewer bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">−</button>
+                                <span id="bathValue" class="w-9 text-center font-urbanist font-bold text-xl" aria-live="polite"></span>
+                                <button id="bathPlus" type="button" aria-label="More bathrooms" class="w-11 h-11 rounded-xl border border-neutral-300 text-lg font-medium hover:border-black disabled:opacity-35 disabled:cursor-not-allowed transition">+</button>
                             </div>
-                            <p class="text-xs text-vnGray mt-2">Count any room with plumbing, including a powder room.</p>
                         </div>
 
                         <div id="customQuoteCard" class="hidden bg-neutral-900 text-white rounded-2xl p-6 text-center space-y-3">
                             <h3 class="text-xl font-semibold">Contact us for pricing</h3>
-                            <p class="text-sm text-neutral-300 max-w-md mx-auto">Homes with 6 or more bedrooms, luxury homes and homes over 5,000 sq ft get a custom quote.</p>
-                            <a href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20Luxury%20Home%20inspection." target="_blank" rel="noopener" class="inline-flex bg-white text-black px-6 py-3 rounded-xl font-medium text-sm hover:bg-neutral-200 transition">Chat on WhatsApp</a>
+                            <p class="text-sm text-neutral-300">Homes with 6 or more bedrooms or bathrooms get a custom quote.</p>
+                            <a href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20large%20home%20inspection." target="_blank" rel="noopener" class="inline-flex bg-white text-black px-6 py-3 rounded-xl font-medium text-sm hover:bg-neutral-200 transition">Chat on WhatsApp</a>
                         </div>
 
                         <div id="unitRest" class="space-y-6">
@@ -156,19 +146,6 @@
                                 <label for="unitNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Unit / villa number *</label>
                                 <input id="unitNumber" type="text" autocomplete="off" placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                             </div>
-
-                            <label for="recheckInput" id="recheckCard" class="border border-neutral-200 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-black transition">
-                                <input id="recheckInput" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
-                                <span class="flex-1">
-                                    <span class="flex items-start justify-between gap-2">
-                                        <span class="font-urbanist font-semibold text-sm">Add a Re-Check</span>
-                                        <span id="recheckPrice" class="text-xs font-semibold text-vnDarkGray whitespace-nowrap">+299 AED</span>
-                                    </span>
-                                    <span class="block text-xs text-vnGray mt-1.5 leading-relaxed">One return visit within 90 days to confirm the developer's repairs, with an updated report.</span>
-                                </span>
-                            </label>
-
-                            <p class="text-xs text-vnGray">Luxury home or over 5,000 sq ft? <a class="underline underline-offset-2 hover:text-black" href="https://wa.me/971585565311?text=Hi%20Vantage%20North%2C%20I%20would%20like%20pricing%20for%20a%20Luxury%20Home%20inspection." target="_blank" rel="noopener">Ask for a custom quote</a>.</p>
                         </div>
                     </div>
                 </section>
@@ -229,29 +206,41 @@
                 <!-- STEP 5: Agent (optional) -->
                 <section data-step="agent" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Is an agent involved?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">Optional. Add your agent and we'll keep them in the loop, or skip this step.</p>
-                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2">
-                            <label for="agentName" class="block text-xs font-medium mb-1">Agent name</label>
+                    <p class="text-sm text-vnGray mt-1.5">Optional. Search for your agent, or skip this step.</p>
+                    <div class="mt-5">
+                        <div id="agentSearchBox">
                             <div class="relative">
-                                <input id="agentName" type="text" autocomplete="off" placeholder="Agent full name" class="w-full border border-neutral-300 rounded-xl pl-3.5 pr-10 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                                <svg id="agentSpinner" class="hidden absolute right-3 top-3.5 h-4 w-4 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                                <input id="agentQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="Agent name" aria-label="Agent name"
+                                    class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
+                                <svg id="agentSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
                             </div>
-                            <p id="agentStatus" class="hidden mt-1.5 text-xs text-neutral-500" aria-live="polite"></p>
-                            <div id="agentSuggest" class="hidden mt-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2 text-sm" role="listbox" aria-label="Matching agents"></div>
-                            <p id="agentLinked" class="hidden mt-1.5 text-xs text-neutral-500"></p>
+                            <p id="agentStatus" class="hidden mt-3 text-sm text-vnGray" aria-live="polite"></p>
+                            <div id="agentResults" class="mt-3 space-y-2"></div>
+                            <button id="agentAddBtn" type="button" class="hidden mt-3 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">Add agent details</button>
                         </div>
-                        <div class="sm:col-span-2">
-                            <label for="agentAgency" class="block text-xs font-medium mb-1">Agency / brokerage</label>
-                            <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                        </div>
-                        <div>
-                            <label for="agentEmail" class="block text-xs font-medium mb-1">Agent email</label>
-                            <input id="agentEmail" type="email" autocomplete="off" inputmode="email" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                        </div>
-                        <div>
-                            <label for="agentPhone" class="block text-xs font-medium mb-1">Agent phone</label>
-                            <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                        <div id="agentPicked" class="hidden"></div>
+                        <div id="agentForm" class="hidden bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2 flex items-center justify-between gap-3">
+                                <h2 class="text-lg font-semibold">Agent details</h2>
+                                <button id="agentFormCancel" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black">Search again</button>
+                            </div>
+                            <div>
+                                <label for="agentName" class="block text-xs font-medium mb-1">Name *</label>
+                                <input id="agentName" type="text" autocomplete="off" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentPhone" class="block text-xs font-medium mb-1">Phone *</label>
+                                <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentEmail" class="block text-xs font-medium mb-1">Email</label>
+                                <input id="agentEmail" type="email" autocomplete="off" inputmode="email" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
+                            <div>
+                                <label for="agentAgency" class="block text-xs font-medium mb-1">Agency</label>
+                                <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -262,8 +251,8 @@
                     <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
-                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</span>
-                            <div id="reasonChips" class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Reason for the report"></div>
+                            <label for="reasonSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</label>
+                            <select id="reasonSelect" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
                         </div>
                         <div>
                             <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Is DEWA (electricity &amp; water) on? *</span>
@@ -271,6 +260,7 @@
                                 <button type="button" data-dewa="true" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Yes, it's on</button>
                                 <button type="button" data-dewa="false" role="radio" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">Not yet</button>
                             </div>
+                            <p id="dewaWarning" class="hidden mt-3 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3.5">Without electricity and water we can't test the AC, electrics, plumbing, water heaters or appliances. These will be left out of the report.</p>
                         </div>
                         <div>
                             <label for="accessInstructions" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</label>
@@ -283,7 +273,22 @@
                     </div>
                 </section>
 
-                <!-- STEP 7: Review & pay -->
+                <!-- STEP 7: Re-check -->
+                <section data-step="recheck" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">Once the developer has fixed the snags, we come back within 90 days, check every item again and update your report.</p>
+                    <p class="text-sm font-medium mt-3">You can only add this now. It isn't available after booking.</p>
+                    <div class="mt-5 grid grid-cols-1 gap-3" role="radiogroup" aria-label="Re-Check">
+                        <button type="button" data-recheck="true" role="radio" class="chip text-left border border-neutral-300 rounded-2xl p-4 sm:p-5 hover:border-black bg-white">
+                            <span class="flex items-center justify-between gap-3"><span class="font-urbanist font-semibold text-base">Yes, add a Re-Check</span><span id="recheckPrice" class="font-urbanist font-bold whitespace-nowrap">+299 AED</span></span>
+                        </button>
+                        <button type="button" data-recheck="false" role="radio" class="chip text-left border border-neutral-300 rounded-2xl p-4 sm:p-5 hover:border-black bg-white">
+                            <span class="font-urbanist font-semibold text-base">No thanks</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- STEP 8: Review & pay -->
                 <section data-step="review" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
                     <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
@@ -327,9 +332,9 @@
     <script>
     (function () {
         const PRICING = window.VN_PRICING;
-        const CUSTOM_QUOTE_BEDS = 6;
-        const STORE_KEY = 'vn_new_booking_v1';
-        const HOME_TYPES = ['Apartment', 'Townhouse', 'Villa'];
+        const CUSTOM_QUOTE_ROOMS = 6;   // 6+ bedrooms or 6+ bathrooms: custom quote
+        const STORE_KEY = 'vn_new_booking_v2';
+        const ALL_TYPES = ['Studio', 'Apartment', 'Townhouse', 'Villa'];
         const REASONS = [
             ['Handover', 'Handover (new build)'],
             ['Secondary purchase', 'Secondary purchase'],
@@ -347,8 +352,10 @@
             { key: 'you', title: 'Your details' },
             { key: 'agent', title: 'Agent (optional)' },
             { key: 'access', title: 'Access' },
+            { key: 'recheck', title: 'Re-Check' },
             { key: 'review', title: 'Review & pay' },
         ];
+        const stepIndex = (key) => STEPS.findIndex((s) => s.key === key);
 
         const $ = (id) => document.getElementById(id);
         const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -360,16 +367,16 @@
             project: null,          // picked from the search: { id, name, area, developer, propertyType, photoUrl }
             manual: false,          // "I can't find my project"
             mName: '', mArea: '', mDeveloper: '',
-            homeType: null,         // Apartment | Townhouse | Villa
-            studio: false,
+            type: null,             // Studio | Apartment | Townhouse | Villa (the price table's types)
             bedrooms: null, bathrooms: null,
-            recheck: false,
             unitNumber: '',
             unitArea: '',           // asked only when the picked project has no area on file
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
-            agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '', agentLinkedText: '',
-            reason: 'Handover', dewa: null, access: '', notes: '',
+            agentMode: 'search',    // search | picked | form
+            agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
+            reason: 'Handover', dewa: true, access: '', notes: '',
+            recheck: null,          // must be answered on its own step
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -387,45 +394,47 @@
             if (hit) S.reason = hit[0];
         })();
 
-        // ---------- Pricing (same rules as /book; the server recalculates) ----------
-        const priceType = () => (S.homeType === 'Apartment' && S.studio ? 'Studio' : S.homeType);
-        const customQuote = () => S.bedrooms != null && S.bedrooms >= CUSTOM_QUOTE_BEDS;
+        // ---------- Pricing (same table as /book and the homepage; the server recalculates) ----------
+        const customQuote = () => S.type !== 'Studio' && ((S.bedrooms ?? 0) >= CUSTOM_QUOTE_ROOMS || (S.bathrooms ?? 0) >= CUSTOM_QUOTE_ROOMS);
         function quote() {
-            const t = priceType();
-            const cfg = t && PRICING[t];
+            const cfg = S.type && PRICING[S.type];
             if (!cfg || customQuote()) return null;
-            const beds = t === 'Studio' ? 0 : (S.bedrooms ?? cfg.includedBeds);
-            const baths = t === 'Studio' ? 1 : (S.bathrooms ?? cfg.includedBaths);
-            const extra = Math.max(0, beds - cfg.includedBeds) + Math.max(0, baths - cfg.includedBaths);
-            const base = cfg.base + extra * cfg.extraRoom;
+            const beds = S.type === 'Studio' ? 0 : (S.bedrooms ?? cfg.includedBeds);
+            const baths = S.type === 'Studio' ? 1 : (S.bathrooms ?? cfg.includedBaths);
+            const extraBeds = Math.max(0, beds - cfg.includedBeds);
+            const extraBaths = Math.max(0, baths - cfg.includedBaths);
+            const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
-            return { type: t, beds, baths, base, recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
+            return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
+                     recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
                      label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
         }
-        function setHomeType(t, { reset = true } = {}) {
-            if (!HOME_TYPES.includes(t)) return;
-            const changed = S.homeType !== t;
-            S.homeType = t;
-            if (t !== 'Apartment') S.studio = false;
-            if (changed && reset) {
-                const cfg = PRICING[t];
-                S.bedrooms = cfg.includedBeds;
-                S.bathrooms = cfg.includedBaths;
-                S.studio = false;
-            }
+        // Types offered on the unit step: an apartment project only needs Studio or Apartment,
+        // a villa/townhouse project only Townhouse or Villa. Unknown or typed-in projects get all four.
+        function typeOptions() {
+            const t = S.manual ? null : S.project?.propertyType;
+            if (t === 'Apartment') return ['Studio', 'Apartment'];
+            if (t === 'Villa' || t === 'Townhouse') return ['Townhouse', 'Villa'];
+            return ALL_TYPES;
+        }
+        function setType(t) {
+            if (!PRICING[t] || S.type === t) return;
+            S.type = t;
+            S.bedrooms = PRICING[t].includedBeds;
+            S.bathrooms = PRICING[t].includedBaths;
         }
 
         const projectName = () => (S.manual ? S.mName.trim() : S.project?.name || '');
         const needsArea = () => !S.manual && S.project && !S.project.area;
         const projectArea = () => (S.manual ? S.mArea.trim() : S.project?.area || S.unitArea.trim());
         const projectDeveloper = () => (S.manual ? S.mDeveloper.trim() : S.project?.developer || '');
+        const roomCount = (n) => (n >= CUSTOM_QUOTE_ROOMS ? `${CUSTOM_QUOTE_ROOMS}+` : String(n));
         const sizeText = () => {
-            const q = quote();
-            if (!S.homeType) return '';
-            if (customQuote()) return `${S.homeType}, ${CUSTOM_QUOTE_BEDS}+ bed`;
-            if (!q) return S.homeType;
-            return q.type === 'Studio' ? 'Studio apartment, 1 bath' : `${q.type}, ${q.beds} bed, ${q.baths} bath`;
+            if (!S.type) return '';
+            if (S.type === 'Studio') return 'Studio';
+            return `${S.type}, ${roomCount(S.bedrooms)} bed, ${roomCount(S.bathrooms)} bath`;
         };
+        const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
         // ---------- Formatting ----------
         const fmtTime = (iso) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso));
@@ -434,18 +443,15 @@
 
         // ---------- Validation per step ----------
         const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+        const phoneOk = (p) => p.replace(/\D/g, '').length >= 7;
         function stepError(key) {
             switch (key) {
                 case 'project':
-                    if (S.manual) {
-                        if (!S.mName.trim() || !S.mArea.trim()) return 'Please add the project name and area.';
-                        if (!S.homeType) return 'Please choose the property type.';
-                        return '';
-                    }
+                    if (S.manual) return S.mName.trim() && S.mArea.trim() ? '' : 'Please add the project name and area.';
                     return S.project ? '' : 'Please search for your project, or tap "I can\'t find my project".';
                 case 'unit':
-                    if (!S.homeType) return 'Please choose the property type.';
-                    if (customQuote()) return 'Homes with 6 or more bedrooms need a custom quote. Please chat with us on WhatsApp.';
+                    if (!S.type) return 'Please choose the property type.';
+                    if (customQuote()) return 'Homes with 6 or more bedrooms or bathrooms need a custom quote. Please chat with us on WhatsApp.';
                     if (needsArea() && !S.unitArea.trim()) return 'Please add the area or community.';
                     if (!S.unitNumber.trim()) return 'Please add your unit or villa number.';
                     return '';
@@ -453,15 +459,18 @@
                 case 'you':
                     if (!S.fullName.trim()) return 'Please add your full name.';
                     if (!emailOk(S.email.trim())) return 'Please add a valid email address.';
-                    if (S.phone.replace(/\D/g, '').length < 7) return 'Please add your phone number.';
+                    if (!phoneOk(S.phone)) return 'Please add your phone number.';
                     return '';
                 case 'agent':
-                    if (!S.agentId && S.agentEmail.trim() && !emailOk(S.agentEmail.trim())) return "The agent's email doesn't look right.";
+                    if (S.agentMode !== 'form') return '';
+                    if (!S.agentName.trim()) return "Please add the agent's name, or tap Search again to skip.";
+                    if (!phoneOk(S.agentPhone)) return "Please add the agent's phone number.";
+                    if (S.agentEmail.trim() && !emailOk(S.agentEmail.trim())) return "The agent's email doesn't look right.";
                     return '';
                 case 'access':
-                    if (S.dewa === null) return 'Please tell us whether DEWA is on.';
-                    if (!S.access.trim()) return 'Please tell us how we get into the property.';
-                    return '';
+                    return S.access.trim() ? '' : 'Please tell us how we get into the property.';
+                case 'recheck':
+                    return S.recheck === null ? 'Please choose whether to add a Re-Check.' : '';
                 case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
             }
             return '';
@@ -483,30 +492,32 @@
                 html += `<div class="flex items-center gap-3 pb-3 mb-1 border-b border-neutral-100">
                     ${photo ? `<img src="${esc(photo)}" alt="" class="w-14 h-14 rounded-lg object-cover bg-neutral-100 shrink-0" onerror="this.remove()">` : ''}
                     <div class="min-w-0"><div class="font-urbanist font-semibold truncate">${esc(name)}${S.unitNumber.trim() ? `, ${esc(S.unitNumber.trim())}` : ''}</div>
-                    <div class="text-xs text-vnGray truncate">${esc(projectArea())}</div></div></div>`;
+                    <div class="text-xs text-vnGray truncate">${esc([projectArea(), sizeText()].filter(Boolean).join(' · '))}</div></div></div>`;
             }
             html += '<div class="text-sm">';
-            html += row('Property', S.homeType ? esc(sizeText()) : '<span class="text-neutral-400">Not chosen yet</span>');
             if (q) {
-                html += row('Initial Inspection', aed(q.base));
+                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}`, aed(q.baseRate));
+                if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
+                if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
+            } else if (!S.type) {
+                html += row('Property', 'Not chosen yet', 'text-neutral-400');
             }
             html += row('Thermal &amp; moisture testing', 'Included', 'text-emerald-600');
             html += row('Date &amp; time', S.slot ? esc(fmtDateTime(S.slot)) : 'Not picked yet', S.slot ? '' : 'text-neutral-400');
-            if (S.slot) html += row('Inspector', 'Andy Hopkins 🇦🇺');
             html += '</div>';
             html += `<div class="border-t border-neutral-200 mt-3 pt-3 flex items-baseline justify-between">
                 <span class="text-sm text-vnGray">Total</span>
-                <span class="text-2xl font-urbanist font-bold">${q ? aed(q.total) : customQuote() ? 'On request' : '—'}</span></div>`;
+                <span class="text-2xl font-urbanist font-bold">${totalText()}</span></div>`;
             return html;
         }
+        const totalText = () => { const q = quote(); return q ? aed(q.total) : customQuote() ? 'On request' : '—'; };
         function renderSummary() {
             const html = summaryHtml();
             $('summaryRows').innerHTML = html;
             $('mobileSummary').innerHTML = html;
-            const q = quote();
-            $('mobileTotal').textContent = q ? aed(q.total) : customQuote() ? 'On request' : '—';
-            const bits = [projectName(), S.homeType ? sizeText() : '', S.slot ? fmtDateTime(S.slot) : ''].filter(Boolean);
+            $('mobileTotal').textContent = totalText();
+            const bits = [projectName(), sizeText(), S.slot ? fmtDateTime(S.slot) : ''].filter(Boolean);
             $('mobileSummaryLine').textContent = bits.join(' · ') || 'Booking summary';
         }
         $('mobileSummaryToggle').addEventListener('click', () => {
@@ -531,6 +542,7 @@
             $('progressNext').textContent = STEPS[S.step + 1] ? `Next: ${STEPS[S.step + 1].title}` : '';
             $('progressFill').style.width = `${Math.round((n / STEPS.length) * 100)}%`;
             $('progressBar').setAttribute('aria-valuenow', String(n));
+            $('progressBar').setAttribute('aria-valuemax', String(STEPS.length));
             $('backBtn').classList.toggle('hidden', S.step === 0);
             renderStep();
             renderNav();
@@ -540,14 +552,9 @@
         function renderNav() {
             const key = STEPS[S.step].key;
             const btn = $('nextBtn');
-            if (key === 'review') {
-                const q = quote();
-                btn.textContent = q ? `Pay ${aed(q.total)}` : 'Pay';
-            } else if (key === 'agent') {
-                btn.textContent = (S.agentId || S.agentName.trim()) ? 'Continue' : 'Skip';
-            } else {
-                btn.textContent = 'Continue';
-            }
+            btn.textContent = key === 'review' ? `Pay ${totalText()}`
+                : key === 'agent' && S.agentMode === 'search' ? 'Skip'
+                : 'Continue';
             btn.disabled = key === 'unit' && customQuote();
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
             btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
@@ -560,6 +567,7 @@
             if (key === 'you') { $('fullName').value = S.fullName; $('email').value = S.email; $('phone').value = S.phone; }
             if (key === 'agent') renderAgentStep();
             if (key === 'access') renderAccessStep();
+            if (key === 'recheck') renderRecheckStep();
             if (key === 'review') renderReview();
         }
         $('backBtn').addEventListener('click', () => goTo(S.step - 1));
@@ -572,27 +580,12 @@
         });
 
         // ---------- Step 1: project search ----------
-        function typeButtons(group) {
-            const box = document.querySelector(`[data-type-group="${group}"]`);
-            box.innerHTML = HOME_TYPES.map((t) => `<button type="button" data-type="${t}" aria-pressed="${S.homeType === t}" class="chip border border-neutral-300 rounded-xl px-2 py-3 text-sm font-medium hover:border-black">${t}</button>`).join('');
-            box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-                setHomeType(b.dataset.type);
-                save();
-                typeButtons(group);
-                if (group === 'unit') renderUnitStep();
-                renderNav();
-                renderSummary();
-            }));
-        }
         function renderProjectStep() {
             const picked = !S.manual && S.project;
             $('projectSearchBox').classList.toggle('hidden', S.manual || Boolean(picked));
             $('projectManual').classList.toggle('hidden', !S.manual);
             $('projectPicked').classList.toggle('hidden', !picked);
-            if (S.manual) {
-                $('mProjectName').value = S.mName; $('mArea').value = S.mArea; $('mDeveloper').value = S.mDeveloper;
-                typeButtons('manual');
-            }
+            if (S.manual) { $('mProjectName').value = S.mName; $('mArea').value = S.mArea; $('mDeveloper').value = S.mDeveloper; }
             if (picked) {
                 const p = S.project;
                 $('projectPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl overflow-hidden">
@@ -632,7 +625,11 @@
                 S.project = p;
                 S.manual = false;
                 S.unitArea = '';
-                if (p.propertyType) setHomeType(p.propertyType);
+                // Start from the project's type; keep the client's choice if it still fits this project
+                if (!S.type || !typeOptions().includes(S.type)) {
+                    S.type = null;
+                    if (p.propertyType) setType(p.propertyType);
+                }
                 save();
                 renderSummary();
                 goTo(1);
@@ -683,53 +680,59 @@
 
         // ---------- Step 2: unit ----------
         function renderUnitStep() {
-            typeButtons('unit');
             const name = projectName();
             $('unitIntro').textContent = name ? `At ${name}${projectArea() ? ', ' + projectArea() : ''}.` : '';
-            const has = Boolean(S.homeType);
-            $('bedChips').parentElement.classList.toggle('hidden', !has);
-            $('bathBlock').classList.toggle('hidden', !has || customQuote());
-            $('customQuoteCard').classList.toggle('hidden', !customQuote());
-            $('unitRest').classList.toggle('hidden', !has || customQuote());
-            if (!has) return;
-
-            const cfg = PRICING[S.homeType];
-            const t = priceType();
-            const chips = [];
-            if (S.homeType === 'Apartment') chips.push({ v: 'studio', label: 'Studio' });
-            for (let b = cfg.minBeds; b <= cfg.maxBeds; b++) chips.push({ v: String(b), label: String(b) });
-            chips.push({ v: '6', label: '6+' });
-            const current = t === 'Studio' ? 'studio' : String(Math.min(S.bedrooms ?? cfg.includedBeds, CUSTOM_QUOTE_BEDS));
-            $('bedChips').innerHTML = chips.map((c) => `<button type="button" role="radio" aria-checked="${c.v === current}" data-v="${c.v}" class="chip min-w-[3.25rem] border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">${c.label}</button>`).join('');
-            $('bedChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-                if (b.dataset.v === 'studio') { S.studio = true; S.bedrooms = 0; S.bathrooms = 1; }
-                else {
-                    if (S.studio) S.bathrooms = cfg.includedBaths;
-                    S.studio = false; S.bedrooms = Number(b.dataset.v);
-                }
-                save(); renderUnitStep(); renderNav(); renderSummary();
+            const opts = typeOptions();
+            if (S.type && !opts.includes(S.type)) S.type = null;
+            $('typeChips').innerHTML = opts.map((t) => `<button type="button" role="radio" aria-checked="${S.type === t}" data-type="${t}" class="chip border border-neutral-300 rounded-xl px-2 py-3 text-sm font-medium hover:border-black">${t}</button>`).join('');
+            $('typeChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                setType(b.dataset.type); save(); renderUnitStep(); renderNav(); renderSummary();
             }));
-            const pc = PRICING[t];
-            $('bedHint').textContent = t === 'Studio' ? 'Studio: 699 AED' : `${pc.includedBeds} included, +${pc.extraRoom} AED each extra`;
-            if (t === 'Studio') S.bathrooms = 1;
-            S.bathrooms = Math.max(pc.minBaths, Math.min(pc.maxBaths, S.bathrooms ?? pc.includedBaths));
-            $('bathValue').textContent = S.bathrooms;
-            $('bathHint').textContent = t === 'Studio' ? 'Studios have 1 bathroom' : `${pc.includedBaths} included, +${pc.extraRoom} AED each extra`;
-            $('bathMinus').disabled = S.bathrooms <= pc.minBaths;
-            $('bathPlus').disabled = S.bathrooms >= pc.maxBaths;
-            const q = quote();
-            if (q) $('recheckPrice').textContent = `+${aed(q.recheckPrice)}`;
-            $('recheckInput').checked = S.recheck;
-            $('recheckCard').classList.toggle('border-black', S.recheck);
+
+            const rooms = Boolean(S.type) && S.type !== 'Studio';
+            $('bedBlock').classList.toggle('hidden', !rooms);
+            $('bathBlock').classList.toggle('hidden', !rooms);
+            $('customQuoteCard').classList.toggle('hidden', !customQuote());
+            $('unitRest').classList.toggle('hidden', !S.type || customQuote());
+            if (rooms) {
+                const cfg = PRICING[S.type];
+                $('bedValue').textContent = roomCount(S.bedrooms);
+                $('bathValue').textContent = roomCount(S.bathrooms);
+                $('bedMinus').disabled = S.bedrooms <= cfg.minBeds;
+                $('bedPlus').disabled = S.bedrooms >= CUSTOM_QUOTE_ROOMS;
+                $('bathMinus').disabled = S.bathrooms <= cfg.minBaths;
+                $('bathPlus').disabled = S.bathrooms >= CUSTOM_QUOTE_ROOMS;
+            }
             $('unitNumber').value = S.unitNumber;
             $('unitAreaBlock').classList.toggle('hidden', !needsArea());
             $('unitArea').value = S.unitArea;
         }
-        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); });
-        $('bathMinus').addEventListener('click', () => { S.bathrooms -= 1; save(); renderUnitStep(); renderSummary(); });
-        $('bathPlus').addEventListener('click', () => { S.bathrooms += 1; save(); renderUnitStep(); renderSummary(); });
-        $('recheckInput').addEventListener('change', (e) => { S.recheck = e.target.checked; save(); renderUnitStep(); renderSummary(); });
+        const bump = (k, d) => () => { S[k] = (S[k] ?? 0) + d; save(); renderUnitStep(); renderNav(); renderSummary(); };
+        $('bedMinus').addEventListener('click', bump('bedrooms', -1));
+        $('bedPlus').addEventListener('click', bump('bedrooms', 1));
+        $('bathMinus').addEventListener('click', bump('bathrooms', -1));
+        $('bathPlus').addEventListener('click', bump('bathrooms', 1));
         $('unitNumber').addEventListener('input', (e) => { S.unitNumber = e.target.value; save(); renderSummary(); });
+        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); });
+
+        // (i) pop-ups: tap to open, tap elsewhere or Escape to close (as on /book)
+        (function () {
+            const closeAll = (except) => document.querySelectorAll('.info-btn').forEach((b) => {
+                if (b === except) return;
+                b.setAttribute('aria-expanded', 'false');
+                $(b.getAttribute('aria-controls')).classList.add('hidden');
+            });
+            document.querySelectorAll('.info-btn').forEach((btn) => btn.addEventListener('click', (e) => {
+                e.preventDefault(); e.stopPropagation();
+                const pop = $(btn.getAttribute('aria-controls'));
+                const open = pop.classList.contains('hidden');
+                closeAll(btn);
+                pop.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+            }));
+            document.addEventListener('click', () => closeAll());
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+        })();
 
         // ---------- Step 3: calendar (same /api/slots as /book) ----------
         const cal = { key: null, slotsByDate: {}, year: null, month: null, loading: false };
@@ -737,15 +740,15 @@
         async function ensureSlots() {
             const key = slotKey();
             if (!key) return;
-            const mins = (q => (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 2 : q.type === 'Apartment' ? 3 : 4)(quote());
-            $('durationNote').textContent = `Your inspection takes about ${mins} hours.`;
-            if (cal.key === key && !cal.loading) return renderCalendar(), renderTimes();
+            const q = quote();
+            const hours = (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 2 : q.type === 'Apartment' ? 3 : 4;
+            $('durationNote').textContent = `Your inspection takes about ${hours} hours.`;
+            if (cal.key === key && !cal.loading) { renderCalendar(); renderTimes(); return; }
             cal.key = key; cal.loading = true;
             $('slotsLoading').classList.remove('hidden');
             $('slotsError').classList.add('hidden');
             $('slotsContainer').classList.add('hidden');
             try {
-                const q = quote();
                 const res = await fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`);
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Could not load available times.');
@@ -817,83 +820,100 @@
             $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); });   // AutoFill
         });
 
-        // ---------- Step 5: agent (same /api/agent-suggest as /book) ----------
-        const agentLockable = ['agentAgency', 'agentEmail', 'agentPhone'];
+        // ---------- Step 5: agent: search first (same /api/agent-suggest as /book), details only if not found ----------
         function renderAgentStep() {
-            $('agentName').value = S.agentName;
-            $('agentAgency').value = S.agentAgency;
-            $('agentEmail').value = S.agentEmail;
-            $('agentPhone').value = S.agentPhone;
-            agentLockable.forEach((id) => {
-                $(id).readOnly = Boolean(S.agentId);
-                $(id).classList.toggle('bg-neutral-100', Boolean(S.agentId));
-                $(id).classList.toggle('text-neutral-500', Boolean(S.agentId));
-            });
-            $('agentLinked').textContent = S.agentLinkedText;
-            $('agentLinked').classList.toggle('hidden', !S.agentId);
+            $('agentSearchBox').classList.toggle('hidden', S.agentMode !== 'search');
+            $('agentPicked').classList.toggle('hidden', S.agentMode !== 'picked');
+            $('agentForm').classList.toggle('hidden', S.agentMode !== 'form');
+            if (S.agentMode === 'picked') {
+                $('agentPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl p-4 flex items-start justify-between gap-3">
+                    <div class="min-w-0"><div class="font-urbanist font-semibold text-lg">${esc(S.agentName)}</div>
+                    <div class="text-sm text-vnGray">${esc(S.agentAgency || 'Agent on file')}</div></div>
+                    <button id="agentRemoveBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Remove</button></div>`;
+                $('agentRemoveBtn').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); $('agentQuery').focus(); });
+            }
+            if (S.agentMode === 'form') {
+                $('agentName').value = S.agentName; $('agentPhone').value = S.agentPhone;
+                $('agentEmail').value = S.agentEmail; $('agentAgency').value = S.agentAgency;
+            }
+        }
+        function clearAgent() {
+            Object.assign(S, { agentMode: 'search', agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '' });
+            save();
         }
         (function agentSearch() {
-            const nameEl = $('agentName'), box = $('agentSuggest');
+            const input = $('agentQuery'), results = $('agentResults');
             let timer = null, lastQ = '';
             const setStatus = (t) => { $('agentStatus').textContent = t || ''; $('agentStatus').classList.toggle('hidden', !t); };
-            const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
             function render(list) {
-                if (!list.length) return hide();
-                box.innerHTML = '<p class="px-2 pb-1 text-xs text-neutral-500">Did you mean</p>' + list.map((a, i) =>
-                    `<button type="button" data-i="${i}" role="option" class="w-full text-left px-2 py-2 rounded-lg hover:bg-white focus:bg-white focus:outline-none">
-                        <span class="font-medium text-black">${esc(a.name)}</span>${a.agency ? `<span class="text-neutral-500"> · ${esc(a.agency)}</span>` : ''}</button>`).join('');
-                box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+                results.innerHTML = list.map((a, i) => `<button type="button" data-i="${i}" class="w-full text-left bg-white border border-neutral-200 rounded-xl px-4 py-3 hover:border-black transition">
+                    <span class="font-medium">${esc(a.name)}</span>${a.agency ? `<span class="text-vnGray"> · ${esc(a.agency)}</span>` : ''}</button>`).join('');
+                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
                     const a = list[Number(b.dataset.i)];
-                    // Email and phone are shown masked; the full details stay on file server-side.
-                    Object.assign(S, { agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: a.emailHint || '', agentPhone: a.phoneHint || '',
-                        agentLinkedText: 'Linked to ' + a.name + (a.agency ? ', ' + a.agency : '') });
-                    save(); setStatus(''); hide(); renderAgentStep(); renderNav();
+                    // The agent's full contact details stay on file and are used server-side.
+                    Object.assign(S, { agentMode: 'picked', agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: '', agentPhone: '' });
+                    save(); renderAgentStep(); renderNav();
                 }));
-                box.classList.remove('hidden');
             }
-            nameEl.addEventListener('input', () => {
-                if (S.agentId) Object.assign(S, { agentId: '', agentAgency: '', agentEmail: '', agentPhone: '', agentLinkedText: '' });
-                S.agentName = nameEl.value; save(); renderAgentStep(); renderNav();
+            input.addEventListener('input', () => {
                 clearTimeout(timer);
-                const q = nameEl.value.trim();
-                if (q.length < 3) { lastQ = ''; $('agentSpinner').classList.add('hidden'); setStatus(''); return hide(); }
-                if (q !== lastQ) { $('agentSpinner').classList.remove('hidden'); setStatus('Searching saved agents…'); }
+                const q = input.value.trim();
+                $('agentAddBtn').classList.add('hidden');
+                if (q.length < 3) { lastQ = ''; $('agentSpinner').classList.add('hidden'); setStatus(''); return render([]); }
+                $('agentSpinner').classList.remove('hidden');
                 timer = setTimeout(async () => {
-                    if (q === lastQ) return;
                     lastQ = q;
+                    let list = [];
                     try {
                         const res = await fetch('/api/agent-suggest?q=' + encodeURIComponent(q));
-                        const data = await res.json();
-                        if (nameEl.value.trim() !== q) return;
-                        const list = data.suggestions || [];
-                        $('agentSpinner').classList.add('hidden');
-                        setStatus(list.length ? '' : 'No saved agent found. Just add their details below.');
-                        render(list);
-                    } catch {
-                        if (nameEl.value.trim() === q) { $('agentSpinner').classList.add('hidden'); setStatus(''); hide(); }
-                    }
+                        list = (await res.json()).suggestions || [];
+                    } catch {}
+                    if (input.value.trim() !== q) return;
+                    $('agentSpinner').classList.add('hidden');
+                    setStatus(list.length ? 'Tap your agent.' : 'No saved agent with that name.');
+                    render(list);
+                    $('agentAddBtn').textContent = list.length ? 'Not listed? Add agent details' : 'Add agent details';
+                    $('agentAddBtn').classList.remove('hidden');
                 }, 250);
             });
-            nameEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-            document.addEventListener('click', (e) => { if (!box.contains(e.target) && e.target !== nameEl) hide(); });
-            [['agentAgency', 'agentAgency'], ['agentEmail', 'agentEmail'], ['agentPhone', 'agentPhone']].forEach(([id, k]) => {
-                $(id).addEventListener('input', (e) => { if (!S.agentId) { S[k] = e.target.value; save(); } });
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
+            $('agentAddBtn').addEventListener('click', () => {
+                Object.assign(S, { agentMode: 'form', agentId: '', agentName: input.value.trim(), agentAgency: '', agentEmail: '', agentPhone: '' });
+                save(); renderAgentStep(); renderNav();
+                $('agentPhone').focus();
+            });
+            $('agentFormCancel').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); showError(''); input.focus(); });
+            [['agentName', 'agentName'], ['agentPhone', 'agentPhone'], ['agentEmail', 'agentEmail'], ['agentAgency', 'agentAgency']].forEach(([id, k]) => {
+                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
             });
         })();
 
         // ---------- Step 6: access ----------
+        $('reasonSelect').innerHTML = REASONS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
         function renderAccessStep() {
-            $('reasonChips').innerHTML = REASONS.map(([v, label]) => `<button type="button" role="radio" aria-checked="${S.reason === v}" data-v="${esc(v)}" class="chip text-left border border-neutral-300 rounded-xl px-3.5 py-3 text-sm font-medium hover:border-black">${esc(label)}</button>`).join('');
-            $('reasonChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { S.reason = b.dataset.v; save(); renderAccessStep(); }));
-            document.querySelectorAll('[data-dewa]').forEach((b) => b.setAttribute('aria-checked', String(S.dewa !== null && String(S.dewa) === b.dataset.dewa)));
+            $('reasonSelect').value = S.reason;
+            document.querySelectorAll('[data-dewa]').forEach((b) => b.setAttribute('aria-checked', String(String(S.dewa) === b.dataset.dewa)));
+            $('dewaWarning').classList.toggle('hidden', S.dewa !== false);
             $('accessInstructions').value = S.access;
             $('notes').value = S.notes;
         }
+        $('reasonSelect').addEventListener('change', (e) => { S.reason = e.target.value; save(); });
         document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
         $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
 
-        // ---------- Step 7: review & pay ----------
+        // ---------- Step 7: Re-Check (only offered at booking) ----------
+        function renderRecheckStep() {
+            const cfg = S.type && PRICING[S.type];
+            if (cfg) $('recheckPrice').textContent = `+${aed(cfg.recheck)}`;
+            document.querySelectorAll('[data-recheck]').forEach((b) => b.setAttribute('aria-checked', String(S.recheck !== null && String(S.recheck) === b.dataset.recheck)));
+        }
+        document.querySelectorAll('[data-recheck]').forEach((b) => b.addEventListener('click', () => {
+            S.recheck = b.dataset.recheck === 'true'; save();
+            renderRecheckStep(); renderNav(); renderSummary(); showError('');
+        }));
+
+        // ---------- Step 8: review & pay ----------
         function renderReview() {
             const q = quote();
             const reasonLabel = (REASONS.find(([v]) => v === S.reason) || [, S.reason])[1];
@@ -902,14 +922,15 @@
                 ${lines.filter(Boolean).map((l) => `<div class="text-sm break-words">${l}</div>`).join('')}</div>
                 <button type="button" data-edit="${stepKey}" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Edit</button></div>`;
             $('reviewList').innerHTML = [
-                block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), projectDeveloper() ? esc(projectDeveloper()) : '']),
-                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText()), q ? esc(q.label) : '']),
+                block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), esc(projectDeveloper())]),
+                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
-                block('Agent', 'agent', S.agentName.trim() ? [esc(S.agentName.trim()), esc(S.agentAgency.trim())] : ['<span class="text-vnGray">No agent</span>']),
+                block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
                 block('Access', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+                block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
-            $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(STEPS.findIndex((s) => s.key === b.dataset.edit))));
+            $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
             $('termsAccepted').checked = S.terms;
         }
         $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); });
@@ -919,12 +940,13 @@
             const bad = firstIncomplete();
             if (bad < STEPS.length - 1) { goTo(bad); return showError(stepError(STEPS[bad].key)); }
             const q = quote();
+            const withAgent = S.agentMode !== 'search';
             const payload = {
                 propertyType: q.type,
                 bedrooms: q.beds,
                 bathrooms: q.baths,
                 packageType: S.recheck ? 'initial_recheck' : 'initial',
-                recheck: S.recheck,
+                recheck: Boolean(S.recheck),
                 scheduledStart: S.slot,
                 fullName: S.fullName.trim(),
                 email: S.email.trim(),
@@ -937,11 +959,11 @@
                 inspectionPurpose: S.reason,
                 dewaConnected: Boolean(S.dewa),
                 accessInstructions: S.access.trim(),
-                agentId: S.agentId || null,
-                agentName: S.agentName.trim(),
-                agentAgency: S.agentAgency.trim(),
-                agentEmail: S.agentId ? '' : S.agentEmail.trim(),
-                agentPhone: S.agentId ? '' : S.agentPhone.trim(),
+                agentId: S.agentMode === 'picked' ? S.agentId : null,
+                agentName: withAgent ? S.agentName.trim() : '',
+                agentAgency: withAgent ? S.agentAgency.trim() : '',
+                agentEmail: S.agentMode === 'form' ? S.agentEmail.trim() : '',
+                agentPhone: S.agentMode === 'form' ? S.agentPhone.trim() : '',
                 // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
                 notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
                 termsAccepted: S.terms,
@@ -954,7 +976,7 @@
                 const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const data = await res.json();
                 if (!res.ok) {
-                    if (res.status === 409) { S.slot = null; cal.key = null; save(); goTo(STEPS.findIndex((s) => s.key === 'when')); }
+                    if (res.status === 409) { S.slot = null; cal.key = null; save(); goTo(stepIndex('when')); }
                     throw new Error(data.error || 'Checkout failed. Please try again.');
                 }
                 S.pendingRef = data.bookingReference;
@@ -964,7 +986,7 @@
                     if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
                 } catch {}
                 if (data.embeddedUrl) {
-                    location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl, hosted: data.checkoutUrl, amount: String(data.priceAed || '') })}`;
+                    location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl, hosted: data.checkoutUrl, amount: String(data.priceAed || ''), from: 'new-booking' })}`;
                 } else {
                     location.href = data.checkoutUrl;
                 }
@@ -982,8 +1004,8 @@
             // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
             $('cancelledBanner').classList.remove('hidden');
             S.slot = null;
-            start = Math.min(start, STEPS.findIndex((s) => s.key === 'when'));
             S.pendingRef = null;
+            start = Math.min(start, stepIndex('when'));
             history.replaceState(null, '', location.pathname);
         } else if (S.pendingRef) {
             // Came back after going to payment without cancelling (most likely paid): start a new booking.
