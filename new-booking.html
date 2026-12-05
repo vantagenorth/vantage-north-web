@@ -273,19 +273,27 @@
                     </div>
                 </section>
 
-                <!-- STEP 7: Re-check -->
+                <!-- STEP 7: Re-check (opt-in) -->
                 <section data-step="recheck" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">Once the developer has fixed the snags, we come back within 90 days, check every item again and update your report.</p>
-                    <p class="text-sm font-medium mt-3">You can only add this now. It isn't available after booking.</p>
-                    <div class="mt-5 grid grid-cols-1 gap-3" role="radiogroup" aria-label="Re-Check">
-                        <button type="button" data-recheck="true" role="radio" class="chip text-left border border-neutral-300 rounded-2xl p-4 sm:p-5 hover:border-black bg-white">
-                            <span class="flex items-center justify-between gap-3"><span class="font-urbanist font-semibold text-base">Yes, add a Re-Check</span><span id="recheckPrice" class="font-urbanist font-bold whitespace-nowrap">+299 AED</span></span>
-                        </button>
-                        <button type="button" data-recheck="false" role="radio" class="chip text-left border border-neutral-300 rounded-2xl p-4 sm:p-5 hover:border-black bg-white">
-                            <span class="font-urbanist font-semibold text-base">No thanks</span>
-                        </button>
-                    </div>
+                    <p class="text-sm text-vnGray mt-1.5">Once the developer has fixed the snags, we come back as soon as we can, check every item again and update your report.</p>
+                    <button id="recheckCard" type="button" role="switch" aria-checked="false"
+                        class="mt-5 w-full text-left rounded-2xl border-2 p-5 sm:p-6 transition border-emerald-200 bg-emerald-50 hover:border-emerald-400">
+                        <span class="flex items-start gap-4">
+                            <span id="recheckIcon" class="w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-white text-emerald-600 border border-emerald-200">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </span>
+                            <span class="flex-1 min-w-0">
+                                <span class="flex items-start justify-between gap-3">
+                                    <span class="font-urbanist font-bold text-lg text-emerald-900">Re-Check visit</span>
+                                    <span id="recheckPrice" class="font-urbanist font-bold text-lg text-emerald-900 whitespace-nowrap">+299 AED</span>
+                                </span>
+                                <span class="block text-sm text-emerald-800 mt-1">Make sure every snag is really fixed before you sign off.</span>
+                                <span id="recheckCta" class="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold bg-emerald-600 text-white">Tap to add</span>
+                            </span>
+                        </span>
+                    </button>
+                    <p class="text-sm font-medium mt-4">Re-Check is not available after booking.</p>
                 </section>
 
                 <!-- STEP 8: Review & pay -->
@@ -376,7 +384,7 @@
             agentMode: 'search',    // search | picked | form
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
-            recheck: null,          // must be answered on its own step
+            recheck: false,         // opt-in on its own step
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -469,8 +477,6 @@
                     return '';
                 case 'access':
                     return S.access.trim() ? '' : 'Please tell us how we get into the property.';
-                case 'recheck':
-                    return S.recheck === null ? 'Please choose whether to add a Re-Check.' : '';
                 case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
             }
             return '';
@@ -631,6 +637,7 @@
                     if (p.propertyType) setType(p.propertyType);
                 }
                 save();
+                prefetchSlots();
                 renderSummary();
                 goTo(1);
             }
@@ -686,7 +693,7 @@
             if (S.type && !opts.includes(S.type)) S.type = null;
             $('typeChips').innerHTML = opts.map((t) => `<button type="button" role="radio" aria-checked="${S.type === t}" data-type="${t}" class="chip border border-neutral-300 rounded-xl px-2 py-3 text-sm font-medium hover:border-black">${t}</button>`).join('');
             $('typeChips').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-                setType(b.dataset.type); save(); renderUnitStep(); renderNav(); renderSummary();
+                setType(b.dataset.type); save(); renderUnitStep(); renderNav(); renderSummary(); prefetchSlots();
             }));
 
             const rooms = Boolean(S.type) && S.type !== 'Studio';
@@ -707,7 +714,7 @@
             $('unitAreaBlock').classList.toggle('hidden', !needsArea());
             $('unitArea').value = S.unitArea;
         }
-        const bump = (k, d) => () => { S[k] = (S[k] ?? 0) + d; save(); renderUnitStep(); renderNav(); renderSummary(); };
+        const bump = (k, d) => () => { S[k] = (S[k] ?? 0) + d; save(); renderUnitStep(); renderNav(); renderSummary(); prefetchSlots(); };
         $('bedMinus').addEventListener('click', bump('bedrooms', -1));
         $('bedPlus').addEventListener('click', bump('bedrooms', 1));
         $('bathMinus').addEventListener('click', bump('bathrooms', -1));
@@ -735,35 +742,65 @@
         })();
 
         // ---------- Step 3: calendar (same /api/slots as /book) ----------
-        const cal = { key: null, slotsByDate: {}, year: null, month: null, loading: false };
-        function slotKey() { const q = quote(); return q ? `${q.type}:${q.beds}` : null; }
+        // Open times depend only on how long the inspection takes (same rule as the server), so they're
+        // fetched in the background as soon as the size is known and reused for 5 minutes.
+        // The time is checked again at checkout, so a slightly old list can't double-book.
+        const cal = { key: null, slotsByDate: {}, year: null, month: null };
+        const slotCache = {};   // minutes -> { at, promise }
+        const inspectionMinutes = (q) => (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 120 : q.type === 'Apartment' ? 180 : 240;
+        function loadSlots(q) {
+            const mins = inspectionMinutes(q);
+            const hit = slotCache[mins];
+            if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.promise;
+            const promise = fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`)
+                .then(async (res) => {
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not load available times.');
+                    return data.slots || {};
+                })
+                .catch((err) => { delete slotCache[mins]; throw err; });
+            slotCache[mins] = { at: Date.now(), promise };
+            return promise;
+        }
+        let prefetchTimer = null;
+        function prefetchSlots() {
+            clearTimeout(prefetchTimer);
+            prefetchTimer = setTimeout(() => { const q = quote(); if (q) loadSlots(q).catch(() => {}); }, 300);
+        }
         async function ensureSlots() {
-            const key = slotKey();
-            if (!key) return;
             const q = quote();
-            const hours = (q.type === 'Studio' || (q.type === 'Apartment' && q.beds <= 1)) ? 2 : q.type === 'Apartment' ? 3 : 4;
-            $('durationNote').textContent = `Your inspection takes about ${hours} hours.`;
-            if (cal.key === key && !cal.loading) { renderCalendar(); renderTimes(); return; }
-            cal.key = key; cal.loading = true;
-            $('slotsLoading').classList.remove('hidden');
+            if (!q) return;
+            const key = inspectionMinutes(q);
+            $('durationNote').textContent = `Your inspection takes about ${key / 60} hours.`;
+            cal.key = key;
+            let settled = false;
+            const pending = loadSlots(q);
+            pending.then(() => { settled = true; }, () => { settled = true; });
+            await Promise.resolve();
+            if (!settled) {
+                $('slotsLoading').classList.remove('hidden');
+                $('slotsContainer').classList.add('hidden');
+            }
             $('slotsError').classList.add('hidden');
-            $('slotsContainer').classList.add('hidden');
             try {
-                const res = await fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`);
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Could not load available times.');
-                if (cal.key !== key) return;
-                cal.slotsByDate = data.slots || {};
-                const dates = Object.keys(cal.slotsByDate).filter((d) => (cal.slotsByDate[d] || []).length).sort();
+                const slots = await pending;
+                if (cal.key !== key || STEPS[S.step].key !== 'when') return;
+                cal.slotsByDate = slots;
+                const dates = Object.keys(slots).filter((d) => (slots[d] || []).length).sort();
                 $('slotsLoading').classList.add('hidden');
                 if (!dates.length) {
+                    $('slotsContainer').classList.add('hidden');
                     $('slotsError').textContent = 'No available times in the next 14 days. Please chat with us on WhatsApp for urgent bookings.';
                     $('slotsError').classList.remove('hidden');
                     return;
                 }
                 // Keep a saved time only if it is still open
-                const stillOpen = S.slot && (cal.slotsByDate[S.slotDate] || []).some((s) => s.start === S.slot);
-                if (!stillOpen) { S.slot = null; S.slotDate = dates[0]; save(); renderSummary(); }
+                const stillOpen = S.slot && (slots[S.slotDate] || []).some((x) => x.start === S.slot);
+                if (!stillOpen) {
+                    if (S.slot) S.slot = null;
+                    if (!(slots[S.slotDate] || []).length) S.slotDate = dates[0];
+                    save(); renderSummary();
+                }
                 const [y, m] = S.slotDate.split('-').map(Number);
                 cal.year = y; cal.month = m - 1;
                 renderCalendar(); renderTimes();
@@ -772,9 +809,6 @@
                 $('slotsLoading').classList.add('hidden');
                 $('slotsError').textContent = err.message;
                 $('slotsError').classList.remove('hidden');
-                cal.key = null;
-            } finally {
-                cal.loading = false;
             }
         }
         function renderCalendar() {
@@ -902,16 +936,35 @@
         $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
 
-        // ---------- Step 7: Re-Check (only offered at booking) ----------
+        // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
+        const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
+        const RECHECK_SVG = $('recheckIcon').innerHTML;
         function renderRecheckStep() {
             const cfg = S.type && PRICING[S.type];
             if (cfg) $('recheckPrice').textContent = `+${aed(cfg.recheck)}`;
-            document.querySelectorAll('[data-recheck]').forEach((b) => b.setAttribute('aria-checked', String(S.recheck !== null && String(S.recheck) === b.dataset.recheck)));
+            const on = Boolean(S.recheck);
+            const card = $('recheckCard');
+            card.setAttribute('aria-checked', String(on));
+            card.classList.toggle('border-emerald-600', on);
+            card.classList.toggle('border-emerald-200', !on);
+            const icon = $('recheckIcon');
+            icon.innerHTML = on ? CHECK_SVG : RECHECK_SVG;
+            icon.classList.toggle('bg-emerald-600', on);
+            icon.classList.toggle('text-white', on);
+            icon.classList.toggle('bg-white', !on);
+            icon.classList.toggle('text-emerald-600', !on);
+            $('recheckCta').textContent = on ? 'Added · tap to remove' : 'Tap to add';
+            $('recheckCta').classList.toggle('bg-emerald-600', !on);
+            $('recheckCta').classList.toggle('text-white', !on);
+            $('recheckCta').classList.toggle('bg-white', on);
+            $('recheckCta').classList.toggle('text-emerald-700', on);
+            $('recheckCta').classList.toggle('border', on);
+            $('recheckCta').classList.toggle('border-emerald-300', on);
         }
-        document.querySelectorAll('[data-recheck]').forEach((b) => b.addEventListener('click', () => {
-            S.recheck = b.dataset.recheck === 'true'; save();
-            renderRecheckStep(); renderNav(); renderSummary(); showError('');
-        }));
+        $('recheckCard').addEventListener('click', () => {
+            S.recheck = !S.recheck; save();
+            renderRecheckStep(); renderNav(); renderSummary();
+        });
 
         // ---------- Step 8: review & pay ----------
         function renderReview() {
@@ -976,7 +1029,7 @@
                 const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const data = await res.json();
                 if (!res.ok) {
-                    if (res.status === 409) { S.slot = null; cal.key = null; save(); goTo(stepIndex('when')); }
+                    if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
                     throw new Error(data.error || 'Checkout failed. Please try again.');
                 }
                 S.pendingRef = data.bookingReference;
@@ -1014,6 +1067,7 @@
         }
         renderSummary();
         goTo(start, { scroll: false });
+        if (S.type) prefetchSlots();
     })();
     </script>
 </body>
