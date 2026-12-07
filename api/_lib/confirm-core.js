@@ -93,6 +93,10 @@ function buildItemizedRowsHtml(b) {
   if (pb.recheckAed > 0) {
     rows.push(`<tr><td style="padding:4px 0; color:#646464;">Re-Check (one return visit within 90 days)</td><td style="padding:4px 0; text-align:right;">${Number(pb.recheckAed).toLocaleString()} AED</td></tr>`);
   }
+  if (pb.discountAed > 0) {
+    const code = String(pb.discountCode || '').replace(/[^A-Za-z0-9_-]/g, '');
+    rows.push(`<tr><td style="padding:4px 0; color:#646464;">Coupon ${code} (${Number(pb.discountPercentage)}% off)</td><td style="padding:4px 0; text-align:right;">−${Number(pb.discountAed).toLocaleString()} AED</td></tr>`);
+  }
   return rows.join('');
 }
 
