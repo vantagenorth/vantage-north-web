@@ -309,6 +309,28 @@
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
                     <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
                     <div id="reviewList" class="mt-5 bg-white border border-neutral-200 rounded-2xl divide-y divide-neutral-100"></div>
+                    <!-- Coupon code: collapsed until the client asks for it -->
+                    <div id="couponBox" class="mt-4">
+                        <button id="couponToggle" type="button" aria-expanded="false" aria-controls="couponPanel" class="text-sm font-medium inline-flex items-center gap-1.5 underline underline-offset-4 text-vnDarkGray hover:text-black">
+                            Have a coupon code?
+                            <svg id="couponChevron" class="w-3.5 h-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="couponPanel" class="hidden mt-3">
+                            <form id="couponForm" class="flex gap-2" novalidate>
+                                <label for="couponInput" class="sr-only">Coupon code</label>
+                                <input id="couponInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="Enter code" enterkeyhint="done"
+                                       class="flex-1 min-w-0 border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm uppercase placeholder:normal-case focus:outline-none focus:border-black">
+                                <button id="couponApply" type="submit" class="px-5 py-3 rounded-xl border border-black font-medium text-sm hover:bg-black hover:text-white transition disabled:opacity-40">Apply</button>
+                            </form>
+                            <p id="couponMsg" class="hidden mt-2 text-sm" aria-live="polite"></p>
+                        </div>
+                        <div id="couponApplied" class="hidden">
+                            <div class="flex items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
+                                <span id="couponAppliedText" class="text-sm text-emerald-900 min-w-0"></span>
+                                <button id="couponRemove" type="button" class="text-sm underline underline-offset-4 text-emerald-900 shrink-0">Remove</button>
+                            </div>
+                        </div>
+                    </div>
                     <label class="mt-5 flex items-start gap-3 cursor-pointer text-sm text-vnDarkGray">
                         <input id="termsAccepted" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
                         <span>I agree to Vantage North's <a href="/terms" target="_blank" class="underline font-medium text-black">Terms of Service</a> and confirm that the access details are accurate.</span>
@@ -393,6 +415,7 @@
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
+            coupon: null,           // { code, name, percentage, agentName } once the server accepts it; rechecked at checkout
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -432,8 +455,11 @@
             const extraBaths = Math.max(0, baths - cfg.includedBaths);
             const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
+            const subtotal = base + recheckAed;
+            // Same rounding as the server (api/_lib/discounts.js): whole dirhams.
+            const discountAed = S.coupon ? Math.round((subtotal * Number(S.coupon.percentage)) / 100) : 0;
             return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
-                     recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
+                     recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed, total: subtotal - discountAed,
                      label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
         }
         // Types offered on the unit step: an apartment project only needs Studio or Apartment,
@@ -525,6 +551,7 @@
                 if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
                 if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
+                if (q.discountAed) html += row(`Coupon ${esc(S.coupon.code)} (${Number(S.coupon.percentage)}% off)`, `−${aed(q.discountAed)}`, 'text-emerald-600');
             } else if (!S.type) {
                 html += row('Property', 'Not chosen yet', 'text-neutral-400');
             }
@@ -1005,7 +1032,62 @@
             ].join('');
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
             $('termsAccepted').checked = S.terms;
+            renderCoupon();
         }
+
+        // Coupon code (review step). The server checks the code again when the client pays.
+        let couponOpen = false;
+        function setCouponMsg(text, ok) {
+            const m = $('couponMsg');
+            m.textContent = text || '';
+            m.className = `mt-2 text-sm ${ok ? 'text-emerald-700' : 'text-red-600'}${text ? '' : ' hidden'}`;
+        }
+        function renderCoupon() {
+            const applied = Boolean(S.coupon);
+            $('couponToggle').classList.toggle('hidden', applied);
+            $('couponPanel').classList.toggle('hidden', applied || !couponOpen);
+            $('couponApplied').classList.toggle('hidden', !applied);
+            $('couponToggle').setAttribute('aria-expanded', String(couponOpen));
+            $('couponChevron').style.transform = couponOpen ? 'rotate(180deg)' : '';
+            if (applied) {
+                const q = quote();
+                $('couponAppliedText').innerHTML = `<span class="font-semibold">${esc(S.coupon.code)}</span> applied: ${Number(S.coupon.percentage)}% off${q && q.discountAed ? ` (−${aed(q.discountAed)})` : ''}`;
+            }
+        }
+        $('couponToggle').addEventListener('click', () => {
+            couponOpen = !couponOpen;
+            renderCoupon();
+            if (couponOpen) $('couponInput').focus();
+        });
+        $('couponForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = $('couponInput').value.trim();
+            if (!/^[A-Za-z0-9_-]{3,32}$/.test(code)) return setCouponMsg('Please enter a valid code.', false);
+            const btn = $('couponApply');
+            btn.disabled = true;
+            setCouponMsg('Checking…', true);
+            try {
+                const res = await fetch(`/api/checkout?coupon=${encodeURIComponent(code)}`);
+                const data = await res.json().catch(() => ({}));
+                if (!data.valid) return setCouponMsg(data.error || 'That code isn’t valid or has expired.', false);
+                S.coupon = { code: data.code, name: data.name, percentage: Number(data.percentage), agentName: data.agentName || null };
+                save();
+                setCouponMsg('', true);
+                $('couponInput').value = '';
+                couponOpen = false;
+                renderCoupon(); renderSummary(); renderNav();
+            } catch {
+                setCouponMsg('We couldn’t check that code just now. Please try again.', false);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+        $('couponRemove').addEventListener('click', () => {
+            S.coupon = null;
+            save();
+            couponOpen = true;
+            renderCoupon(); renderSummary(); renderNav();
+        });
         $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); });
 
         async function pay() {
@@ -1040,6 +1122,7 @@
                 // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
                 notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
                 termsAccepted: S.terms,
+                couponCode: S.coupon ? S.coupon.code : null,
             };
             const btn = $('nextBtn');
             btn.disabled = true;
@@ -1049,6 +1132,7 @@
                 const data = await res.json();
                 if (!res.ok) {
                     if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
+                    if (data.coupon && res.status === 400) { S.coupon = null; save(); couponOpen = true; renderCoupon(); renderSummary(); }
                     throw new Error(data.error || 'Checkout failed. Please try again.');
                 }
                 S.pendingRef = data.bookingReference;

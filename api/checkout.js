@@ -7,8 +7,25 @@ const {
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
+const { cleanCode, lookupDiscount, applyDiscount } = require('./_lib/discounts');
+
+// GET /api/checkout?coupon=CODE checks one coupon code for the booking summary.
+// It lives here rather than in its own file to stay under the Vercel function limit.
+async function checkCoupon(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const code = cleanCode(req.query?.coupon);
+  if (!code) return res.status(200).json({ valid: false, error: 'That code isn’t valid.' });
+  const found = await lookupDiscount(code);
+  if (!found.ok) return res.status(502).json({ valid: false, error: 'We couldn’t check that code just now. Please try again.' });
+  if (!found.discount) return res.status(200).json({ valid: false, error: 'That code isn’t valid or has expired.' });
+  const d = found.discount;
+  return res.status(200).json({ valid: true, code: d.code, name: d.name, percentage: d.percentage, agentName: d.agentName });
+}
 
 module.exports = async function handler(req, res) {
+  if (req.method === 'GET' && req.query && 'coupon' in req.query) {
+    return checkCoupon(req, res);
+  }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -45,6 +62,7 @@ module.exports = async function handler(req, res) {
       agentPhone,
       notes,
       termsAccepted,
+      couponCode,
     } = body;
 
     if (!termsAccepted) {
@@ -54,7 +72,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Please complete all required personal, unit, on-site access, and schedule fields.' });
     }
 
-    const quote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck });
+    let quote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck });
     if (quote.error) {
       return res.status(400).json({ error: quote.error });
     }
@@ -62,6 +80,22 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({
         error: 'Luxury Homes require a custom quote.',
       });
+    }
+
+    // Coupon: only when one was sent. Checked again here, so the browser's total is never trusted.
+    if (couponCode != null && String(couponCode).trim() !== '') {
+      const found = await lookupDiscount(couponCode);
+      if (!found.ok) {
+        return res.status(502).json({ error: 'We couldn’t check your coupon code just now. Please try again.', coupon: true });
+      }
+      if (!found.discount) {
+        return res.status(400).json({ error: 'Your coupon code isn’t valid or has expired. Remove it to continue.', coupon: true });
+      }
+      const discounted = applyDiscount(quote, found.discount);
+      if (discounted.error) {
+        return res.status(400).json({ error: discounted.error, coupon: true });
+      }
+      quote = discounted;
     }
 
     const ziinaKey = process.env.ZIINA_API_KEY;
