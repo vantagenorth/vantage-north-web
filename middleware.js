@@ -19,7 +19,7 @@ const TO_WHATSAPP = new Set([
   '/cancel',
 ]);
 
-const TO_HOME = new Set(['/savings-calculator', '/home-direct', '/partners', '/true_north_landing_page']);
+const TO_HOME = new Set(['/home-direct', '/true_north_landing_page']);
 
 export const config = {
   // Listed in full: Vercel reads the matcher without running this file.
@@ -36,12 +36,8 @@ export const config = {
     '/reschedule.html',
     '/cancel',
     '/cancel.html',
-    '/savings-calculator',
-    '/savings-calculator.html',
     '/home-direct',
     '/home-direct.html',
-    '/partners',
-    '/partners.html',
     '/true_north_landing_page',
     '/true_north_landing_page.html',
     '/reschedule/:ref*',
