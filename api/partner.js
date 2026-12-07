@@ -19,9 +19,9 @@
 //   APP_URL                                   optional; the internal app (default https://app.vantagenorth.ae)
 const crypto = require('crypto');
 const { supabaseFetch, isSupabaseConfigured } = require('./_lib/supabase');
-const { sendResendEmail } = require('./_lib/confirm-core');
+const { sendResendEmail } = require('./_lib/email');
 const { createAllDayEvent, isGoogleConfigured } = require('./_lib/google-calendar');
-const { logPaymentEvent, errorMessageOf } = require('./_lib/payment-log');
+const { logEvent, errorMessageOf } = require('./_lib/log');
 
 const CODE_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const WHATSAPP = '+971 58 556 5311';
@@ -255,7 +255,7 @@ async function handlePost(req, res) {
     saved = await rpc('create_partner_booking', { _code: code, _ip_hash: ipHash(ip), _p: input });
   } catch (err) {
     console.error('create_partner_booking failed:', err.message);
-    await logPaymentEvent({ source: 'partner', event: 'partner.save_failed', level: 'error', message: errorMessageOf(err), details: { code } }).catch(() => {});
+    await logEvent({ source: 'partner', event: 'partner.save_failed', level: 'error', message: errorMessageOf(err), details: { code } }).catch(() => {});
     return res.status(500).json({ ok: false, error: `Something went wrong. Please try again, or WhatsApp ${WHATSAPP}.` });
   }
   if (!saved?.ok) {
