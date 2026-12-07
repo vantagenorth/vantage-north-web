@@ -244,6 +244,30 @@ async function createBookingEvent(booking) {
   return ev.id;
 }
 
+// Partner jobs: an all-day event on the booked day (agents never get a time).
+function nextDay(dateStr) {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+async function createAllDayEvent({ ref, day, title, details, location }) {
+  const ev = await gcal('/events?sendUpdates=none', {
+    method: 'POST',
+    body: {
+      summary: title,
+      location: location || undefined,
+      description: details || undefined,
+      start: { date: day },
+      end: { date: nextDay(day) },
+      transparency: 'transparent',
+      reminders: { useDefault: false },
+      extendedProperties: { private: { vnRef: ref } },
+    },
+  });
+  return ev.id;
+}
+
 async function moveBookingEvent(eventId, { start, end }) {
   await gcal(`/events/${encodeURIComponent(eventId)}?sendUpdates=none`, {
     method: 'PATCH',
@@ -273,6 +297,7 @@ module.exports = {
   completeConnect,
   getAccessToken,
   listBusy,
+  createAllDayEvent,
   createBookingEvent,
   moveBookingEvent,
   deleteBookingEvent,

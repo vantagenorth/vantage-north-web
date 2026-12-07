@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Book an inspection | Inspected by Vantage North</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FAFAFA; color: #000000; font-family: 'Epilogue', sans-serif; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, .font-heading { font-family: 'Urbanist', sans-serif; }
+    </style>
+    <link rel="stylesheet" href="/assets/site.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body class="min-h-screen bg-vnBg text-vnBlack">
+
+    <header class="border-b border-neutral-200 bg-white">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="agencyLogo" src="" alt="" class="hidden h-9 w-auto max-w-[140px] object-contain">
+                <span id="agencyName" class="font-urbanist font-semibold text-lg truncate"></span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 text-xs text-vnGray">
+                <span class="hidden sm:inline">Inspected by</span>
+                <img src="/logo/vantage_north_logo_light.png" alt="Vantage North" class="h-4 w-auto">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Loading -->
+        <section id="loadingView" class="py-24 text-center text-sm text-vnGray">Loading…</section>
+
+        <!-- Link not active -->
+        <section id="inactiveView" class="hidden py-20 text-center space-y-4">
+            <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">This link isn't active</h1>
+            <p class="text-vnGray max-w-md mx-auto">Please contact Vantage North and we'll help you book.</p>
+            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-2.5 rounded-full bg-vnBlack text-vnWhite text-sm font-medium hover:bg-neutral-800 transition">WhatsApp Vantage North</a>
+        </section>
+
+        <!-- Booking form -->
+        <form id="bookingForm" class="hidden space-y-8" novalidate>
+            <div class="space-y-2">
+                <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Book an inspection</h1>
+                <p id="greeting" class="text-vnGray">Tell us about the property and pick a day. We'll take it from there.</p>
+            </div>
+
+            <!-- Property -->
+            <fieldset class="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-5">
+                <legend class="sr-only">Property</legend>
+                <h2 class="text-lg font-semibold">Property</h2>
+
+                <div class="relative">
+                    <label for="project" class="block text-sm font-medium mb-1.5">Project or building</label>
+                    <input id="project" name="project" type="text" autocomplete="off" required maxlength="120" placeholder="Start typing, e.g. Marina Gate" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                    <ul id="projectSuggestions" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-neutral-200 rounded-xl shadow-sm overflow-hidden"></ul>
+                </div>
+
+                <div>
+                    <label for="unitNumber" class="block text-sm font-medium mb-1.5">Unit number</label>
+                    <input id="unitNumber" name="unitNumber" type="text" required maxlength="40" placeholder="e.g. 1203 or Villa 45" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                </div>
+
+                <div>
+                    <span class="block text-sm font-medium mb-1.5">Property type</span>
+                    <div id="typeGroup" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="Property type">
+                        <label class="cursor-pointer"><input type="radio" name="propertyType" value="Studio" class="peer sr-only"><span class="block text-center rounded-xl border border-neutral-300 px-3 py-2.5 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Studio</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="propertyType" value="Apartment" class="peer sr-only"><span class="block text-center rounded-xl border border-neutral-300 px-3 py-2.5 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Apartment</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="propertyType" value="Townhouse" class="peer sr-only"><span class="block text-center rounded-xl border border-neutral-300 px-3 py-2.5 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Townhouse</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="propertyType" value="Villa" class="peer sr-only"><span class="block text-center rounded-xl border border-neutral-300 px-3 py-2.5 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Villa</span></label>
+                    </div>
+                </div>
+
+                <div id="roomsRow" class="hidden grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="bedrooms" class="block text-sm font-medium mb-1.5">Bedrooms</label>
+                        <select id="bedrooms" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base bg-white focus:outline-none focus:border-vnBlack"></select>
+                    </div>
+                    <div>
+                        <label for="bathrooms" class="block text-sm font-medium mb-1.5">Bathrooms</label>
+                        <select id="bathrooms" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base bg-white focus:outline-none focus:border-vnBlack"></select>
+                    </div>
+                    <p class="col-span-2 text-xs text-vnGray">A maid's room, driver's room, majlis or study counts as a bedroom. Any room with plumbing counts as a bathroom.</p>
+                </div>
+
+                <div id="sizeRow" class="hidden">
+                    <label for="sqFt" class="block text-sm font-medium mb-1.5">Built-up area, sq ft <span class="text-vnGray font-normal">(optional)</span></label>
+                    <input id="sqFt" type="number" inputmode="numeric" min="0" max="100000" placeholder="e.g. 3,200" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                </div>
+            </fieldset>
+
+            <!-- Day -->
+            <fieldset class="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <legend class="sr-only">Day</legend>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-semibold">Day</h2>
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="prevMonth" aria-label="Previous month" class="w-9 h-9 rounded-full border border-neutral-300 text-sm hover:border-vnBlack disabled:opacity-30">‹</button>
+                        <span id="monthLabel" class="w-32 text-center text-sm font-medium"></span>
+                        <button type="button" id="nextMonth" aria-label="Next month" class="w-9 h-9 rounded-full border border-neutral-300 text-sm hover:border-vnBlack disabled:opacity-30">›</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs text-vnGray">
+                    <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+                <p id="pickedDay" class="text-sm text-vnGray">Pick a day. Greyed-out days are full or closed.</p>
+            </fieldset>
+
+            <!-- Access -->
+            <fieldset class="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <legend class="sr-only">Access</legend>
+                <h2 class="text-lg font-semibold">Access</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Access method">
+                    <label class="cursor-pointer"><input type="radio" name="accessMethod" value="agent_keys" class="peer sr-only"><span class="block rounded-xl border border-neutral-300 px-4 py-3 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">I have the keys</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="accessMethod" value="developer_handover" class="peer sr-only"><span class="block rounded-xl border border-neutral-300 px-4 py-3 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Developer handover</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="accessMethod" value="owner_on_site" class="peer sr-only"><span class="block rounded-xl border border-neutral-300 px-4 py-3 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Owner on site</span></label>
+                    <label class="cursor-pointer"><input type="radio" name="accessMethod" value="other" class="peer sr-only"><span class="block rounded-xl border border-neutral-300 px-4 py-3 text-sm peer-checked:border-vnBlack peer-checked:bg-vnBlack peer-checked:text-vnWhite">Other</span></label>
+                </div>
+                <div>
+                    <label for="accessNotes" class="block text-sm font-medium mb-1.5">Access notes <span class="text-vnGray font-normal">(optional)</span></label>
+                    <textarea id="accessNotes" rows="3" maxlength="500" placeholder="Where to collect keys, who to call, parking, gate codes" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack"></textarea>
+                </div>
+                <p class="text-xs text-vnGray">Please make sure electricity and water (DEWA) are on for the inspection.</p>
+            </fieldset>
+
+            <!-- Client -->
+            <fieldset class="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-4">
+                <legend class="sr-only">Client</legend>
+                <div>
+                    <h2 class="text-lg font-semibold">Your client <span class="text-vnGray font-normal text-sm">(optional)</span></h2>
+                    <p class="text-sm text-vnGray mt-1">The report comes to you. Add your client only if you'd like it sent to them too.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="clientName" class="block text-sm font-medium mb-1.5">Name</label>
+                        <input id="clientName" type="text" maxlength="120" autocomplete="off" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                    </div>
+                    <div>
+                        <label for="clientPhone" class="block text-sm font-medium mb-1.5">Phone</label>
+                        <input id="clientPhone" type="tel" maxlength="40" autocomplete="off" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                    </div>
+                </div>
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input id="sendReportToClient" type="checkbox" class="mt-1 w-4 h-4 accent-black">
+                    <span class="text-sm">Send the report to my client too</span>
+                </label>
+                <div id="clientEmailRow" class="hidden">
+                    <label for="clientEmail" class="block text-sm font-medium mb-1.5">Client's email</label>
+                    <input id="clientEmail" type="email" maxlength="160" autocomplete="off" class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base focus:outline-none focus:border-vnBlack">
+                </div>
+            </fieldset>
+
+            <!-- Re-check -->
+            <fieldset class="bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6">
+                <legend class="sr-only">Re-check</legend>
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input id="recheck" type="checkbox" class="mt-1 w-4 h-4 accent-black">
+                    <span>
+                        <span class="block font-medium">Include a re-check</span>
+                        <span class="block text-sm text-vnGray mt-0.5">One return visit after the developer has fixed the snags. We arrange the day with you later.</span>
+                    </span>
+                </label>
+            </fieldset>
+
+            <div id="turnstileBox"></div>
+
+            <div class="space-y-3">
+                <p id="formError" class="hidden text-sm text-red-600" role="alert"></p>
+                <button id="submitBtn" type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-vnBlack text-vnWhite font-medium hover:bg-neutral-800 transition disabled:opacity-50">Book inspection</button>
+            </div>
+        </form>
+
+        <!-- Done -->
+        <section id="doneView" class="hidden py-16 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 text-xl" aria-hidden="true">✓</div>
+            <h1 id="doneTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight">Inspection booked</h1>
+            <p id="doneText" class="text-vnGray max-w-md mx-auto"></p>
+            <p id="doneRef" class="text-sm text-vnGray"></p>
+            <button type="button" id="bookAnother" class="px-5 py-2.5 rounded-full border border-neutral-300 text-sm font-medium hover:border-vnBlack transition">Book another</button>
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        var $ = function (id) { return document.getElementById(id); };
+        var state = { code: null, days: [], dayMap: {}, month: null, picked: null, projectId: '', siteKey: null, widgetId: null };
+
+        function show(id) {
+            ['loadingView', 'inactiveView', 'bookingForm', 'doneView'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+            window.scrollTo(0, 0);
+        }
+
+        function codeFromUrl() {
+            var q = new URLSearchParams(location.search).get('code');
+            if (q) return q.toLowerCase();
+            var seg = location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '';
+            if (seg === 'partner-book') return '';
+            return seg.toLowerCase();
+        }
+
+        function fmtDay(iso) {
+            var d = new Date(iso + 'T00:00:00Z');
+            return d.toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+        }
+
+        // ---------- calendar ----------
+        function monthKey(iso) { return iso.slice(0, 7); }
+        function monthsAvailable() {
+            var seen = [];
+            state.days.forEach(function (d) { var k = monthKey(d.day); if (seen.indexOf(k) < 0) seen.push(k); });
+            return seen;
+        }
+        function renderCalendar() {
+            var months = monthsAvailable();
+            if (!months.length) { $('calendarGrid').innerHTML = '<p class="col-span-7 text-sm text-vnGray py-6 text-center">No days available right now.</p>'; return; }
+            if (!state.month || months.indexOf(state.month) < 0) state.month = months[0];
+            var idx = months.indexOf(state.month);
+            $('prevMonth').disabled = idx <= 0;
+            $('nextMonth').disabled = idx >= months.length - 1;
+            var y = Number(state.month.slice(0, 4)), m = Number(state.month.slice(5, 7)) - 1;
+            $('monthLabel').textContent = MONTHS[m] + ' ' + y;
+            var first = new Date(Date.UTC(y, m, 1));
+            var lead = (first.getUTCDay() + 6) % 7; // Monday first
+            var daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+            var html = '';
+            for (var i = 0; i < lead; i++) html += '<span></span>';
+            for (var d = 1; d <= daysInMonth; d++) {
+                var iso = state.month + '-' + String(d).padStart(2, '0');
+                var info = state.dayMap[iso];
+                var open = info && info.open;
+                var picked = state.picked === iso;
+                var cls = 'h-10 rounded-xl text-sm ';
+                if (picked) cls += 'bg-vnBlack text-vnWhite font-medium';
+                else if (open) cls += 'border border-neutral-300 hover:border-vnBlack';
+                else cls += 'text-neutral-300 cursor-not-allowed';
+                var label = info ? (open ? 'Available' : (info.reason === 'full' ? 'Full' : 'Closed')) : 'Not available';
+                html += '<button type="button" class="' + cls + '" data-day="' + iso + '"' + (open ? '' : ' disabled') + ' aria-label="' + fmtDay(iso) + ', ' + label + '"' + (picked ? ' aria-pressed="true"' : '') + '>' + d + '</button>';
+            }
+            $('calendarGrid').innerHTML = html;
+        }
+        $('calendarGrid').addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-day]');
+            if (!btn || btn.disabled) return;
+            state.picked = btn.getAttribute('data-day');
+            $('pickedDay').textContent = fmtDay(state.picked);
+            $('pickedDay').classList.remove('text-vnGray');
+            renderCalendar();
+        });
+        $('prevMonth').addEventListener('click', function () { var ms = monthsAvailable(); state.month = ms[Math.max(0, ms.indexOf(state.month) - 1)]; renderCalendar(); });
+        $('nextMonth').addEventListener('click', function () { var ms = monthsAvailable(); state.month = ms[Math.min(ms.length - 1, ms.indexOf(state.month) + 1)]; renderCalendar(); });
+
+        // ---------- property ----------
+        function fillSelect(sel, from, to, value, suffix) {
+            var html = '';
+            for (var i = from; i <= to; i++) html += '<option value="' + i + '"' + (i === value ? ' selected' : '') + '>' + i + (suffix && i === to ? '+' : '') + '</option>';
+            sel.innerHTML = html;
+        }
+        function selectedType() { var r = document.querySelector('input[name="propertyType"]:checked'); return r ? r.value : ''; }
+        document.querySelectorAll('input[name="propertyType"]').forEach(function (r) {
+            r.addEventListener('change', function () {
+                var t = selectedType();
+                var house = t === 'Townhouse' || t === 'Villa';
+                $('roomsRow').classList.toggle('hidden', t === 'Studio' || !t);
+                $('sizeRow').classList.toggle('hidden', !house);
+                if (t === 'Apartment') { fillSelect($('bedrooms'), 1, 6, 1, true); fillSelect($('bathrooms'), 1, 8, 2); }
+                if (house) { fillSelect($('bedrooms'), 1, 8, t === 'Villa' ? 4 : 3, true); fillSelect($('bathrooms'), 1, 10, t === 'Villa' ? 4 : 3); }
+            });
+        });
+
+        // ---------- project search ----------
+        var searchTimer = null;
+        $('project').addEventListener('input', function () {
+            state.projectId = '';
+            clearTimeout(searchTimer);
+            var q = this.value.trim();
+            if (q.length < 3) { $('projectSuggestions').classList.add('hidden'); return; }
+            searchTimer = setTimeout(function () {
+                fetch('/api/project-suggest?q=' + encodeURIComponent(q))
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var list = (data && data.suggestions) || [];
+                        if (!list.length) { $('projectSuggestions').classList.add('hidden'); return; }
+                        $('projectSuggestions').innerHTML = list.map(function (s) {
+                            var sub = [s.area, s.developer].filter(Boolean).join(' · ');
+                            return '<li><button type="button" class="w-full text-left px-4 py-3 hover:bg-neutral-50" data-id="' + (s.id || '') + '" data-name="' + String(s.name).replace(/"/g, '&quot;') + '"><span class="block text-sm font-medium"></span><span class="block text-xs text-vnGray"></span></button></li>';
+                        }).join('');
+                        $('projectSuggestions').querySelectorAll('button').forEach(function (b, i) {
+                            b.children[0].textContent = list[i].name;
+                            b.children[1].textContent = [list[i].area, list[i].developer].filter(Boolean).join(' · ');
+                        });
+                        $('projectSuggestions').classList.remove('hidden');
+                    })
+                    .catch(function () { $('projectSuggestions').classList.add('hidden'); });
+            }, 250);
+        });
+        $('projectSuggestions').addEventListener('click', function (e) {
+            var b = e.target.closest('button[data-name]');
+            if (!b) return;
+            $('project').value = b.getAttribute('data-name');
+            state.projectId = b.getAttribute('data-id') || '';
+            $('projectSuggestions').classList.add('hidden');
+        });
+        document.addEventListener('click', function (e) { if (!e.target.closest('#project') && !e.target.closest('#projectSuggestions')) $('projectSuggestions').classList.add('hidden'); });
+
+        // ---------- client ----------
+        $('sendReportToClient').addEventListener('change', function () { $('clientEmailRow').classList.toggle('hidden', !this.checked); });
+
+        // ---------- captcha ----------
+        var turnstileToken = null;
+        var tokenWaiters = [];
+        function renderTurnstile() {
+            if (!state.siteKey || state.widgetId !== null) return;
+            if (!window.turnstile) { setTimeout(renderTurnstile, 300); return; }
+            state.widgetId = window.turnstile.render('#turnstileBox', {
+                sitekey: state.siteKey,
+                appearance: 'interaction-only',
+                action: 'partner_booking',
+                callback: function (t) { turnstileToken = t; tokenWaiters.splice(0).forEach(function (f) { f(t); }); },
+                'expired-callback': function () { turnstileToken = null; },
+                'error-callback': function () { turnstileToken = null; }
+            });
+        }
+        function getToken() {
+            if (!state.siteKey) return Promise.resolve(null);
+            if (turnstileToken) return Promise.resolve(turnstileToken);
+            return new Promise(function (resolve) {
+                tokenWaiters.push(resolve);
+                setTimeout(function () { resolve(turnstileToken); }, 15000);
+            });
+        }
+
+        // ---------- submit ----------
+        function fail(msg) { $('formError').textContent = msg; $('formError').classList.remove('hidden'); $('formError').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        $('bookingForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            $('formError').classList.add('hidden');
+            var t = selectedType();
+            var access = document.querySelector('input[name="accessMethod"]:checked');
+            if (!$('project').value.trim()) return fail('Please enter the project or building.');
+            if (!$('unitNumber').value.trim()) return fail('Please enter the unit number.');
+            if (!t) return fail('Please choose the property type.');
+            if (!state.picked) return fail('Please pick a day.');
+            if (!access) return fail('Please choose how we get access.');
+            if ($('sendReportToClient').checked && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('clientEmail').value.trim())) return fail("Please enter your client's email to send them the report.");
+
+            var payload = {
+                code: state.code,
+                projectId: state.projectId,
+                projectName: $('project').value.trim(),
+                unitNumber: $('unitNumber').value.trim(),
+                propertyType: t,
+                bedrooms: t === 'Studio' ? 0 : Number($('bedrooms').value),
+                bathrooms: t === 'Studio' ? 1 : Number($('bathrooms').value),
+                sqFt: $('sqFt').value ? Number($('sqFt').value) : null,
+                date: state.picked,
+                accessMethod: access.value,
+                accessNotes: $('accessNotes').value.trim(),
+                clientName: $('clientName').value.trim(),
+                clientPhone: $('clientPhone').value.trim(),
+                clientEmail: $('sendReportToClient').checked ? $('clientEmail').value.trim() : '',
+                sendReportToClient: $('sendReportToClient').checked,
+                recheck: $('recheck').checked
+            };
+            $('submitBtn').disabled = true;
+            $('submitBtn').textContent = 'Booking…';
+            getToken().then(function (token) {
+                payload.turnstileToken = token;
+                return fetch('/api/partner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data || !data.ok) {
+                    if (data && data.code === 'day_full') { state.picked = null; loadLink(true); }
+                    throw new Error((data && data.error) || 'Something went wrong. Please try again.');
+                }
+                $('doneTitle').textContent = data.quoteRequested ? 'Quote request received' : 'Inspection booked';
+                $('doneText').textContent = data.quoteRequested
+                    ? "This property needs a custom quote. We'll be in touch shortly to confirm it."
+                    : 'Booked for ' + fmtDay(data.day) + '. No action needed.' + (data.agentEmail ? ' A confirmation is on its way to your email.' : '');
+                $('doneRef').textContent = 'Reference ' + data.reference;
+                show('doneView');
+            }).catch(function (err) {
+                fail(err.message || 'Something went wrong. Please try again.');
+            }).then(function () {
+                $('submitBtn').disabled = false;
+                $('submitBtn').textContent = 'Book inspection';
+                turnstileToken = null;
+                if (window.turnstile && state.widgetId !== null) window.turnstile.reset(state.widgetId);
+            });
+        });
+        $('bookAnother').addEventListener('click', function () {
+            $('bookingForm').reset();
+            state.picked = null; state.projectId = '';
+            $('roomsRow').classList.add('hidden'); $('sizeRow').classList.add('hidden'); $('clientEmailRow').classList.add('hidden');
+            $('pickedDay').textContent = 'Pick a day. Greyed-out days are full or closed.';
+            $('pickedDay').classList.add('text-vnGray');
+            loadLink(false);
+        });
+
+        // ---------- load ----------
+        function loadLink(keepView) {
+            return fetch('/api/partner?code=' + encodeURIComponent(state.code), { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !data.active) { show('inactiveView'); return; }
+                    $('agencyName').textContent = data.agencyName || '';
+                    if (data.agencyLogo) { $('agencyLogo').src = data.agencyLogo; $('agencyLogo').alt = data.agencyName || ''; $('agencyLogo').classList.remove('hidden'); }
+                    if (data.agentFirstName) $('greeting').textContent = 'Hi ' + data.agentFirstName + '. Tell us about the property and pick a day. We’ll take it from there.';
+                    document.title = 'Book an inspection | ' + (data.agencyName || '') + ' | Inspected by Vantage North';
+                    state.days = data.days || [];
+                    state.dayMap = {};
+                    state.days.forEach(function (d) { state.dayMap[d.day] = d; });
+                    state.siteKey = data.turnstileSiteKey || null;
+                    renderCalendar();
+                    if (!keepView) show('bookingForm');
+                    renderTurnstile();
+                })
+                .catch(function () { show('inactiveView'); });
+        }
+
+        state.code = codeFromUrl();
+        if (!state.code || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(state.code)) { show('inactiveView'); return; }
+        loadLink(false);
+    })();
+    </script>
+</body>
+</html>
