@@ -12,7 +12,7 @@
     },
     {
       "source": "/agents",
-      "destination": "/partners",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -59,6 +59,26 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "book.vantagenorth.ae"
+        }
+      ],
+      "destination": "/partner-book"
+    },
+    {
+      "source": "/:code([A-Za-z0-9-]{3,40})",
+      "has": [
+        {
+          "type": "host",
+          "value": "book.vantagenorth.ae"
+        }
+      ],
+      "destination": "/partner-book"
+    },
     {
       "source": "/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
       "has": [
@@ -112,6 +132,43 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "book.vantagenorth.ae"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/partner-book",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/api/partner",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
