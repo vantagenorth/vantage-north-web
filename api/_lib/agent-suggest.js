@@ -1,4 +1,4 @@
-const { supabaseFetch, isSupabaseConfigured } = require('./_lib/supabase');
+const { supabaseFetch, isSupabaseConfigured } = require('./supabase');
 
 // GET /api/agent-suggest?q=ahm
 // Returns up to 3 agents (id, name, agency, masked email/phone) whose name matches what the client typed.

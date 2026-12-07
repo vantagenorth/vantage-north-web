@@ -1,4 +1,4 @@
-const { supabaseFetch, isSupabaseConfigured } = require('./_lib/supabase');
+const { supabaseFetch, isSupabaseConfigured } = require('./supabase');
 
 //   GET /api/project-suggest?q=cre
 //     Up to 3 saved projects (id, name, area, developer) matching what the client typed
