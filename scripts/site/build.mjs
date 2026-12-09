@@ -93,7 +93,7 @@ const stageBadge = (r, extra = '') => r.stage === 'handover'
     : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-vnBlack border border-neutral-200 text-[11px] font-urbanist font-semibold ${extra}">${icon('hard-hat', 'w-3 h-3')}Nearly complete</span>`;
 const bar = (r, h = 'h-1.5') => `<div class="${h} w-full rounded-full bg-neutral-100 overflow-hidden" role="presentation"><div class="h-full rounded-full ${r.stage === 'handover' ? 'bg-emerald-500' : 'bg-vnBlack'}" style="width:${Math.min(100, r.completion)}%"></div></div>`;
 const priceSpan = (type, key = 'base') => `<span data-vn-price="${type}"${key !== 'base' ? ` data-vn-key="${key}"` : ''}>${aed(PRICING[type][key])}</span>`;
-const bookHref = (r) => `/book?type=${encodeURIComponent(r.property_type)}`;
+const bookHref = (r) => `/book?${new URLSearchParams({ project: r.id, type: r.property_type })}`;
 const fmtDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const img = (r, cls, { eager = false, sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' } = {}) =>
     `<img src="${esc(r.photo_url)}" alt="${esc(r.name)}, ${esc(r.area)}" class="${cls}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" sizes="${sizes}" onerror="this.remove()">`;
@@ -474,7 +474,7 @@ function stampFooters() {
 // ---------- Sitemap ----------
 function sitemap(list, today) {
     let xml = read('sitemap.xml');
-    xml = xml.replace(/\s*<!-- generated:start -->[\s\S]*?<!-- generated:end -->/, '');
+    xml = xml.replace(/\s*<!-- generated:start[\s\S]*?<!-- generated:end -->/g, '');
     const urls = [['/compare', '0.6'], ['/projects', '0.7'], ...list.map((r) => [`/projects/${r.slug}`, '0.5'])];
     const block = `\n  <!-- generated:start (scripts/site/build.mjs) -->\n${urls.map(([p, pr]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}\n  <!-- generated:end -->`;
     write('sitemap.xml', xml.replace(/\n?<\/urlset>/, `${block}\n</urlset>`));
@@ -488,6 +488,10 @@ const list = selectProjects(data.rows, new Date(`${today}T00:00:00Z`));
 rmSync(join(ROOT, 'projects'), { recursive: true, force: true });
 write('projects/index.html', projectsIndex(list));
 for (const r of list) write(`projects/${r.slug}.html`, projectPage(r, list));
+// /book reads this to preselect the project when Book now is tapped on a project page.
+write('projects/booking.json', JSON.stringify(list.map((r) => ({
+    id: r.id, name: r.name, area: r.area || null, developer: r.developer || null, propertyType: r.property_type, photoUrl: r.photo_url,
+}))) + '\n');
 write('compare.html', comparePage());
 stampFooters();
 sitemap(list, today);

@@ -1089,6 +1089,30 @@
         renderSummary();
         goTo(start, { scroll: false });
         if (S.type) prefetchSlots();
+
+        // Book now on a /projects page links here with ?project=<id>: pick that project, as if tapped in the search.
+        // The list is a static file built with those pages (scripts/site/build.mjs); the server re-reads the project by id.
+        const linkedProject = params.get('project');
+        if (params.get('cancelled') !== '1' && /^[0-9a-f-]{36}$/i.test(linkedProject || '') && S.project?.id !== linkedProject) {
+            fetch('/projects/booking.json')
+                .then((r) => (r.ok ? r.json() : []))
+                .then((list) => {
+                    const p = Array.isArray(list) && list.find((x) => x && x.id === linkedProject);
+                    if (!p || S.project?.id === p.id) return;
+                    S.project = { id: p.id, name: p.name, area: p.area || null, developer: p.developer || null, propertyType: p.propertyType || null, photoUrl: p.photoUrl || null };
+                    S.manual = false;
+                    S.unitArea = '';
+                    if (!S.type || !typeOptions().includes(S.type)) {
+                        S.type = null;
+                        if (p.propertyType) setType(p.propertyType);
+                    }
+                    save();
+                    prefetchSlots();
+                    renderSummary();
+                    goTo(S.step <= 1 ? 1 : S.step, { scroll: false });
+                })
+                .catch(() => {});
+        }
     })();
     </script>
 </body>
