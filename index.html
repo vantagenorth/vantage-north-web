@@ -1144,7 +1144,7 @@
                 <div class="max-w-xl">
                     <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">Ready to protect your property?</h2>
                     <p class="text-sm sm:text-base text-neutral-300 mt-2.5 leading-relaxed">
-                        Book online and pay securely, or message us on WhatsApp.
+                        Book your RERA-certified inspection online in 2 minutes, or message us directly on WhatsApp.
                     </p>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3.5 w-full md:w-auto">
@@ -1239,7 +1239,7 @@
         })();
 
         // Pricing (AED) comes from /pricing.js (shared with the savings calculator).
-        // pricing.js mirrors the "Price list" tab of the Pricing Model sheet.
+        // Keep pricing.js in sync with BASE_RATES in api/_lib/config.js and PRICING in book.html.
         const Q_PRICING = window.VN_PRICING;
         const Q_CUSTOM_QUOTE_BEDS = 6; // 6+ bedrooms: custom quote via WhatsApp
         const qState = { type: 'Apartment', beds: 1, baths: 2, recheck: false };

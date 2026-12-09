@@ -21,6 +21,11 @@
       "permanent": true
     },
     {
+      "source": "/home-direct",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {

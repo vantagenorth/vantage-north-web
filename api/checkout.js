@@ -12,10 +12,6 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
-  // Self-service booking is hidden while the site is in partner mode (see middleware.js).
-  if ((process.env.SITE_MODE || 'partner').toLowerCase() !== 'direct') {
-    return res.status(410).json({ error: 'Online booking is closed. Please WhatsApp +971 58 556 5311.' });
-  }
 
   let bookingReference = null;
   try {
