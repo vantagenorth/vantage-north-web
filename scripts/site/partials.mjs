@@ -150,7 +150,7 @@ ${links.map(([href, label]) => `                        <li><a href="${href}" cl
                         <li><a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="hover:text-vnBlack transition">+971 58 556 5311</a></li>
                         <li><a href="mailto:hello@vantagenorth.ae" class="hover:text-vnBlack transition">hello@vantagenorth.ae</a></li>
                         <li>Dubai, UAE</li>
-                        <li class="text-lg leading-none" role="img" aria-label="Australia and United Arab Emirates">🇦🇺 🇦🇪</li>
+                        <li class="flex items-center gap-2" role="img" aria-label="Australia and United Arab Emirates"><img src="/assets/flags/au.svg" alt="" width="20" height="20" class="w-5 h-5"><img src="/assets/flags/ae.svg" alt="" width="20" height="20" class="w-5 h-5"></li>
                     </ul>
                 </div>
             </div>
