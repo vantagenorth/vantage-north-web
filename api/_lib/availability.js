@@ -5,8 +5,12 @@
 //   - someone paying for that time right now (checkout_holds)
 //   - anything busy in Andy's Google Calendar; an all-day event blocks the whole day
 //   - the "look busy" block for that day (see fillBlockFor)
+//   - a day that is full or closed for partner jobs (partner_open_days: jobs of both channels
+//     against jobs per inspector per day, plus blocked weekdays and dates from Settings > Partners)
+// Partner jobs sit on the calendar as all-day events tagged with vnRef, which listBusy skips, so a
+// partner job only takes a direct client's time through the day count above.
 const crypto = require('crypto');
-const { getActiveCheckoutHolds, getSlotHoldingBookings } = require('./supabase');
+const { getActiveCheckoutHolds, getSlotHoldingBookings, getClosedPartnerDays } = require('./supabase');
 const { listBusy } = require('./google-calendar');
 const { alertAvailabilityDown } = require('./availability-alert');
 
@@ -140,11 +144,13 @@ async function fetchSlots({ durationMinutes, excludeRef = null, nowMs = Date.now
   let bookings;
   let holds;
   let busy;
+  let closedDays;
   try {
-    [bookings, holds, busy] = await Promise.all([
+    [bookings, holds, busy, closedDays] = await Promise.all([
       getSlotHoldingBookings(startIso, endIso),
       getActiveCheckoutHolds(startIso, endIso),
       listBusy(startIso, endIso),
+      getClosedPartnerDays(),
     ]);
   } catch (err) {
     await alertAvailabilityDown({ reason: err.message });
@@ -160,7 +166,7 @@ async function fetchSlots({ durationMinutes, excludeRef = null, nowMs = Date.now
     await alertAvailabilityDown({ reason: 'Supabase unavailable (bookings or checkout holds could not be read)' });
     return { ok: false, status: 502, error: 'Could not load availability', detail: 'Supabase unavailable', slots: {} };
   }
-  const allDayDates = busy.allDayDates;
+  const allDayDates = new Set([...busy.allDayDates, ...closedDays]);
   const toInterval = (r) => ({ start: new Date(r.scheduled_start).getTime(), end: new Date(r.scheduled_end).getTime() });
   const busyIntervals = [
     ...bookings.data.filter((b) => b.booking_reference !== excludeRef).map(toInterval),
