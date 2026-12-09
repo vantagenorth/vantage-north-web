@@ -1,0 +1,214 @@
+<!-- Moved from the homepage on 2026-12-09. build.mjs wraps this in the page shell. -->
+<style>
+        /* Who it's for picker */
+        .who-scroll { scrollbar-width: none; }
+        .who-scroll::-webkit-scrollbar { display: none; }
+        .who-tab { background: #fff; border-color: #e5e5e5; color: #2B2B2B; }
+        .who-tab:hover { border-color: #a3a3a3; }
+        .who-tab .who-tab-icon { background: #f5f5f5; color: #000; }
+        .who-tab .who-tab-arrow { opacity: 0; transform: translateX(-4px); }
+        .who-tab[aria-selected="true"] { background: #000; border-color: #000; color: #fff; }
+        .who-tab[aria-selected="true"] .who-tab-icon { background: rgba(255,255,255,0.12); color: #fff; }
+        .who-tab[aria-selected="true"] .who-tab-arrow { opacity: 1; transform: none; }
+        .who-panel:not(.hidden) { animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+</style>
+        <section id="who" aria-label="Who It's For" class="max-w-6xl mx-auto">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">Who It's For</span>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mt-2 max-w-xl">Where are you in your property journey?</h1>
+                </div>
+                <p class="text-sm sm:text-base text-vnDarkGray max-w-sm">Pick your situation to see what we look for, and when to book.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+                <div role="tablist" aria-label="Choose your situation" class="lg:col-span-5 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 px-4 sm:-mx-6 sm:px-6 scroll-px-4 sm:scroll-px-6 lg:mx-0 lg:px-0 lg:scroll-px-0 snap-x who-scroll">
+                    <button type="button" role="tab" id="whoTab0" aria-selected="true" aria-controls="whoPanel0" data-who="0" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="key-round" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">New-build handover</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab1" aria-selected="false" aria-controls="whoPanel1" data-who="1" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="search-check" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Secondary market</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab2" aria-selected="false" aria-controls="whoPanel2" data-who="2" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="package-open" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Move-in, move-out</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab3" aria-selected="false" aria-controls="whoPanel3" data-who="3" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="hammer" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Post-renovation</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab4" aria-selected="false" aria-controls="whoPanel4" data-who="4" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Before the DLP ends</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab5" aria-selected="false" aria-controls="whoPanel5" data-who="5" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="globe" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Overseas owners</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab6" aria-selected="false" aria-controls="whoPanel6" data-who="6" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="building" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Landlords &amp; managers</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                    <button type="button" role="tab" id="whoTab7" aria-selected="false" aria-controls="whoPanel7" data-who="7" class="who-tab snap-start shrink-0 group flex items-center gap-3 rounded-2xl border px-4 py-3 lg:py-3.5 text-left transition">
+                        <span class="who-tab-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition"><i data-lucide="tag" class="w-4 h-4"></i></span>
+                        <span class="font-urbanist font-semibold text-sm sm:text-base whitespace-nowrap">Sellers</span>
+                        <i data-lucide="arrow-right" class="who-tab-arrow hidden lg:block w-4 h-4 ml-auto transition"></i>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div role="tabpanel" id="whoPanel0" aria-labelledby="whoTab0" class="who-panel relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="key-round" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: Before you sign the handover</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Collecting keys from a developer</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">New builds almost always have snags. We find them before you sign the handover, so they go on the developer's list, not your bill.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A snag list the developer can work from</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Photos and the location of every defect</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Optional Re-Check to confirm the fixes</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Handover" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel1" aria-labelledby="whoTab1" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="search-check" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: After the MOU, before transfer</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Buying a resale home</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">A viewing shows you the finishes. We show you what's behind them, before transfer, while you can still negotiate.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Hidden leaks, AC and electrical faults</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Evidence to negotiate price or repairs</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A clear view of upcoming repair costs</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Secondary%20purchase" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel2" aria-labelledby="whoTab2" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="package-open" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: On move-in and move-out day</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Starting or ending a tenancy</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">Record the condition of the home with dated photos, so deposit disputes are settled by evidence, not memory.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A dated, room-by-room photo record</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Useful for tenants and landlords alike</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A fair basis for deposit deductions</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel3" aria-labelledby="whoTab3" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="hammer" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: Before the final payment</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Just finished a renovation</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">Check the contractor's work before the final payment, while they still have a reason to come back.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Waterproofing, electrics and plumbing</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Tiling, joinery and paint finishes</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A punch list to hand your contractor</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Post-renovation" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel4" aria-labelledby="whoTab4" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="calendar-clock" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: 2 to 3 months before the DLP ends</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Your defect liability period is ending</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">Developers must fix defects for the first year. A final inspection catches what has appeared since handover, while it's still free to fix.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Defects that show up after a year of use</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Documented in time to lodge with the developer</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A record for later warranty claims</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Before%20DLP%20ends" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel5" aria-labelledby="whoTab5" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="globe" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: Whenever you can't be there</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Buying or owning from abroad</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">We attend for you and send a full photo report, so you can make decisions without flying in.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>The inspection done without you there</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A digital report you can share</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>We can track the developer's fixes for you</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel6" aria-labelledby="whoTab6" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="building" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: Between tenancies, or yearly</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Looking after rental properties</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">Routine condition checks for one unit or a whole portfolio, between tenancies or before planned maintenance.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Consistent reports across every unit</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Small issues caught before they're expensive</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>Records for owners and insurers</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Rental%20property%20check" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                    <div role="tabpanel" id="whoPanel7" aria-labelledby="whoTab7" class="who-panel hidden relative overflow-hidden h-full min-h-[26rem] rounded-3xl bg-neutral-950 text-white p-7 sm:p-10 flex flex-col">
+                        <i data-lucide="tag" aria-hidden="true" class="absolute -right-10 -bottom-10 w-72 h-72 text-white/[0.04] pointer-events-none" stroke-width="1"></i>
+                        <span class="inline-flex self-start items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-neutral-300"><i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>Best time: Before you list</span>
+                        <h3 class="text-2xl sm:text-3xl font-bold font-urbanist tracking-tight mt-6">Getting ready to sell</h3>
+                        <p class="text-sm sm:text-base leading-relaxed text-neutral-300 mt-3 max-w-lg">Find and fix issues before a buyer's inspector does, and go to market with confidence.</p>
+                        <ul class="mt-6 space-y-3 text-sm sm:text-base text-neutral-200">
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>No surprises during negotiation</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A fix list sorted by severity</span></li>
+                                <li class="flex items-start gap-3"><span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-400/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3 h-3"></i></span><span>A report you can share with buyers</span></li>
+                        </ul>
+                        <div class="mt-auto pt-8 flex flex-wrap items-center gap-3">
+                            <a href="/book?reason=Before%20selling" class="inline-flex items-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-5 py-3 rounded-xl hover:bg-neutral-200 transition">Book an inspection<i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                            <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-medium text-neutral-300 hover:text-white transition px-2 py-3"><i data-lucide="message-circle" class="w-4 h-4"></i>Ask us first</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+<script>
+        // Who it's for: tab picker
+        (function () {
+            const tabs = Array.from(document.querySelectorAll('.who-tab'));
+            const panels = Array.from(document.querySelectorAll('.who-panel'));
+            function selectWho(i, focus) {
+                tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i ? 'true' : 'false'); t.tabIndex = j === i ? 0 : -1; });
+                panels.forEach((p, j) => p.classList.toggle('hidden', j !== i));
+                if (focus) tabs[i].focus();
+                tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+            }
+            tabs.forEach((t, i) => {
+                t.tabIndex = i === 0 ? 0 : -1;
+                t.addEventListener('click', () => selectWho(i));
+                t.addEventListener('keydown', (e) => {
+                    const k = e.key;
+                    if (['ArrowDown', 'ArrowRight'].includes(k)) { e.preventDefault(); selectWho((i + 1) % tabs.length, true); }
+                    if (['ArrowUp', 'ArrowLeft'].includes(k)) { e.preventDefault(); selectWho((i - 1 + tabs.length) % tabs.length, true); }
+                });
+            });
+        })();
+
+</script>

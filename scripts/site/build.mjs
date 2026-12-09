@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { SITE, esc, head, header, FOOTER, MENU_SCRIPT, PRICE_SYNC_SCRIPT } from './partials.mjs';
+import { FAQ_ITEMS } from './sections/faq-items.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -180,6 +181,11 @@ function projectsIndex(list) {
 ${list.map(card).join('\n')}
             </div>
 
+            <div id="moreWrap" class="mt-10 flex flex-col items-center gap-2">
+                <button id="showMore" type="button" class="px-6 py-3 rounded-full border border-neutral-300 bg-white hover:border-vnBlack transition text-sm font-medium">Show more projects</button>
+                <p id="shownCount" class="text-xs text-vnGray"></p>
+            </div>
+
             <div id="emptyState" class="hidden mt-6 bg-white border border-neutral-200 rounded-3xl p-8 text-center">
                 <h2 class="text-xl font-bold">Can't see your project?</h2>
                 <p class="text-sm text-vnDarkGray mt-2 max-w-md mx-auto">We inspect every new build in Dubai, listed here or not. Book online and type your project in, or message us.</p>
@@ -210,25 +216,38 @@ ${list.map(card).join('\n')}
             const state = { stage: ['handover', 'soon'].includes(q.get('stage')) ? q.get('stage') : 'all',
                             type: ['Apartment', 'house'].includes(q.get('type')) ? q.get('type') : 'all', text: q.get('q') || '' };
             input.value = state.text;
-            function apply() {
+            // Shows the first PAGE matches, then the next PAGE each time "Show more" is tapped or scrolled into view.
+            const PAGE = 24;
+            let limit = PAGE;
+            const moreWrap = document.getElementById('moreWrap');
+            const moreBtn = document.getElementById('showMore');
+            const shownCount = document.getElementById('shownCount');
+            let matches = 0;
+            function apply(resetPage = true) {
+                if (resetPage) limit = PAGE;
                 const words = state.text.toLowerCase().split(/\\s+/).filter(Boolean);
                 let shown = 0;
+                matches = 0;
                 cards.forEach((c) => {
                     const t = c.dataset.type;
                     const ok = (state.stage === 'all' || c.dataset.stage === state.stage)
                         && (state.type === 'all' || (state.type === 'house' ? t !== 'Apartment' : t === state.type))
                         && words.every((w) => c.dataset.search.includes(w));
-                    c.classList.toggle('hidden', !ok);
-                    if (ok) shown++;
+                    if (ok) matches++;
+                    const visible = ok && matches <= limit;
+                    c.classList.toggle('hidden', !visible);
+                    if (visible) shown++;
                 });
+                moreWrap.classList.toggle('hidden', matches <= limit);
+                shownCount.textContent = 'Showing ' + shown + ' of ' + matches;
                 chips.forEach((b) => {
                     const on = state[b.dataset.group] === b.dataset.value;
                     b.setAttribute('aria-pressed', String(on));
                     b.classList.toggle('bg-vnBlack', on); b.classList.toggle('text-vnWhite', on); b.classList.toggle('border-vnBlack', on);
                     b.classList.toggle('bg-white', !on); b.classList.toggle('border-neutral-300', !on); b.classList.toggle('hover:border-vnBlack', !on);
                 });
-                count.textContent = shown === 1 ? '1 project' : shown + ' projects';
-                empty.classList.toggle('hidden', shown > 0 && !words.length);
+                count.textContent = matches === 1 ? '1 project' : matches + ' projects';
+                empty.classList.toggle('hidden', matches > 0 && !words.length);
                 const p = new URLSearchParams();
                 if (state.stage !== 'all') p.set('stage', state.stage);
                 if (state.type !== 'all') p.set('type', state.type);
@@ -237,6 +256,12 @@ ${list.map(card).join('\n')}
             }
             chips.forEach((b) => b.addEventListener('click', () => { state[b.dataset.group] = b.dataset.value; apply(); }));
             input.addEventListener('input', () => { state.text = input.value.trim(); apply(); });
+            const more = () => { if (matches > limit) { limit += PAGE; apply(false); } };
+            moreBtn.addEventListener('click', more);
+            // Load the next page when the button scrolls into view.
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) more(); }, { rootMargin: '400px 0px' }).observe(moreWrap);
+            }
             apply();
         })();`;
 
@@ -449,15 +474,129 @@ ${COMPARE_ROWS.map(([k, typ, vn, ic], i) => `                        <tr class="
     });
 }
 
+// ---------- Pages moved off the homepage (2026-12-09) ----------
+// Each section's markup, styles and script live in scripts/site/sections/<name>.html.
+const CTA_BANNER = `        <section class="max-w-6xl mx-auto">
+            <div class="bg-neutral-950 text-white rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                <div class="max-w-xl">
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ready to protect your property?</h2>
+                    <p class="text-sm sm:text-base text-neutral-300 mt-2.5 leading-relaxed">Book your RERA certified inspection online in 2 minutes, or message us on WhatsApp.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3.5 w-full md:w-auto">
+                    <a href="/book" class="w-full sm:w-auto text-center whitespace-nowrap bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-8 py-4 rounded-xl hover:bg-neutral-200 transition">Book now</a>
+                    <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center whitespace-nowrap border border-white/25 text-white font-urbanist text-sm font-semibold uppercase tracking-wider px-8 py-4 rounded-xl hover:bg-white/10 transition">Let's chat</a>
+                </div>
+            </div>
+        </section>`;
+
+const SECTION_PAGES = [
+    { file: 'who', path: '/who-its-for', out: 'who-its-for.html', icon: 'users',
+      card: ['Who it\'s for', 'Handover, resale, renting or already moved in: what we look for at each stage.'],
+      title: 'Who Property Snagging Is For | Handover, Resale, DLP | Vantage North',
+      description: 'Buying off-plan, resale, renting or already moved in? See what a Vantage North snagging inspection looks for at each stage, and when to book.' },
+    { file: 'what-we-check', path: '/what-we-check', out: 'what-we-check.html', icon: 'scan-search',
+      card: ['What we check', 'Ten systems in every room, tested with thermal imaging, moisture meters and more.'],
+      title: 'What a Snagging Inspection Checks in Dubai | Vantage North',
+      description: 'Ten systems, every room: water and leaks, electrical, AC, finishes, doors and windows and more, tested with professional tools.' },
+    { file: 'pricing', path: '/pricing', out: 'pricing.html', icon: 'receipt',
+      card: ['Pricing', `Flat rates from AED ${aed(PRICING.Studio.base)}. Get an instant quote for your property.`],
+      title: 'Snagging Inspection Prices Dubai | Instant Quote | Vantage North',
+      description: `Flat-rate snagging prices in Dubai: studios from AED ${aed(PRICING.Studio.base)}, apartments from AED ${aed(PRICING.Apartment.base)}, townhouses from AED ${aed(PRICING.Townhouse.base)}, villas from AED ${aed(PRICING.Villa.base)}. Get an instant quote.` },
+];
+const FAQ_CARD = ['FAQ', 'DEWA, timings, reports, re-checks and more, answered.'];
+
+function splitSection(src) {
+    const style = (src.match(/<style>\n?([\s\S]*?)<\/style>/) || [])[1] || '';
+    const script = (src.match(/<script>\n?([\s\S]*?)<\/script>\s*$/) || [])[1] || '';
+    const markup = src.replace(/<!--[^]*?-->\n/, '').replace(/<style>[\s\S]*?<\/style>\n?/, '').replace(/<script>[\s\S]*?<\/script>\s*$/, '');
+    return { style, script, markup };
+}
+
+function sectionPage(def) {
+    const { style, script, markup } = splitSection(read(`scripts/site/sections/${def.file}.html`));
+    return page({
+        title: def.title, description: def.description, path: def.path, active: def.path, jsonLd: [], extraStyle: style,
+        body: `    <main class="flex-grow pt-14 sm:pt-20 pb-24 px-4 sm:px-6 space-y-16 sm:space-y-20">
+${markup}
+${CTA_BANNER}
+    </main>`,
+        script,
+    });
+}
+
+function faqPage() {
+    const body = `    <main class="flex-grow pt-14 sm:pt-20 pb-24 px-4 sm:px-6 space-y-16 sm:space-y-20">
+        <section class="max-w-3xl mx-auto">
+            <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">FAQ</span>
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mt-2">Common questions</h1>
+            <p class="text-base text-vnDarkGray mt-3">Can't find your answer? <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-vnBlack">Message us on WhatsApp</a>.</p>
+            <div class="mt-10 space-y-3">
+${FAQ_ITEMS.map((f, i) => `                <details class="faq-item group bg-white border border-neutral-200 rounded-2xl open:border-vnBlack transition"${i === 0 ? ' open' : ''}>
+                    <summary class="list-none cursor-pointer flex items-start justify-between gap-4 p-5 sm:p-6">
+                        <h2 class="font-urbanist font-semibold text-base sm:text-lg text-vnBlack">${esc(f.q)}</h2>
+                        <span class="w-7 h-7 rounded-full bg-neutral-100 group-open:bg-vnBlack group-open:text-white flex items-center justify-center shrink-0 transition">${icon('plus', 'w-4 h-4 group-open:rotate-45 transition')}</span>
+                    </summary>
+                    <p class="px-5 sm:px-6 pb-5 sm:pb-6 -mt-1 text-sm sm:text-base text-vnDarkGray leading-relaxed">${esc(f.a)}</p>
+                </details>`).join('\n')}
+            </div>
+        </section>
+${CTA_BANNER}
+    </main>`;
+    return page({
+        title: 'Snagging FAQ Dubai | DEWA, Timings, Reports | Vantage North',
+        description: 'Answers to common questions about property snagging in Dubai: DEWA, how long it takes, when you get the report, re-checks and DLP inspections.',
+        path: '/faq', active: '/faq', body,
+        extraStyle: '        details > summary::-webkit-details-marker { display: none; }',
+        jsonLd: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ_ITEMS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }],
+    });
+}
+
+// Cards on the homepage linking to the pages above.
+function exploreCards() {
+    const cards = [...SECTION_PAGES.map((d) => [d.path, d.icon, ...d.card]), ['/faq', 'circle-help', ...FAQ_CARD]];
+    return `<!-- explore-cards:start (generated by scripts/site/build.mjs) -->
+        <section aria-label="Explore" class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+${cards.map(([href, ic, h, p]) => `                <a href="${href}" class="group bg-white border border-neutral-200 rounded-3xl p-6 flex flex-col hover:border-neutral-400 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.06)] transition duration-300">
+                    <span class="w-11 h-11 rounded-2xl bg-neutral-100 group-hover:bg-vnBlack group-hover:text-white flex items-center justify-center transition">${icon(ic, 'w-5 h-5')}</span>
+                    <h2 class="text-xl font-bold mt-5">${h}</h2>
+                    <p class="text-sm text-vnDarkGray mt-1.5 leading-relaxed flex-grow">${p}</p>
+                    <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium">Read more ${icon('arrow-right', 'w-4 h-4 group-hover:translate-x-0.5 transition')}</span>
+                </a>`).join('\n')}
+            </div>
+        </section>
+        <script>
+            // Old links to homepage sections (e.g. /#pricing, /?type=Villa#pricing) go to the new pages.
+            (function () {
+                var to = { '#who': '/who-its-for', '#what-we-check': '/what-we-check', '#pricing': '/pricing', '#faq': '/faq' }[location.hash];
+                if (to) location.replace(to + location.search);
+            })();
+        </script>
+        <!-- explore-cards:end -->`;
+}
+
 // ---------- Footer in the hand-written pages ----------
 const FOOTER_PAGES = ['index.html', 'savings-calculator.html', 'partners.html'];
 const FOOTER_RE = /<!-- site-footer:start[\s\S]*?<!-- site-footer:end -->|<footer class="border-t border-neutral-200 bg-white">[\s\S]*?<\/footer>/;
 
+const HEADER_PAGES = ['index.html', 'savings-calculator.html'];   // /partners keeps its own minimal header
+const HEADER_RE = /<!-- site-header:start[\s\S]*?<!-- site-header:end -->|<header class="border-b border-neutral-200 bg-white sticky top-0 z-30">[\s\S]*?<\/header>/;
+const CARDS_RE = /<!-- explore-cards:start[\s\S]*?<!-- explore-cards:end -->/;
+
 function stampFooters() {
     for (const f of FOOTER_PAGES) {
-        const html = read(f);
+        let html = read(f);
         if (!FOOTER_RE.test(html)) throw new Error(`No footer found in ${f}`);
-        write(f, html.replace(FOOTER_RE, () => FOOTER));
+        html = html.replace(FOOTER_RE, () => FOOTER);
+        if (HEADER_PAGES.includes(f)) {
+            if (!HEADER_RE.test(html)) throw new Error(`No header found in ${f}`);
+            html = html.replace(HEADER_RE, () => header(f === 'index.html' ? '/' : '').trimStart());
+        }
+        if (f === 'index.html') {
+            if (!CARDS_RE.test(html)) throw new Error('No explore cards marker in index.html');
+            html = html.replace(CARDS_RE, () => exploreCards());
+        }
+        write(f, html);
     }
 }
 
@@ -465,7 +604,7 @@ function stampFooters() {
 function sitemap(list, today) {
     let xml = read('sitemap.xml');
     xml = xml.replace(/\s*<!-- generated:start[\s\S]*?<!-- generated:end -->/g, '');
-    const urls = [['/compare', '0.6'], ['/projects', '0.7'], ...list.map((r) => [`/projects/${r.slug}`, '0.5'])];
+    const urls = [['/pricing', '0.9'], ['/what-we-check', '0.8'], ['/who-its-for', '0.7'], ['/faq', '0.7'], ['/compare', '0.6'], ['/projects', '0.7'], ...list.map((r) => [`/projects/${r.slug}`, '0.5'])];
     const block = `\n  <!-- generated:start (scripts/site/build.mjs) -->\n${urls.map(([p, pr]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}\n  <!-- generated:end -->`;
     write('sitemap.xml', xml.replace(/\n?<\/urlset>/, `${block}\n</urlset>`));
 }
@@ -483,6 +622,8 @@ write('projects/booking.json', JSON.stringify(list.map((r) => ({
     id: r.id, name: r.name, area: r.area || null, developer: r.developer || null, propertyType: r.property_type, photoUrl: r.photo_url,
 }))) + '\n');
 write('compare.html', comparePage());
+for (const d of SECTION_PAGES) write(d.out, sectionPage(d));
+write('faq.html', faqPage());
 stampFooters();
 sitemap(list, today);
 
