@@ -25,7 +25,7 @@ async function lookupDiscount(rawCode) {
     // ilike for a case-insensitive match; "_" is a one-character wildcard there, so the exact
     // comparison below decides.
     const res = await supabaseFetch(
-      `discounts?code=ilike.${encodeURIComponent(code)}&select=id,code,discount,expires_at&order=created_at.desc&limit=20`,
+      `discounts?code=ilike.${encodeURIComponent(code)}&select=id,code,discount,expires_at,active&order=created_at.desc&limit=20`,
     );
     rows = Array.isArray(res.data) ? res.data : [];
   } catch (err) {
@@ -36,7 +36,10 @@ async function lookupDiscount(rawCode) {
   const now = Date.now();
   const matches = rows.filter((r) => normalizeCode(r.code) === code);
   if (!matches.length) return { ok: false, reason: 'invalid' };
-  const live = matches.filter((r) => !r.expires_at || new Date(r.expires_at).getTime() > now);
+  // active = false switches a code off (a blank value counts as on). Treated as "no such code".
+  const enabled = matches.filter((r) => r.active !== false);
+  if (!enabled.length) return { ok: false, reason: 'invalid' };
+  const live = enabled.filter((r) => !r.expires_at || new Date(r.expires_at).getTime() > now);
   if (!live.length) return { ok: false, reason: 'expired' };
   const row = live.find((r) => Number(r.discount) > 0 && Number(r.discount) < 100);
   if (!row) return { ok: false, reason: 'invalid' };
