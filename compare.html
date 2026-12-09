@@ -88,96 +88,51 @@
                 <p class="text-base sm:text-lg text-vnDarkGray mt-4 leading-relaxed">How booking with us compares to the typical snagging company in Dubai.</p>
             </div>
 
-            <!-- Desktop / tablet table -->
-            <div class="hidden sm:block mt-12 bg-white border border-neutral-200 rounded-3xl overflow-hidden animate-fade-up delay-100">
-                <table class="w-full text-left">
+            <!-- One table on every screen size; on phones it tightens up and drops the icons. -->
+            <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl overflow-hidden animate-fade-up delay-100">
+                <table class="w-full table-fixed text-left">
                     <caption class="sr-only">Typical Dubai snagging company compared with Vantage North</caption>
+                    <colgroup><col class="w-[24%] sm:w-1/4"><col class="w-[36%] sm:w-[37.5%]"><col class="w-[40%] sm:w-[37.5%]"></colgroup>
                     <thead>
                         <tr class="border-b border-neutral-200">
-                            <th scope="col" class="w-1/4 px-6 py-5"><span class="sr-only">Compared on</span></th>
-                            <th scope="col" class="w-[37.5%] px-6 py-5 text-sm font-semibold text-vnGray font-urbanist">Typical</th>
-                            <th scope="col" class="w-[37.5%] px-6 py-5 bg-vnBlack text-vnWhite"><img src="/logo/vantage_north_logo_dark.png" alt="Vantage North" class="h-5 w-auto"></th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5"><span class="sr-only">Compared on</span></th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnGray font-urbanist">Typical</th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 bg-vnBlack text-vnWhite"><img src="/logo/vantage_north_logo_dark.png" alt="Vantage North" class="h-3.5 sm:h-5 w-auto max-w-full"></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr class="">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="badge-dollar-sign" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Price</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>Quote by WhatsApp or email</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>Shown upfront, one click to book</span></td>
+                        <tr class=" align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="badge-dollar-sign" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Price</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>Quote by WhatsApp or email</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>Shown upfront, one click to book</span></td>
                         </tr>
-                        <tr class="border-t border-neutral-100">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="tag" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Discounts</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>Inflated price, then “discount”</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>One honest price</span></td>
+                        <tr class="border-t border-neutral-100 align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="tag" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Discounts</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>Inflated price, then “discount”</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>One honest price</span></td>
                         </tr>
-                        <tr class="border-t border-neutral-100">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Booking</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>Days of back and forth</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>Booked in about a minute</span></td>
+                        <tr class="border-t border-neutral-100 align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="calendar-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Booking</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>Days of back and forth</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>Booked in about a minute</span></td>
                         </tr>
-                        <tr class="border-t border-neutral-100">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="rotate-ccw" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Re-check</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>AED 450+</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>From AED 299, added at booking</span></td>
+                        <tr class="border-t border-neutral-100 align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="rotate-ccw" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Re-check</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>AED 450+</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>From AED 299, added at booking</span></td>
                         </tr>
-                        <tr class="border-t border-neutral-100">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="user-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Who inspects</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>Whoever’s on shift</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>The owner, every time</span></td>
+                        <tr class="border-t border-neutral-100 align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="user-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Who inspects</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>Whoever’s on shift</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>The owner, every time</span></td>
                         </tr>
-                        <tr class="border-t border-neutral-100">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Report</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2"><i data-lucide="x" class="w-4 h-4 mt-0.5 shrink-0 text-neutral-400" aria-hidden="true"></i>Same day or 24–48h</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true"></i>Same day, as we leave the property</span></td>
+                        <tr class="border-t border-neutral-100 align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="file-text" class="w-4 h-4 text-vnGray" aria-hidden="true"></i></span>Report</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="x" class="w-4 h-4 shrink-0 text-neutral-400" aria-hidden="true"></i></span>Same day or <span class="whitespace-nowrap">24–48h</span></span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5"><i data-lucide="check" class="w-4 h-4 shrink-0 text-emerald-600" aria-hidden="true"></i></span>Same day, as we leave the property</span></td>
                         </tr>
                     </tbody>
                 </table>
-            </div>
-
-            <!-- Phone: one card per row -->
-            <div class="sm:hidden mt-10 space-y-3">
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="badge-dollar-sign" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Price</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">Quote by WhatsApp or email</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">Shown upfront, one click to book</dd>
-                    </dl>
-                </div>
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="tag" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Discounts</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">Inflated price, then “discount”</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">One honest price</dd>
-                    </dl>
-                </div>
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Booking</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">Days of back and forth</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">Booked in about a minute</dd>
-                    </dl>
-                </div>
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Re-check</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">AED 450+</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">From AED 299, added at booking</dd>
-                    </dl>
-                </div>
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Who inspects</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">Whoever’s on shift</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">The owner, every time</dd>
-                    </dl>
-                </div>
-                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-vnGray" aria-hidden="true"></i>Report</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">Same day or 24–48h</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">Same day, as we leave the property</dd>
-                    </dl>
-                </div>
             </div>
 
             <div class="mt-12 bg-vnBlack text-vnWhite rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">

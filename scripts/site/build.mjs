@@ -392,7 +392,7 @@ const COMPARE_ROWS = [
     ['Booking', 'Days of back and forth', 'Booked in about a minute', 'calendar-check'],
     ['Re-check', 'AED 450+', `From AED ${aed(PRICING.Apartment.recheck)}, added at booking`, 'rotate-ccw'],
     ['Who inspects', 'Whoever’s on shift', 'The owner, every time', 'user-check'],
-    ['Report', 'Same day or 24–48h', 'Same day, as we leave the property', 'file-text'],
+    ['Report', 'Same day or <span class="whitespace-nowrap">24–48h</span>', 'Same day, as we leave the property', 'file-text'],
 ];
 
 function comparePage() {
@@ -404,36 +404,26 @@ function comparePage() {
                 <p class="text-base sm:text-lg text-vnDarkGray mt-4 leading-relaxed">How booking with us compares to the typical snagging company in Dubai.</p>
             </div>
 
-            <!-- Desktop / tablet table -->
-            <div class="hidden sm:block mt-12 bg-white border border-neutral-200 rounded-3xl overflow-hidden animate-fade-up delay-100">
-                <table class="w-full text-left">
+            <!-- One table on every screen size; on phones it tightens up and drops the icons. -->
+            <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl overflow-hidden animate-fade-up delay-100">
+                <table class="w-full table-fixed text-left">
                     <caption class="sr-only">Typical Dubai snagging company compared with Vantage North</caption>
+                    <colgroup><col class="w-[24%] sm:w-1/4"><col class="w-[36%] sm:w-[37.5%]"><col class="w-[40%] sm:w-[37.5%]"></colgroup>
                     <thead>
                         <tr class="border-b border-neutral-200">
-                            <th scope="col" class="w-1/4 px-6 py-5"><span class="sr-only">Compared on</span></th>
-                            <th scope="col" class="w-[37.5%] px-6 py-5 text-sm font-semibold text-vnGray font-urbanist">Typical</th>
-                            <th scope="col" class="w-[37.5%] px-6 py-5 bg-vnBlack text-vnWhite"><img src="/logo/vantage_north_logo_dark.png" alt="Vantage North" class="h-5 w-auto"></th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5"><span class="sr-only">Compared on</span></th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnGray font-urbanist">Typical</th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 bg-vnBlack text-vnWhite"><img src="/logo/vantage_north_logo_dark.png" alt="Vantage North" class="h-3.5 sm:h-5 w-auto max-w-full"></th>
                         </tr>
                     </thead>
                     <tbody>
-${COMPARE_ROWS.map(([k, typ, vn, ic], i) => `                        <tr class="${i ? 'border-t border-neutral-100' : ''}">
-                            <th scope="row" class="px-6 py-5 text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-center gap-2.5">${icon(ic, 'w-4 h-4 text-vnGray')}${k}</span></th>
-                            <td class="px-6 py-5 text-sm text-vnGray"><span class="inline-flex items-start gap-2">${icon('x', 'w-4 h-4 mt-0.5 shrink-0 text-neutral-400')}${typ}</span></td>
-                            <td class="px-6 py-5 text-sm font-medium text-vnBlack bg-neutral-50"><span class="inline-flex items-start gap-2">${icon('check', 'w-4 h-4 mt-0.5 shrink-0 text-emerald-600')}${vn}</span></td>
+${COMPARE_ROWS.map(([k, typ, vn, ic], i) => `                        <tr class="${i ? 'border-t border-neutral-100' : ''} align-top">
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5">${icon(ic, 'w-4 h-4 text-vnGray')}</span>${k}</span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('x', 'w-4 h-4 shrink-0 text-neutral-400')}</span>${typ}</span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('check', 'w-4 h-4 shrink-0 text-emerald-600')}</span>${vn}</span></td>
                         </tr>`).join('\n')}
                     </tbody>
                 </table>
-            </div>
-
-            <!-- Phone: one card per row -->
-            <div class="sm:hidden mt-10 space-y-3">
-${COMPARE_ROWS.map(([k, typ, vn, ic]) => `                <div class="bg-white border border-neutral-200 rounded-2xl p-5">
-                    <h2 class="text-sm font-semibold font-urbanist inline-flex items-center gap-2">${icon(ic, 'w-4 h-4 text-vnGray')}${k}</h2>
-                    <dl class="mt-3 grid grid-cols-[auto,1fr] gap-x-3 gap-y-2 text-sm">
-                        <dt class="text-vnGray text-xs pt-0.5">Typical</dt><dd class="text-vnGray">${typ}</dd>
-                        <dt class="text-vnBlack text-xs font-semibold pt-0.5">Us</dt><dd class="font-medium text-vnBlack">${vn}</dd>
-                    </dl>
-                </div>`).join('\n')}
             </div>
 
             <div class="mt-12 bg-vnBlack text-vnWhite rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
