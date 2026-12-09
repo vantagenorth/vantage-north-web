@@ -62,7 +62,6 @@ export const NAV = [
     ['/who-its-for', "Who it's for"],
     ['/what-we-check', 'What we check'],
     ['/pricing', 'Pricing'],
-    ['/projects', 'Projects'],
     ['/inspectors', 'Inspectors'],
     ['/compare', 'Why us'],
 ];
