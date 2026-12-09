@@ -155,6 +155,10 @@
             if (pb.recheckAed > 0) {
                 lines.push(`<div class="flex justify-between"><span>Re-Check (one return visit within 90 days)</span><span>${Number(pb.recheckAed).toLocaleString()} AED</span></div>`);
             }
+            if (pb.discountAed > 0) {
+                const code = String(pb.discountCode || '').replace(/[^A-Za-z0-9_-]/g, '');
+                lines.push(`<div class="flex justify-between text-emerald-700"><span>Discount (${code}, ${Number(pb.discountPercent)}% off)</span><span>-${Number(pb.discountAed).toLocaleString()} AED</span></div>`);
+            }
             container.innerHTML = lines.join('');
         }
 

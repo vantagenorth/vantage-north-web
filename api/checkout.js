@@ -7,8 +7,24 @@ const {
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
+const { lookupDiscount, applyDiscount, DISCOUNT_MESSAGES } = require('./_lib/discounts');
+
+// GET /api/checkout?discount=CODE: checks a discount code for the booking summary.
+// Answers with the percentage only; the price is always worked out again on POST.
+async function checkDiscount(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const code = (req.query && req.query.discount) || '';
+  const result = await lookupDiscount(code);
+  if (!result.ok) {
+    return res.status(200).json({ valid: false, reason: result.reason, message: DISCOUNT_MESSAGES[result.reason] });
+  }
+  return res.status(200).json({ valid: true, code: result.discount.code, percent: result.discount.percent });
+}
 
 module.exports = async function handler(req, res) {
+  if (req.method === 'GET' && req.query && 'discount' in req.query) {
+    return checkDiscount(req, res);
+  }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -45,6 +61,7 @@ module.exports = async function handler(req, res) {
       agentPhone,
       notes,
       termsAccepted,
+      discountCode,
     } = body;
 
     if (!termsAccepted) {
@@ -54,14 +71,29 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Please complete all required personal, unit, on-site access, and schedule fields.' });
     }
 
-    const quote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck });
-    if (quote.error) {
-      return res.status(400).json({ error: quote.error });
+    const baseQuote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck });
+    if (baseQuote.error) {
+      return res.status(400).json({ error: baseQuote.error });
     }
-    if (quote.isLuxuryQuote) {
+    if (baseQuote.isLuxuryQuote) {
       return res.status(400).json({
         error: 'Luxury Homes require a custom quote.',
       });
+    }
+
+    // A discount code is checked here again (never trust the price from the browser). If it no
+    // longer works, say so and let the client pay full price or try another code: nothing is held yet.
+    let quote = baseQuote;
+    if (discountCode && String(discountCode).trim()) {
+      const found = await lookupDiscount(discountCode);
+      if (!found.ok) {
+        return res.status(422).json({
+          error: DISCOUNT_MESSAGES[found.reason],
+          discountRejected: true,
+          reason: found.reason,
+        });
+      }
+      quote = applyDiscount(baseQuote, found.discount);
     }
 
     const ziinaKey = process.env.ZIINA_API_KEY;
@@ -110,6 +142,11 @@ module.exports = async function handler(req, res) {
       priceAed: quote.priceAed,
       amountFils: quote.amountFils,
       pricingBreakdown: quote.pricingBreakdown,
+      subtotalAed: quote.subtotalAed ?? quote.priceAed,
+      discountCode: quote.discount ? quote.discount.code : null,
+      discountId: quote.discount ? quote.discount.id : null,
+      discountPercent: quote.discount ? quote.discount.percent : null,
+      discountAed: quote.discount ? quote.discount.amountAed : null,
       durationMinutes: quote.durationMinutes,
       kindOfApartment: quote.kindOfApartment,
       scheduledStart: startDt.toISOString(),
@@ -202,6 +239,8 @@ module.exports = async function handler(req, res) {
       details: {
         ziina: ziinaSummary(ziinaData),
         price_aed: quote.priceAed,
+        discount_code: quote.discount ? quote.discount.code : null,
+        discount_aed: quote.discount ? quote.discount.amountAed : null,
         scheduled_start: startDt.toISOString(),
       },
     });
@@ -241,6 +280,7 @@ module.exports = async function handler(req, res) {
       token,
       isTest,
       priceAed: quote.priceAed,
+      discountAed: quote.discount ? quote.discount.amountAed : 0,
     });
   } catch (err) {
     console.error('Error in /api/checkout:', err);

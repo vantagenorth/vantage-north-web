@@ -311,6 +311,19 @@
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
                     <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
                     <div id="reviewList" class="mt-5 bg-white border border-neutral-200 rounded-2xl divide-y divide-neutral-100"></div>
+                    <!-- Phones: the summary sits in the bottom bar, so the code field goes here (desktop has it in the summary panel) -->
+                    <div data-discount-box class="lg:hidden mt-5">
+                    <form data-discount-form class="flex gap-2" novalidate>
+                        <label for="discountCodeMobile" class="sr-only">Discount code</label>
+                        <input id="discountCodeMobile" data-discount-input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Discount code" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm uppercase placeholder:normal-case focus:border-black outline-none">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium hover:border-black transition">Apply</button>
+                    </form>
+                    <div data-discount-applied class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                        <span class="text-emerald-800"><span data-discount-label class="font-semibold"></span> applied</span>
+                        <button type="button" data-discount-remove class="text-sm font-medium underline">Remove</button>
+                    </div>
+                    <p data-discount-msg class="hidden text-xs text-red-700 mt-2" role="status"></p>
+                </div>
                     <label class="mt-5 flex items-start gap-3 cursor-pointer text-sm text-vnDarkGray">
                         <input id="termsAccepted" type="checkbox" class="mt-0.5 w-5 h-5 accent-black shrink-0">
                         <span>I agree to Vantage North's <a href="/terms" target="_blank" class="underline font-medium text-black">Terms of Service</a> and confirm that the access details are accurate.</span>
@@ -343,6 +356,18 @@
             <aside class="hidden lg:block lg:col-span-4 lg:sticky lg:top-36 bg-white border border-neutral-200 rounded-2xl p-6 space-y-5">
                 <h2 class="text-lg font-semibold border-b border-neutral-100 pb-3">Booking summary</h2>
                 <div id="summaryRows"></div>
+                <div data-discount-box class="border-t border-neutral-100 pt-4">
+                    <form data-discount-form class="flex gap-2" novalidate>
+                        <label for="discountCodeDesktop" class="sr-only">Discount code</label>
+                        <input id="discountCodeDesktop" data-discount-input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Discount code" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm uppercase placeholder:normal-case focus:border-black outline-none">
+                        <button type="submit" class="px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-medium hover:border-black transition">Apply</button>
+                    </form>
+                    <div data-discount-applied class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                        <span class="text-emerald-800"><span data-discount-label class="font-semibold"></span> applied</span>
+                        <button type="button" data-discount-remove class="text-sm font-medium underline">Remove</button>
+                    </div>
+                    <p data-discount-msg class="hidden text-xs text-red-700 mt-2" role="status"></p>
+                </div>
             </aside>
         </div>
     </main>
@@ -351,7 +376,10 @@
     (function () {
         const PRICING = window.VN_PRICING;
         const CUSTOM_QUOTE_ROOMS = 6;   // 6+ bedrooms or 6+ bathrooms: custom quote
+        // Progress is kept for this tab only (sessionStorage): a refresh or coming back from the
+        // payment page keeps it, but a new visit starts empty instead of showing an old price.
         const STORE_KEY = 'vn_new_booking_v2';
+        try { localStorage.removeItem(STORE_KEY); } catch {}
         const ALL_TYPES = ['Studio', 'Apartment', 'Townhouse', 'Villa'];
         const REASONS = [
             ['Handover', 'Handover (new build)'],
@@ -395,15 +423,16 @@
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
+            discount: null,         // { code, percent } once the server says the code works; checked again at checkout
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
         const FRESH = JSON.parse(JSON.stringify(S));
         try {
-            const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+            const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
             if (saved && typeof saved === 'object') Object.keys(S).forEach((k) => { if (k in saved) S[k] = saved[k]; });
         } catch {}
-        const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} };
+        const save = () => { try { sessionStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} };
 
         // Links from the homepage: ?reason=… preselects the reason, and the quote tool's
         // ?type=&beds=&baths=&recheck=1 carries over the size and Re-Check.
@@ -434,8 +463,11 @@
             const extraBaths = Math.max(0, baths - cfg.includedBaths);
             const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
+            const subtotal = base + recheckAed;
+            // Same rounding as the server (api/_lib/discounts.js): whole dirhams, never below 2 AED.
+            const discountAed = S.discount ? Math.min(Math.round((subtotal * S.discount.percent) / 100), Math.max(0, subtotal - 2)) : 0;
             return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
-                     recheckPrice: cfg.recheck, recheckAed, total: base + recheckAed,
+                     recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed, total: subtotal - discountAed,
                      label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
         }
         // Types offered on the unit step: an apartment project only needs Studio or Apartment,
@@ -527,6 +559,7 @@
                 if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
                 if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
+                if (q.discountAed) html += row(`Discount (${esc(S.discount.code)}, ${S.discount.percent}% off)`, `−${aed(q.discountAed)}`, 'text-emerald-600');
             } else if (!S.type) {
                 html += row('Property', 'Not chosen yet', 'text-neutral-400');
             }
@@ -547,7 +580,52 @@
             $('mobileTotal').textContent = totalText();
             const bits = [projectName(), sizeText(), S.slot ? fmtDateTime(S.slot) : ''].filter(Boolean);
             $('mobileSummaryLine').textContent = bits.join(' · ') || 'Booking summary';
+            renderDiscount();
         }
+
+        // ---------- Discount code ----------
+        // Optional: a code that doesn't work never stops the booking, the client just pays the full price.
+        let discountMsg = '';
+        function renderDiscount() {
+            document.querySelectorAll('[data-discount-box]').forEach((box) => {
+                box.querySelector('[data-discount-form]').classList.toggle('hidden', Boolean(S.discount));
+                box.querySelector('[data-discount-applied]').classList.toggle('hidden', !S.discount);
+                if (S.discount) box.querySelector('[data-discount-label]').textContent = `${S.discount.code} (${S.discount.percent}% off)`;
+                const msg = box.querySelector('[data-discount-msg]');
+                msg.textContent = discountMsg;
+                msg.classList.toggle('hidden', !discountMsg);
+            });
+        }
+        async function applyDiscount(raw, form) {
+            const code = String(raw || '').trim().toUpperCase();
+            if (!code) { discountMsg = 'Please enter a code.'; return renderDiscount(); }
+            const btn = form.querySelector('button');
+            btn.disabled = true;
+            btn.textContent = 'Checking…';
+            try {
+                const res = await fetch(`/api/checkout?discount=${encodeURIComponent(code)}`);
+                const data = await res.json();
+                if (res.ok && data.valid) {
+                    S.discount = { code: data.code, percent: Number(data.percent) };
+                    discountMsg = '';
+                    document.querySelectorAll('[data-discount-input]').forEach((i) => { i.value = ''; });
+                } else {
+                    discountMsg = data.message || "That discount code isn't valid.";
+                }
+            } catch {
+                discountMsg = "We couldn't check that code just now. Please try again, or continue without it.";
+            }
+            btn.disabled = false;
+            btn.textContent = 'Apply';
+            save(); renderSummary(); renderNav();
+        }
+        document.querySelectorAll('[data-discount-form]').forEach((form) => form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            applyDiscount(form.querySelector('[data-discount-input]').value, form);
+        }));
+        document.querySelectorAll('[data-discount-remove]').forEach((b) => b.addEventListener('click', () => {
+            S.discount = null; discountMsg = ''; save(); renderSummary(); renderNav();
+        }));
         $('mobileSummaryToggle').addEventListener('click', () => {
             const open = $('mobileSummary').classList.toggle('hidden') === false;
             $('mobileSummaryToggle').setAttribute('aria-expanded', String(open));
@@ -1042,6 +1120,7 @@
                 // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
                 notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
                 termsAccepted: S.terms,
+                discountCode: S.discount ? S.discount.code : null,
             };
             const btn = $('nextBtn');
             btn.disabled = true;
@@ -1050,6 +1129,11 @@
                 const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 const data = await res.json();
                 if (!res.ok) {
+                    if (data.discountRejected) {
+                        // The code stopped working (e.g. expired since it was applied): drop it and show the full price.
+                        S.discount = null; discountMsg = data.error || ''; save(); renderSummary();
+                        throw new Error(`${data.error || 'That discount code no longer works.'} It has been removed, so the total is now ${totalText()}. Tap Pay to continue.`);
+                    }
                     if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
                     throw new Error(data.error || 'Checkout failed. Please try again.');
                 }
