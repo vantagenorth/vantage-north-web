@@ -3,7 +3,7 @@
 //   npx tailwindcss@3.4.19 -c tailwind.config.js -i tailwind.input.css -o assets/site.css --minify
 // The "Tailwind CSS is up to date" GitHub check fails if you forget.
 module.exports = {
-    content: ['./*.html', './terms/*.html'],
+    content: ['./*.html', './terms/*.html', './projects/*.html', './scripts/site/*.mjs'],
     theme: {
         extend: {
             colors: {
