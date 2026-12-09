@@ -63,6 +63,7 @@ export const NAV = [
     ['/what-we-check', 'What we check'],
     ['/pricing', 'Pricing'],
     ['/projects', 'Projects'],
+    ['/inspectors', 'Inspectors'],
     ['/compare', 'Why us'],
 ];
 
@@ -118,6 +119,7 @@ const FOOTER_COLUMNS = [
     ]],
     ['Company', [
         ['/compare', 'Why Vantage North'],
+        ['/inspectors', 'Our inspector'],
         ['/faq', 'FAQ'],
         ['/partners', 'For agents and partners'],
         ['/reschedule', 'Reschedule a booking'],

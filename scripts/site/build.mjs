@@ -474,6 +474,90 @@ ${COMPARE_ROWS.map(([k, typ, vn, ic], i) => `                        <tr class="
     });
 }
 
+// ---------- /inspectors ----------
+// Facts come from Andy (2026-12-09): Swiss-Australian, 10+ years renovating in Australia and Dubai, does every inspection.
+const RENOVATIONS = [
+    { title: 'Kitchen', before: 'kitchen-before', after: 'kitchen-after',
+      beforeAlt: 'Kitchen before renovation: dated white cabinets, freestanding fridge and tiled floor',
+      afterAlt: 'Kitchen after renovation: black lower cabinets, timber-look worktop, under-cabinet lighting and new flooring' },
+    { title: 'Bathroom', before: 'bathroom-before', after: 'bathroom-after',
+      beforeAlt: 'Bathroom before renovation: dim, dated beige tiles and an old toilet',
+      afterAlt: 'Bathroom after renovation: floating timber vanity, vessel basin, black tapware and a round backlit mirror' },
+];
+
+function inspectorsPage() {
+    const shot = (name, alt, label, dark) => `<figure class="relative rounded-2xl overflow-hidden bg-neutral-100 aspect-[3/4]">
+                            <img src="/assets/inspectors/${name}.jpg" alt="${alt}" class="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" width="1000" height="1333">
+                            <figcaption class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider font-urbanist ${dark ? 'bg-vnBlack text-vnWhite' : 'bg-white/90 text-vnBlack'}">${label}</figcaption>
+                        </figure>`;
+    const facts = [
+        ['10+', 'years renovating homes'],
+        ['2', 'countries: Australia and Dubai'],
+        ['Every', 'inspection done by Andy'],
+    ];
+    const body = `    <main class="flex-grow pt-14 sm:pt-20 pb-24 px-4 sm:px-6 space-y-16 sm:space-y-20">
+        <section class="max-w-5xl mx-auto">
+            <div class="max-w-3xl animate-fade-up">
+                <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">Inspectors</span>
+                <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mt-2">Meet your inspector</h1>
+                <p class="text-base sm:text-lg text-vnDarkGray mt-4 leading-relaxed">We don't hand your inspection to whoever is free that day. Every Vantage North inspection is done by Andy.</p>
+            </div>
+
+            <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 grid md:grid-cols-12 gap-8 md:gap-10 items-center animate-fade-up delay-100">
+                <div class="md:col-span-4">
+                    <!-- Headshot placeholder: swap for /assets/inspectors/andy.jpg when Andy sends one. -->
+                    <div class="aspect-square w-40 sm:w-48 md:w-full max-w-[260px] rounded-3xl bg-neutral-950 text-white flex flex-col items-center justify-center gap-2">
+                        <span class="font-urbanist text-6xl font-bold tracking-tight">A</span>
+                        <span class="text-[11px] uppercase tracking-widest text-neutral-400 font-urbanist font-semibold">Founder &amp; inspector</span>
+                    </div>
+                </div>
+                <div class="md:col-span-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Andy</h2>
+                    <p class="text-sm font-medium text-vnGray mt-1 font-urbanist">Founder and inspector · Swiss-Australian</p>
+                    <div class="mt-5 space-y-4 text-sm sm:text-base text-vnDarkGray leading-relaxed">
+                        <p>Andy has been renovating homes for more than 10 years, first in Australia and now in Dubai. He has stripped out and rebuilt kitchens and bathrooms, so he knows how they are put together and where builders cut corners.</p>
+                        <p>That is what he brings to every inspection. He does each one himself, from the walkthrough to the report, so you deal with the same person from booking to handover.</p>
+                    </div>
+                    <ul class="mt-6 flex flex-wrap gap-2">
+${['Swiss-Australian', '10+ years renovating', 'Australia and Dubai', 'Fully certified &amp; insured'].map((t) => `                        <li class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 text-xs sm:text-sm font-medium text-vnBlack">${icon('check', 'w-3.5 h-3.5 text-emerald-600')}${t}</li>`).join('\n')}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
+${facts.map(([n, l]) => `                <div class="bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6">
+                    <div class="font-urbanist text-2xl sm:text-4xl font-bold tracking-tight">${n}</div>
+                    <div class="text-xs sm:text-sm text-vnGray mt-1 leading-snug">${l}</div>
+                </div>`).join('\n')}
+            </div>
+        </section>
+
+        <section class="max-w-5xl mx-auto">
+            <div class="max-w-2xl">
+                <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">Renovation work</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Before and after</h2>
+                <p class="text-base text-vnDarkGray mt-3 leading-relaxed">A few of Andy's own renovations. Knowing how a room is built is how you spot what's wrong with one.</p>
+            </div>
+            <div class="mt-8 grid md:grid-cols-2 gap-4 sm:gap-6">
+${RENOVATIONS.map((r) => `                <div class="bg-white border border-neutral-200 rounded-3xl p-4 sm:p-6">
+                    <h3 class="font-urbanist font-semibold text-lg mb-4 px-1">${r.title}</h3>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                        ${shot(r.before, r.beforeAlt, 'Before', false)}
+                        ${shot(r.after, r.afterAlt, 'After', true)}
+                    </div>
+                </div>`).join('\n')}
+            </div>
+        </section>
+${CTA_BANNER}
+    </main>`;
+    return page({
+        title: 'Meet Your Inspector | Vantage North Snagging Dubai',
+        description: 'Every Vantage North inspection is done by Andy, a Swiss-Australian renovator with 10+ years of experience in Australia and Dubai. See his before and after work.',
+        path: '/inspectors', active: '/inspectors', jsonLd: [], body,
+        preloadImage: '',
+    });
+}
+
 // ---------- Pages moved off the homepage (2026-12-09) ----------
 // Each section's markup, styles and script live in scripts/site/sections/<name>.html.
 const CTA_BANNER = `        <section class="max-w-6xl mx-auto">
@@ -604,7 +688,7 @@ function stampFooters() {
 function sitemap(list, today) {
     let xml = read('sitemap.xml');
     xml = xml.replace(/\s*<!-- generated:start[\s\S]*?<!-- generated:end -->/g, '');
-    const urls = [['/pricing', '0.9'], ['/what-we-check', '0.8'], ['/who-its-for', '0.7'], ['/faq', '0.7'], ['/compare', '0.6'], ['/projects', '0.7'], ...list.map((r) => [`/projects/${r.slug}`, '0.5'])];
+    const urls = [['/pricing', '0.9'], ['/what-we-check', '0.8'], ['/who-its-for', '0.7'], ['/faq', '0.7'], ['/compare', '0.6'], ['/inspectors', '0.6'], ['/projects', '0.7'], ...list.map((r) => [`/projects/${r.slug}`, '0.5'])];
     const block = `\n  <!-- generated:start (scripts/site/build.mjs) -->\n${urls.map(([p, pr]) => `  <url>\n    <loc>${SITE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${pr}</priority>\n  </url>`).join('\n')}\n  <!-- generated:end -->`;
     write('sitemap.xml', xml.replace(/\n?<\/urlset>/, `${block}\n</urlset>`));
 }
@@ -624,6 +708,7 @@ write('projects/booking.json', JSON.stringify(list.map((r) => ({
 write('compare.html', comparePage());
 for (const d of SECTION_PAGES) write(d.out, sectionPage(d));
 write('faq.html', faqPage());
+write('inspectors.html', inspectorsPage());
 stampFooters();
 sitemap(list, today);
 
