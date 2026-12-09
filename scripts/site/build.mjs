@@ -340,7 +340,7 @@ function projectPage(r, list) {
                         <ul class="mt-4 space-y-2 text-sm text-vnDarkGray">
                             <li class="flex gap-2">${icon('check', 'w-4 h-4 mt-0.5 shrink-0 text-emerald-600')}<span>Digital report the same day, as we leave</span></li>
                             <li class="flex gap-2">${icon('check', 'w-4 h-4 mt-0.5 shrink-0 text-emerald-600')}<span>Re-check after the developer's fixes, AED ${priceSpan(r.property_type, 'recheck')} if added at booking</span></li>
-                            <li class="flex gap-2">${icon('check', 'w-4 h-4 mt-0.5 shrink-0 text-emerald-600')}<span>RERA certified, independent of developers</span></li>
+                            <li class="flex gap-2">${icon('check', 'w-4 h-4 mt-0.5 shrink-0 text-emerald-600')}<span>Fully certified &amp; insured, independent of developers</span></li>
                         </ul>
                         <a href="${bookHref(r)}" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-vnBlack text-vnWhite hover:bg-neutral-800 transition font-medium">Book now ${icon('arrow-right', 'w-4 h-4')}</a>
                         <a href="https://wa.me/971585565311?text=${encodeURIComponent(`Hi, I'd like a snagging inspection at ${r.name}.`)}" target="_blank" rel="noopener noreferrer" class="mt-2.5 w-full inline-flex items-center justify-center px-5 py-3 rounded-full border border-neutral-300 hover:border-vnBlack transition font-medium text-sm">Ask a question on WhatsApp</a>
@@ -480,7 +480,7 @@ const CTA_BANNER = `        <section class="max-w-6xl mx-auto">
             <div class="bg-neutral-950 text-white rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
                 <div class="max-w-xl">
                     <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Ready to protect your property?</h2>
-                    <p class="text-sm sm:text-base text-neutral-300 mt-2.5 leading-relaxed">Book your RERA certified inspection online in 2 minutes, or message us on WhatsApp.</p>
+                    <p class="text-sm sm:text-base text-neutral-300 mt-2.5 leading-relaxed">Book online in 2 minutes with a fully certified &amp; insured inspector, or message us on WhatsApp.</p>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3.5 w-full md:w-auto">
                     <a href="/book" class="w-full sm:w-auto text-center whitespace-nowrap bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-8 py-4 rounded-xl hover:bg-neutral-200 transition">Book now</a>

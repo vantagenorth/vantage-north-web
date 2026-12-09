@@ -1,7 +1,7 @@
 // Pricing (AED). Keep in sync with the PRICING tables in book.html and index.html.
 const BASE_RATES = {
   Studio: {
-    baseRate: 699,
+    baseRate: 599,
     includedBedrooms: 0,
     includedBathrooms: 1,
     minBedrooms: 0,
