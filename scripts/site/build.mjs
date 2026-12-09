@@ -418,9 +418,9 @@ function comparePage() {
                     </thead>
                     <tbody>
 ${COMPARE_ROWS.map(([k, typ, vn, ic], i) => `                        <tr class="${i ? 'border-t border-neutral-100' : ''} align-top">
-                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5">${icon(ic, 'w-4 h-4 text-vnGray')}</span>${k}</span></th>
-                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('x', 'w-4 h-4 shrink-0 text-neutral-400')}</span>${typ}</span></td>
-                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('check', 'w-4 h-4 shrink-0 text-emerald-600')}</span>${vn}</span></td>
+                            <th scope="row" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnBlack font-urbanist"><span class="inline-flex items-start gap-2.5"><span class="hidden sm:inline-flex mt-0.5">${icon(ic, 'w-4 h-4 text-vnGray')}</span><span>${k}</span></span></th>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm text-vnGray leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('x', 'w-4 h-4 shrink-0 text-neutral-400')}</span><span>${typ}</span></span></td>
+                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-medium text-vnBlack bg-neutral-50 leading-snug"><span class="inline-flex items-start gap-2"><span class="hidden sm:inline-flex mt-0.5">${icon('check', 'w-4 h-4 shrink-0 text-emerald-600')}</span><span>${vn}</span></span></td>
                         </tr>`).join('\n')}
                     </tbody>
                 </table>
