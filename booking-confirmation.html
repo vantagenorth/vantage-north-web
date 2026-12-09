@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmation | Vantage North Dubai</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#FAFAFA">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FAFAFA; color: #000000; font-family: 'Epilogue', sans-serif; }
+        h1, h2, h3 { font-family: 'Urbanist', sans-serif; }
+    </style>
+    <!-- Tailwind, prebuilt (see tailwind.config.js). Kept last so it overrides page styles, as the old CDN did. -->
+    <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="bg-vnBg text-vnBlack min-h-screen flex flex-col">
+
+    <header class="w-full border-b border-neutral-200 bg-vnBg">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center">
+                <img src="/logo/vantage_north_logo_light.png" alt="Vantage North" class="h-7 w-auto">
+            </a>
+            <a href="https://wa.me/971585565311" target="_blank" rel="noopener" class="text-sm px-3.5 py-1.5 rounded-full border border-neutral-300 hover:border-black transition font-medium">
+                Let's Chat
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto w-full px-4 sm:px-6 py-12 flex-1">
+        <!-- Loading -->
+        <div id="loadingState" class="bg-white border border-neutral-200 rounded-2xl p-8 text-center">
+            <div class="w-10 h-10 border-2 border-neutral-300 border-t-black rounded-full animate-spin mx-auto mb-4"></div>
+            <h1 class="text-xl font-semibold">Confirming Your Payment &amp; Inspection Slot...</h1>
+            <p class="text-sm text-vnGray mt-2">Please wait a moment while we finalise your inspection booking and send your confirmation email.</p>
+        </div>
+
+        <!-- Error -->
+        <div id="errorState" class="hidden bg-white border border-red-200 rounded-2xl p-8">
+            <h1 class="text-2xl font-semibold text-red-700 mb-2">Unable to Confirm Booking</h1>
+            <p id="errorMessage" class="text-sm text-vnDarkGray mb-6"></p>
+            <div class="flex flex-wrap gap-3">
+                <a href="/book" class="bg-black text-white px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-neutral-800 transition">Back to Booking</a>
+                <a href="https://wa.me/971585565311" target="_blank" rel="noopener" class="border border-neutral-300 px-5 py-2.5 rounded-xl text-sm font-medium hover:border-black transition">Contact Support</a>
+            </div>
+        </div>
+
+        <!-- Success -->
+        <div id="successState" class="hidden bg-white border border-neutral-200 rounded-2xl p-8 space-y-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <div class="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-semibold">Booking Confirmed</h1>
+                    <p class="text-sm text-vnGray mt-1">Your inspection is scheduled and payment has been received.</p>
+                </div>
+                <span id="testBadge" class="hidden text-xs uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-medium">Test Mode</span>
+            </div>
+
+            <div class="bg-vnBg border border-neutral-200 rounded-xl p-5 space-y-3 text-sm">
+                <div class="flex justify-between gap-4">
+                    <span class="text-vnGray">Booking Reference</span>
+                    <span id="cRef" class="font-semibold"></span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-vnGray">Inspection Date &amp; Time</span>
+                    <span id="cTime" class="font-semibold text-right"></span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-vnGray">Property</span>
+                    <span id="cProperty" class="text-right"></span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-vnGray">Package</span>
+                    <span id="cPackage" class="text-right"></span>
+                </div>
+                <div class="flex justify-between gap-4">
+                    <span class="text-vnGray">Unit &amp; Project</span>
+                    <span id="cUnit" class="text-right"></span>
+                </div>
+                <div id="cPaymentIdRow" class="hidden flex justify-between gap-4">
+                    <span class="text-vnGray">Payment ID</span>
+                    <span id="cPaymentId" class="text-right text-xs text-vnGray font-mono"></span>
+                </div>
+                <div id="cItemizedRows" class="pt-3 border-t border-neutral-200 space-y-1.5 text-xs text-vnDarkGray"></div>
+                <div class="flex justify-between gap-4 pt-3 border-t border-neutral-200">
+                    <span class="font-semibold">Total Paid</span>
+                    <span id="cAmount" class="font-bold text-base"></span>
+                </div>
+            </div>
+
+            <div id="collisionNotice" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs leading-relaxed">
+                <strong>Schedule Notice:</strong> Your payment succeeded, but your chosen time slot was taken moments earlier. Our team will reach out shortly (or WhatsApp <strong>+971 58 556 5311</strong>) to confirm an alternate time.
+            </div>
+
+            <p id="emailStatusNote" class="text-xs text-vnGray"></p>
+            <div id="manageBookingLinks" class="hidden text-xs text-vnGray flex flex-wrap items-center gap-3 pt-1">
+                <span>Need to adjust your appointment?</span>
+                <a id="cRescheduleLink" href="#" class="text-black font-medium underline hover:opacity-75">Reschedule</a>
+                <span id="cCancelSep">·</span>
+                <a id="cCancelLink" href="#" class="text-vnGray underline hover:text-black">Cancel Booking</a>
+                <span id="cNoCancelNote" class="hidden text-vnGray">(Cancellations not permitted within 24h — reschedule only)</span>
+            </div>
+
+            <p class="text-[11px] text-vnGray pt-1">
+                Receipt issued by <strong>Al Marsad Property Observer L.L.C S.O.C</strong> trading as <strong>Vantage North</strong> · Dubai, UAE ·
+                <a href="https://vantagenorth.ae/terms#booking" target="_blank" rel="noopener" class="underline hover:text-black">Booking, Rescheduling &amp; Cancellation Policy</a>
+            </p>
+
+            <div class="pt-2 flex flex-wrap gap-3 print:hidden">
+                <button type="button" onclick="window.print()" class="border border-neutral-300 px-5 py-3 rounded-xl text-sm font-medium hover:border-black transition">Print / Save Receipt</button>
+                <a href="/" class="bg-black text-white px-6 py-3 rounded-xl text-sm font-medium hover:bg-neutral-800 transition">Return to Homepage</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function formatDubai(iso) {
+            if (!iso) return 'Scheduled';
+            return new Intl.DateTimeFormat('en-AE', {
+                timeZone: 'Asia/Dubai',
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true,
+            }).format(new Date(iso)) + ' (Dubai)';
+        }
+
+        function renderItemizedReceipt(b) {
+            const container = document.getElementById('cItemizedRows');
+            const pb = b.pricingBreakdown;
+            if (!pb) {
+                container.classList.add('hidden');
+                return;
+            }
+            const lines = [
+                `<div class="flex justify-between"><span>Base Inspection (${b.propertyType})</span><span>${Number(pb.baseRateAed).toLocaleString()} AED</span></div>`,
+            ];
+            // Per-room rate: stored on new bookings, derived for older ones.
+            const roomRate = (count, amount) => Number(pb.extraRoomRateAed) || Math.round(Number(amount) / count);
+            if (pb.extraBedrooms > 0) {
+                lines.push(`<div class="flex justify-between"><span>Extra Bedrooms (${pb.extraBedrooms} × ${roomRate(pb.extraBedrooms, pb.extraBedroomAed)} AED)</span><span>${Number(pb.extraBedroomAed).toLocaleString()} AED</span></div>`);
+            }
+            if (pb.extraBathrooms > 0) {
+                lines.push(`<div class="flex justify-between"><span>Extra Bathrooms (${pb.extraBathrooms} × ${roomRate(pb.extraBathrooms, pb.extraBathroomAed)} AED)</span><span>${Number(pb.extraBathroomAed).toLocaleString()} AED</span></div>`);
+            }
+            if (pb.recheckAed > 0) {
+                lines.push(`<div class="flex justify-between"><span>Re-Check (one return visit within 90 days)</span><span>${Number(pb.recheckAed).toLocaleString()} AED</span></div>`);
+            }
+            container.innerHTML = lines.join('');
+        }
+
+        async function confirmBooking(attempt = 0) {
+            const params = new URLSearchParams(window.location.search);
+            const bookingReference = params.get('booking_ref');
+            let token = params.get('token');
+            let paymentIntentId = params.get('payment_intent_id');
+
+            if (bookingReference) {
+                try {
+                    if (!paymentIntentId) paymentIntentId = localStorage.getItem(`vn_intent_${bookingReference}`);
+                    if (!token) token = localStorage.getItem(`vn_token_${bookingReference}`);
+                } catch {}
+            }
+
+            if (!bookingReference) {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorMessage').textContent = 'Missing booking reference in URL.';
+                document.getElementById('errorState').classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/confirm-booking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bookingReference, paymentIntentId, token }),
+                });
+                const data = await res.json();
+                if (data.googleWarning || data.reportWarning || data.normWarning) {
+                    console.warn('Booking sync warnings:', {
+                        googleWarning: data.googleWarning,
+                        reportWarning: data.reportWarning,
+                        normWarning: data.normWarning,
+                    });
+                }
+
+                if (res.status === 402 && attempt < 5) {
+                    setTimeout(() => confirmBooking(attempt + 1), 2000);
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error(data.error || 'Could not confirm booking.');
+                }
+
+                const b = data.booking;
+                document.getElementById('cRef').textContent = b.bookingReference;
+                document.getElementById('cTime').textContent = formatDubai(b.scheduledStart);
+                document.getElementById('cProperty').textContent = `${b.propertyType} — ${b.bedroomTier}`;
+                document.getElementById('cPackage').textContent = b.packageLabel;
+                document.getElementById('cUnit').textContent = `${b.unitNumber}, ${b.projectName} (${b.areaCommunity})`;
+                document.getElementById('cAmount').textContent = `${Number(b.priceAed).toLocaleString()} AED`;
+                if (b.intentId) {
+                    document.getElementById('cPaymentId').textContent = b.intentId;
+                    document.getElementById('cPaymentIdRow').classList.remove('hidden');
+                }
+                renderItemizedReceipt(b);
+
+                if (b.slotTaken) {
+                    document.getElementById('collisionNotice').classList.remove('hidden');
+                }
+                if (data.isTest) {
+                    document.getElementById('testBadge').classList.remove('hidden');
+                }
+
+                const emailNote = document.getElementById('emailStatusNote');
+                if (data.emailResult?.sent) {
+                    emailNote.textContent = `A confirmation email with your itemized receipt has been sent to ${b.email}.`;
+                } else if (data.alreadyConfirmed) {
+                    emailNote.textContent = `Booking confirmed for ${b.email}.`;
+                } else {
+                    emailNote.textContent = `Booking confirmed for ${b.email}. (Email delivery note: ${data.emailResult?.reason || 'pending domain verification'})`;
+                }
+
+                // Our own reschedule/cancel pages (reschedule.vantagenorth.ae / cancel.vantagenorth.ae)
+                if (b.manageLinks) {
+                    document.getElementById('cRescheduleLink').href = b.manageLinks.rescheduleUrl;
+                    const canCancel = b.scheduledStart
+                        ? (new Date(b.scheduledStart).getTime() - Date.now()) >= 24 * 60 * 60 * 1000
+                        : true;
+                    if (canCancel) {
+                        document.getElementById('cCancelLink').href = b.manageLinks.cancelUrl;
+                    } else {
+                        document.getElementById('cCancelLink').classList.add('hidden');
+                        document.getElementById('cCancelSep').classList.add('hidden');
+                        document.getElementById('cNoCancelNote').classList.remove('hidden');
+                    }
+                    document.getElementById('manageBookingLinks').classList.remove('hidden');
+                }
+
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('successState').classList.remove('hidden');
+            } catch (err) {
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorMessage').textContent = err.message;
+                document.getElementById('errorState').classList.remove('hidden');
+            }
+        }
+
+        confirmBooking();
+    </script>
+</body>
+</html>

@@ -10,10 +10,10 @@
 // api/_lib/availability.js.
 
 const crypto = require('crypto');
-const { logEvent, errorMessageOf } = require('./_lib/log');
+const { logPaymentEvent, errorMessageOf } = require('./_lib/payment-log');
 const google = require('./_lib/google-calendar');
 const { getGoogleCalendarAuth } = require('./_lib/supabase');
-const { getSiteUrl } = require('./_lib/site-url');
+const { getSiteUrl } = require('./_lib/config');
 
 function isAuthorized(req) {
   const secret = process.env.CRON_SECRET;
@@ -59,10 +59,10 @@ async function handleCallback(req, res) {
     const { email } = await google.completeConnect({ code: String(q.code || ''), siteUrl: getSiteUrl(req) });
     const now = new Date();
     await google.listBusy(now.toISOString(), new Date(now.getTime() + 86400000).toISOString());
-    await logEvent({ source: 'calendar', event: 'calendar.connected', details: { account: email } });
+    await logPaymentEvent({ source: 'calendar', event: 'calendar.connected', details: { account: email } });
     return page(res, 200, 'Google Calendar connected', `Bookings will now use ${escapeHtml(email)}. You can close this page.`);
   } catch (err) {
-    await logEvent({ source: 'calendar', event: 'calendar.connect_failed', level: 'error', message: errorMessageOf(err) });
+    await logPaymentEvent({ source: 'calendar', event: 'calendar.connect_failed', level: 'error', message: errorMessageOf(err) });
     return page(res, 400, 'Google Calendar was not connected', `${escapeHtml(errorMessageOf(err))} <a href="/google-calendar/connect">Try again</a>.`);
   }
 }
@@ -86,11 +86,11 @@ async function googleHealthCheck(res) {
     return res.status(200).json({ ok: true });
   } catch (err) {
     const message = errorMessageOf(err);
-    await logEvent({ source: 'calendar', event: 'calendar.health_failed', level: 'error', message });
+    await logPaymentEvent({ source: 'calendar', event: 'calendar.health_failed', level: 'error', message });
     const admin = process.env.ADMIN_NOTIFICATION_EMAIL;
     if (admin) {
       // Required lazily: confirm-core pulls in a lot that the cron does not otherwise need.
-      const { sendResendEmail } = require('./_lib/email');
+      const { sendResendEmail } = require('./_lib/confirm-core');
       await sendResendEmail({
         to: admin,
         subject: '[ACTION REQUIRED] Booking calendar cannot reach Google Calendar',

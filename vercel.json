@@ -21,6 +21,33 @@
       "permanent": true
     },
     {
+      "source": "/home-direct",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "reschedule.vantagenorth.ae"
+        }
+      ],
+      "destination": "https://vantagenorth.ae/reschedule",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "cancel.vantagenorth.ae"
+        }
+      ],
+      "destination": "https://vantagenorth.ae/cancel",
+      "permanent": false
+    },
+    {
       "source": "/new-booking",
       "destination": "/book",
       "permanent": false
@@ -58,6 +85,34 @@
       "destination": "/partner-book"
     },
     {
+      "source": "/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "reschedule.vantagenorth.ae"
+        }
+      ],
+      "destination": "/reschedule"
+    },
+    {
+      "source": "/reschedule/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
+      "destination": "/reschedule"
+    },
+    {
+      "source": "/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
+      "has": [
+        {
+          "type": "host",
+          "value": "cancel.vantagenorth.ae"
+        }
+      ],
+      "destination": "/cancel"
+    },
+    {
+      "source": "/cancel/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
+      "destination": "/cancel"
+    },
+    {
       "source": "/google-calendar/connect",
       "destination": "/api/calendar?action=connect"
     },
@@ -68,6 +123,10 @@
     {
       "source": "/api/project-suggest",
       "destination": "/api/lookup?type=project"
+    },
+    {
+      "source": "/api/agent-suggest",
+      "destination": "/api/lookup?type=agent"
     },
     {
       "source": "/api/health",
@@ -81,6 +140,15 @@
         {
           "key": "Content-Type",
           "value": "text/plain"
+        }
+      ]
+    },
+    {
+      "source": "/api/manage-booking",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
         }
       ]
     },
