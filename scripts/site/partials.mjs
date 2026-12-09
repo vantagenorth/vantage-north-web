@@ -61,9 +61,8 @@ ${extraStyle}
 export const NAV = [
     ['/who-its-for', "Who it's for"],
     ['/what-we-check', 'What we check'],
-    ['/pricing', 'Pricing'],
-    ['/inspectors', 'Inspectors'],
     ['/compare', 'Why us'],
+    ['/pricing', 'Pricing'],
 ];
 
 export function header(active = '') {
@@ -103,7 +102,6 @@ export function header(active = '') {
 
 const FOOTER_COLUMNS = [
     ['Inspections', [
-        ['/book', 'Book an inspection'],
         ['/pricing', 'Pricing'],
         ['/what-we-check', 'What we check'],
         ['/who-its-for', "Who it's for"],
@@ -118,7 +116,7 @@ const FOOTER_COLUMNS = [
     ]],
     ['Company', [
         ['/compare', 'Why Vantage North'],
-        ['/inspectors', 'Our inspector'],
+        ['/inspectors', 'Inspectors'],
         ['/faq', 'FAQ'],
         ['/partners', 'For agents and partners'],
         ['/reschedule', 'Reschedule a booking'],
@@ -152,6 +150,7 @@ ${links.map(([href, label]) => `                        <li><a href="${href}" cl
                         <li><a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="hover:text-vnBlack transition">+971 58 556 5311</a></li>
                         <li><a href="mailto:hello@vantagenorth.ae" class="hover:text-vnBlack transition">hello@vantagenorth.ae</a></li>
                         <li>Dubai, UAE</li>
+                        <li class="text-lg leading-none" role="img" aria-label="Australia and United Arab Emirates">🇦🇺 🇦🇪</li>
                     </ul>
                 </div>
             </div>

@@ -417,7 +417,8 @@ const COMPARE_ROWS = [
     ['Booking', 'Days of back and forth', 'Booked in about a minute', 'calendar-check'],
     ['Re-check', 'AED 450+', `From AED ${aed(PRICING.Apartment.recheck)}, added at booking`, 'rotate-ccw'],
     ['Who inspects', 'Whoever’s on shift', 'The owner, every time', 'user-check'],
-    ['Report', 'Same day or <span class="whitespace-nowrap">24–48h</span>', 'Same day, as we leave the property', 'file-text'],
+    ['Report', '<span class="whitespace-nowrap">24–48h</span>', 'Same day, as we leave the property', 'file-text'],
+    ['Report format', '103-page PDF', 'Digital &amp; developer-friendly PDF reports', 'file-stack'],
 ];
 
 function comparePage() {
@@ -432,12 +433,12 @@ function comparePage() {
             <!-- One table on every screen size; on phones it tightens up and drops the icons. -->
             <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl overflow-hidden animate-fade-up delay-100">
                 <table class="w-full table-fixed text-left">
-                    <caption class="sr-only">Typical Dubai snagging company compared with Vantage North</caption>
+                    <caption class="sr-only">Other Dubai snagging companies compared with Vantage North</caption>
                     <colgroup><col class="w-[24%] sm:w-1/4"><col class="w-[36%] sm:w-[37.5%]"><col class="w-[40%] sm:w-[37.5%]"></colgroup>
                     <thead>
                         <tr class="border-b border-neutral-200">
                             <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5"><span class="sr-only">Compared on</span></th>
-                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnGray font-urbanist">Typical</th>
+                            <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 text-[13px] sm:text-sm font-semibold text-vnGray font-urbanist">Other companies</th>
                             <th scope="col" class="px-3 sm:px-6 py-4 sm:py-5 bg-vnBlack text-vnWhite"><img src="/logo/vantage_north_logo_dark.png" alt="Vantage North" class="h-3.5 sm:h-5 w-auto max-w-full"></th>
                         </tr>
                     </thead>
@@ -506,7 +507,7 @@ function inspectorsPage() {
             <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 animate-fade-up delay-100">
                 <div class="max-w-3xl">
                     <div class="flex items-center gap-4 sm:gap-5">
-                        <img src="/assets/inspectors/andy.jpg" alt="Andy, founder and inspector at Vantage North" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 bg-white border border-neutral-200" width="480" height="480" decoding="async">
+                        <img src="/assets/inspectors/andy.jpg" alt="Andy, founder and inspector at Vantage North" class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover shrink-0 bg-white border border-neutral-200" width="600" height="600" decoding="async">
                         <div>
                             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Andy</h2>
                             <p class="text-sm font-medium text-vnGray mt-1 font-urbanist">Founder and inspector · Swiss-Australian</p>
@@ -517,7 +518,7 @@ function inspectorsPage() {
                         <p>That is what he brings to every inspection. He does each one himself, from the walkthrough to the report, so you deal with the same person from booking to handover.</p>
                     </div>
                     <ul class="mt-6 flex flex-wrap gap-2">
-${['Swiss-Australian', '10+ years renovating', 'Australia and Dubai', 'Fully certified &amp; insured'].map((t) => `                        <li class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 text-xs sm:text-sm font-medium text-vnBlack">${icon('check', 'w-3.5 h-3.5 text-emerald-600')}${t}</li>`).join('\n')}
+${['Swiss-Australian', 'InterNACHI certified', '10+ years renovating', 'Australia and Dubai', 'Fully certified &amp; insured'].map((t) => `                        <li class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-neutral-100 text-xs sm:text-sm font-medium text-vnBlack">${icon('check', 'w-3.5 h-3.5 text-emerald-600')}${t}</li>`).join('\n')}
                     </ul>
                 </div>
             </div>
@@ -650,7 +651,7 @@ ${cards.map(([href, ic, h, p]) => `                <a href="${href}" class="grou
         <script>
             // Old links to homepage sections (e.g. /#pricing, /?type=Villa#pricing) go to the new pages.
             (function () {
-                var to = { '#who': '/who-its-for', '#what-we-check': '/what-we-check', '#pricing': '/pricing', '#faq': '/faq' }[location.hash];
+                var to = { '#who': '/who-its-for', '#what-we-check': '/what-we-check', '#pricing': '/pricing', '#faq': '/faq', '#process': '/what-we-check#process' }[location.hash];
                 if (to) location.replace(to + location.search);
             })();
         </script>
