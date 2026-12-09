@@ -93,6 +93,9 @@ function buildItemizedRowsHtml(b) {
   if (pb.recheckAed > 0) {
     rows.push(`<tr><td style="padding:4px 0; color:#646464;">Re-Check (one return visit within 90 days)</td><td style="padding:4px 0; text-align:right;">${Number(pb.recheckAed).toLocaleString()} AED</td></tr>`);
   }
+  if (pb.discountAed > 0) {
+    rows.push(`<tr><td style="padding:4px 0; color:#047857;">Discount (${pb.discountCode}, ${pb.discountPercent}% off)</td><td style="padding:4px 0; text-align:right; color:#047857;">-${Number(pb.discountAed).toLocaleString()} AED</td></tr>`);
+  }
   return rows.join('');
 }
 
@@ -419,6 +422,15 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
         raw_response: ziinaData,
         package_label: b.packageLabel || null,
         pricing_breakdown: paymentBreakdown(b),
+        // Only sent when a code was used, so payments without one never depend on these columns.
+        ...(b.discountCode
+          ? {
+              discount_code: b.discountCode,
+              discount_id: b.discountId ?? null,
+              discount_percent: b.discountPercent ?? null,
+              discount_aed: b.discountAed ?? null,
+            }
+          : {}),
       });
 
       if (reportId) {

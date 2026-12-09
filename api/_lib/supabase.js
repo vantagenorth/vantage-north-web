@@ -158,10 +158,17 @@ async function insertPayment(payment) {
   } catch (err) {
     // If the package columns are missing (migration 20261205060000 not applied), save the
     // payment without them rather than lose it.
-    if (!/package_label|pricing_breakdown/.test(err.message)) throw err;
-    console.warn('payments package columns missing; saving payment without them');
-    const { package_label, pricing_breakdown, ...rest } = payment;
-    res = await post(rest);
+    // Same for the discount columns (migration 20261209120000): the code stays in pricing_breakdown.
+    if (!/package_label|pricing_breakdown|discount_/.test(err.message)) throw err;
+    console.warn('payments optional columns missing; saving payment without them:', err.message);
+    const { discount_code, discount_id, discount_percent, discount_aed, ...noDiscount } = payment;
+    try {
+      res = await post(noDiscount);
+    } catch (err2) {
+      if (!/package_label|pricing_breakdown/.test(err2.message)) throw err2;
+      const { package_label, pricing_breakdown, ...rest } = noDiscount;
+      res = await post(rest);
+    }
   }
   return { skipped: false, data: Array.isArray(res.data) ? res.data[0] : res.data };
 }
