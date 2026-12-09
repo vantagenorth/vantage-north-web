@@ -578,6 +578,20 @@ async function getSlotHoldingBookings(startIso, endIso) {
   return { available: true, data: Array.isArray(res.data) ? res.data : [] };
 }
 
+// Days that are full or closed (partner_open_days counts jobs of both channels). A failure here
+// never stops direct booking: it logs and returns no closed days.
+async function getClosedPartnerDays() {
+  if (!isSupabaseConfigured()) return new Set();
+  try {
+    const res = await supabaseFetch('rpc/partner_open_days', { method: 'POST', body: '{}' });
+    const rows = Array.isArray(res.data) ? res.data : [];
+    return new Set(rows.filter((r) => r && r.open === false).map((r) => String(r.day).slice(0, 10)));
+  } catch (err) {
+    console.warn('partner_open_days failed:', err.message);
+    return new Set();
+  }
+}
+
 // Postgres exclusion-constraint error (bookings_no_overlap): two bookings at the same time.
 function isOverlapError(err) {
   const msg = String(err?.message || err || '');
@@ -636,6 +650,7 @@ async function saveGoogleCalendarAuth({ accountEmail, refreshToken, scope }) {
 module.exports = {
   SLOT_HOLDING_STATUSES,
   getSlotHoldingBookings,
+  getClosedPartnerDays,
   isOverlapError,
   getGoogleCalendarAuth,
   saveGoogleCalendarAuth,
