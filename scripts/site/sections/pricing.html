@@ -1,0 +1,240 @@
+<!-- Moved from the homepage on 2026-12-09. build.mjs wraps this in the page shell. -->
+<style>
+        .option-card {
+            transition: all 0.15s ease;
+        }
+        .option-card.active {
+            border-color: #000000;
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+        .option-card.active .sub-text,
+        .option-card.active svg {
+            color: #FFFFFF;
+        }
+</style>
+        <section id="pricing" aria-label="Price and Packages" class="max-w-6xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-semibold uppercase tracking-wider text-vnGray font-urbanist">Price &amp; Packages</span>
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mt-2">Get an instant quote</h1>
+                <p class="text-sm sm:text-base text-vnDarkGray mt-2">Transparent flat-rate pricing based on your property type and size.</p>
+                <a href="/savings-calculator" class="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-vnBlack underline underline-offset-4 decoration-neutral-300 hover:decoration-black transition"><i data-lucide="calculator" class="w-4 h-4"></i>Not sure it's worth it? See what you could save</a>
+            </div>
+
+            <div class="bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 shadow-[0_14px_40px_rgba(0,0,0,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left: Controls -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2.5">Property Type</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="qTypeGroup">
+                            <button type="button" data-type="Studio" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
+                                <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"></path></svg>
+                                <div class="font-urbanist font-semibold text-sm">Studio</div>
+                                <div class="sub-text text-xs text-vnGray mt-0.5">From 599 AED</div>
+                            </button>
+                            <button type="button" data-type="Apartment" class="option-card active border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
+                                <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"></path></svg>
+                                <div class="font-urbanist font-semibold text-sm">Apartment</div>
+                                <div class="sub-text text-xs text-vnGray mt-0.5">From 899 AED</div>
+                            </button>
+                            <button type="button" data-type="Townhouse" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
+                                <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"></path></svg>
+                                <div class="font-urbanist font-semibold text-sm">Townhouse</div>
+                                <div class="sub-text text-xs text-vnGray mt-0.5">From 1,999 AED</div>
+                            </button>
+                            <button type="button" data-type="Villa" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400">
+                                <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M2 21h20M4 21V10l8-6 8 6v11M9 21v-6h6v6M12 7v.01"></path></svg>
+                                <div class="font-urbanist font-semibold text-sm">Villa</div>
+                                <div class="sub-text text-xs text-vnGray mt-0.5">From 2,499 AED</div>
+                            </button>
+                            <button type="button" data-type="Luxury" class="option-card border border-neutral-200 rounded-xl p-3 text-left hover:border-neutral-400 col-span-2 sm:col-span-1">
+                                <svg class="w-5 h-5 mb-2 text-vnDarkGray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"></path></svg>
+                                <div class="font-urbanist font-semibold text-sm">Luxury</div>
+                                <div class="sub-text text-xs text-vnGray mt-0.5">On request</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="qLuxuryBox" class="hidden bg-neutral-900 text-white rounded-2xl p-6 text-center space-y-3">
+                        <h3 class="text-xl font-bold">Luxury home — custom quote</h3>
+                        <p class="text-sm text-neutral-300">Luxury homes, homes over 5,000 sq ft and homes with 6 or more bedrooms get a custom quote. Chat with our team on WhatsApp.</p>
+                        <a href="https://wa.me/971585565311" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center bg-white text-black px-6 py-3 rounded-xl text-sm font-semibold hover:bg-neutral-200 transition">Let's chat on WhatsApp</a>
+                    </div>
+
+                    <div id="qStandardControls" class="space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="border border-neutral-200 rounded-xl p-4 flex items-center justify-between">
+                                <div>
+                                    <span class="flex items-center font-urbanist font-semibold text-sm">Bedrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1 w-4 h-4 rounded-full border border-neutral-400 text-[10px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bedroom?" aria-expanded="false" aria-controls="qBedInfo">i</button><span id="qBedInfo" role="tooltip" class="info-pop hidden absolute left-0 top-6 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal leading-relaxed p-3 shadow-lg">Count a maid's room, driver's room, majlis or study as a bedroom.</span></span></span>
+                                    <span id="qBedHint" class="text-[11px] text-vnGray">1 included</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="qBedMinus" type="button" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center font-medium hover:border-black disabled:opacity-35">−</button>
+                                    <span id="qBedVal" class="w-7 text-center font-urbanist font-bold">1</span>
+                                    <button id="qBedPlus" type="button" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center font-medium hover:border-black disabled:opacity-35">+</button>
+                                </div>
+                            </div>
+
+                            <div class="border border-neutral-200 rounded-xl p-4 flex items-center justify-between">
+                                <div>
+                                    <span class="flex items-center font-urbanist font-semibold text-sm">Bathrooms<span class="relative inline-flex align-middle"><button type="button" class="info-btn ml-1 w-4 h-4 rounded-full border border-neutral-400 text-[10px] leading-none font-semibold text-vnGray hover:border-black hover:text-black flex items-center justify-center" aria-label="What counts as a bathroom?" aria-expanded="false" aria-controls="qBathInfo">i</button><span id="qBathInfo" role="tooltip" class="info-pop hidden absolute left-0 top-6 z-20 w-60 rounded-lg bg-neutral-900 text-white text-xs font-normal leading-relaxed p-3 shadow-lg">Count any room with plumbing (including a powder room) as a bathroom.</span></span></span>
+                                    <span id="qBathHint" class="text-[11px] text-vnGray">2 included</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="qBathMinus" type="button" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center font-medium hover:border-black disabled:opacity-35">−</button>
+                                    <span id="qBathVal" class="w-7 text-center font-urbanist font-bold">2</span>
+                                    <button id="qBathPlus" type="button" class="w-8 h-8 rounded-lg border border-neutral-300 flex items-center justify-center font-medium hover:border-black disabled:opacity-35">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="qAddonBlock">
+                            <label class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2.5">Optional Add-On</label>
+                            <label for="qRecheckInput" id="qRecheckCard" class="border border-neutral-200 rounded-xl p-4 flex items-start gap-3 cursor-pointer hover:border-black transition">
+                                <input id="qRecheckInput" type="checkbox" class="mt-0.5 w-4 h-4 accent-black shrink-0">
+                                <span class="flex-1">
+                                    <span class="flex items-start justify-between gap-2">
+                                        <span class="font-urbanist font-semibold text-sm">Re-Check</span>
+                                        <span id="qRecheckPrice" class="font-urbanist font-bold text-sm whitespace-nowrap">+299 AED</span>
+                                    </span>
+                                    <span class="block text-xs text-vnGray mt-1 leading-relaxed">One return visit within 90 days to confirm the developer's repairs, with an updated report.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Instant Quote Card -->
+                <div id="qSummaryCard" class="lg:col-span-4 bg-neutral-950 text-white rounded-2xl p-6 sm:p-7 space-y-5">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-neutral-400 font-urbanist font-semibold">Instant Quote</span>
+                        <h3 id="qSummaryProp" class="text-lg font-bold mt-1">Apartment — 1 Bed, 2 Bath</h3>
+                        <p id="qSummaryPkg" class="text-xs text-neutral-400 mt-0.5">Initial Inspection</p>
+                    </div>
+                    <div class="border-t border-white/10 pt-4">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-sm text-neutral-300">Total</span>
+                            <span id="qSummaryTotal" class="text-3xl font-urbanist font-bold">899 AED</span>
+                        </div>
+                    </div>
+                    <a id="qBookLink" href="/book" class="w-full inline-flex items-center justify-center gap-2 bg-white text-black font-urbanist text-sm font-semibold uppercase tracking-wider px-6 py-4 rounded-xl hover:bg-neutral-200 transition">
+                        <span>Book now</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+<script>
+        // Pricing (AED) comes from /pricing.js (shared with the savings calculator).
+        // Keep pricing.js in sync with BASE_RATES in api/_lib/config.js and PRICING in book.html.
+        const Q_PRICING = window.VN_PRICING;
+        const Q_CUSTOM_QUOTE_BEDS = 6; // 6+ bedrooms: custom quote via WhatsApp
+        const qState = { type: 'Apartment', beds: 1, baths: 2, recheck: false };
+
+        function renderQuote() {
+            const isLux = qState.type === 'Luxury';
+            document.getElementById('qStandardControls').classList.toggle('hidden', isLux);
+            if (!isLux) {
+                const cfg = Q_PRICING[qState.type];
+                // Allow one step past maxBeds (6+) so the custom-quote box can show.
+                const bedCap = cfg.maxBeds === 0 ? 0 : Q_CUSTOM_QUOTE_BEDS;
+                qState.beds = Math.max(cfg.minBeds, Math.min(bedCap, qState.beds));
+                qState.baths = Math.max(cfg.minBaths, Math.min(cfg.maxBaths, qState.baths));
+
+                document.getElementById('qBedVal').textContent = qState.beds >= Q_CUSTOM_QUOTE_BEDS ? '6+' : qState.beds;
+                document.getElementById('qBathVal').textContent = qState.baths;
+                document.getElementById('qBedMinus').disabled = qState.beds <= cfg.minBeds;
+                document.getElementById('qBedPlus').disabled = qState.beds >= bedCap;
+                document.getElementById('qBathMinus').disabled = qState.baths <= cfg.minBaths;
+                document.getElementById('qBathPlus').disabled = qState.baths >= cfg.maxBaths;
+                document.getElementById('qBedHint').textContent = cfg.maxBeds === 0
+                    ? 'Studio (0 bedrooms)'
+                    : qState.beds >= Q_CUSTOM_QUOTE_BEDS ? 'Custom quote' : `${cfg.includedBeds} included`;
+                document.getElementById('qBathHint').textContent = cfg.extraRoom === 0
+                    ? 'Studio (1 bathroom)'
+                    : `${cfg.includedBaths} included`;
+            }
+
+            const custom = isLux || qState.beds >= Q_CUSTOM_QUOTE_BEDS;
+            document.getElementById('qLuxuryBox').classList.toggle('hidden', !custom);
+            document.getElementById('qAddonBlock').classList.toggle('hidden', custom);
+            document.getElementById('qSummaryCard').classList.toggle('hidden', custom);
+            if (custom) return;
+
+            const cfg = Q_PRICING[qState.type];
+            // Rooms above the included count add to the price; fewer rooms never go below the base.
+            const extraBeds = Math.max(0, qState.beds - cfg.includedBeds);
+            const extraBaths = Math.max(0, qState.baths - cfg.includedBaths);
+            const baseWithExtras = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
+            const total = baseWithExtras + (qState.recheck ? cfg.recheck : 0);
+
+            document.getElementById('qRecheckPrice').textContent = `+${cfg.recheck.toLocaleString()} AED`;
+            document.getElementById('qRecheckInput').checked = qState.recheck;
+            document.getElementById('qRecheckCard').classList.toggle('border-black', qState.recheck);
+            document.getElementById('qRecheckCard').classList.toggle('border-neutral-200', !qState.recheck);
+
+            const bedTxt = qState.type === 'Studio' ? 'Studio' : `${qState.beds} Bed`;
+            document.getElementById('qSummaryProp').textContent = `${qState.type} — ${bedTxt}, ${qState.baths} Bath`;
+            document.getElementById('qSummaryPkg').textContent = qState.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection';
+            document.getElementById('qSummaryTotal').textContent = `${total.toLocaleString()} AED`;
+
+            const qParams = new URLSearchParams({
+                type: qState.type,
+                beds: String(qState.beds),
+                baths: String(qState.baths),
+                recheck: qState.recheck ? '1' : '0',
+            });
+            document.getElementById('qBookLink').href = `/book?${qParams.toString()}`;
+        }
+
+        document.querySelectorAll('#qTypeGroup button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#qTypeGroup button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                qState.type = btn.dataset.type;
+                if (qState.type !== 'Luxury') {
+                    qState.beds = Q_PRICING[qState.type].includedBeds;
+                    qState.baths = Q_PRICING[qState.type].includedBaths;
+                }
+                renderQuote();
+            });
+        });
+
+        document.getElementById('qBedMinus').addEventListener('click', () => { qState.beds--; renderQuote(); });
+        document.getElementById('qBedPlus').addEventListener('click', () => { qState.beds++; renderQuote(); });
+        document.getElementById('qBathMinus').addEventListener('click', () => { qState.baths--; renderQuote(); });
+        document.getElementById('qBathPlus').addEventListener('click', () => { qState.baths++; renderQuote(); });
+        document.getElementById('qRecheckInput').addEventListener('change', (e) => { qState.recheck = e.target.checked; renderQuote(); });
+
+        renderQuote();
+
+        // Coming from the savings calculator (/?type=Villa#pricing): preselect that property type.
+        (function () {
+            const t = new URLSearchParams(location.search).get('type');
+            const btn = t && document.querySelector(`#qTypeGroup button[data-type="${CSS.escape(t)}"]`);
+            if (btn && t !== 'Luxury') btn.click();
+        })();
+
+        // (i) pop-ups next to the room counters: tap or click to open, tap elsewhere or Escape to close.
+        (function () {
+            const closeAll = (except) => document.querySelectorAll('.info-btn').forEach(b => {
+                if (b === except) return;
+                b.setAttribute('aria-expanded', 'false');
+                document.getElementById(b.getAttribute('aria-controls')).classList.add('hidden');
+            });
+            document.querySelectorAll('.info-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const pop = document.getElementById(btn.getAttribute('aria-controls'));
+                    const open = pop.classList.contains('hidden');
+                    closeAll(btn);
+                    pop.classList.toggle('hidden', !open);
+                    btn.setAttribute('aria-expanded', String(open));
+                });
+            });
+            document.addEventListener('click', () => closeAll());
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+        })();
+
+</script>
