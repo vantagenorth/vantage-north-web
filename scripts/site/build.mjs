@@ -503,17 +503,15 @@ function inspectorsPage() {
                 <p class="text-base sm:text-lg text-vnDarkGray mt-4 leading-relaxed">We don't hand your inspection to whoever is free that day. Every Vantage North inspection is done by Andy.</p>
             </div>
 
-            <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 grid md:grid-cols-12 gap-8 md:gap-10 items-center animate-fade-up delay-100">
-                <div class="md:col-span-4">
-                    <!-- Headshot placeholder: swap for /assets/inspectors/andy.jpg when Andy sends one. -->
-                    <div class="aspect-square w-40 sm:w-48 md:w-full max-w-[260px] rounded-3xl bg-neutral-950 text-white flex flex-col items-center justify-center gap-2">
-                        <span class="font-urbanist text-6xl font-bold tracking-tight">A</span>
-                        <span class="text-[11px] uppercase tracking-widest text-neutral-400 font-urbanist font-semibold">Founder &amp; inspector</span>
+            <div class="mt-10 sm:mt-12 bg-white border border-neutral-200 rounded-3xl p-6 sm:p-10 animate-fade-up delay-100">
+                <div class="max-w-3xl">
+                    <div class="flex items-center gap-4 sm:gap-5">
+                        <img src="/assets/inspectors/andy.jpg" alt="Andy, founder and inspector at Vantage North" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 bg-white border border-neutral-200" width="480" height="480" decoding="async">
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Andy</h2>
+                            <p class="text-sm font-medium text-vnGray mt-1 font-urbanist">Founder and inspector · Swiss-Australian</p>
+                        </div>
                     </div>
-                </div>
-                <div class="md:col-span-8">
-                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Andy</h2>
-                    <p class="text-sm font-medium text-vnGray mt-1 font-urbanist">Founder and inspector · Swiss-Australian</p>
                     <div class="mt-5 space-y-4 text-sm sm:text-base text-vnDarkGray leading-relaxed">
                         <p>Andy has been renovating homes for more than 10 years, first in Australia and now in Dubai. He has stripped out and rebuilt kitchens and bathrooms, so he knows how they are put together and where builders cut corners.</p>
                         <p>That is what he brings to every inspection. He does each one himself, from the walkthrough to the report, so you deal with the same person from booking to handover.</p>
