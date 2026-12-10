@@ -99,6 +99,7 @@
             </div>
 
             <p id="emailStatusNote" class="text-xs text-vnGray"></p>
+            <p id="floorPlanNote" class="hidden text-xs text-vnGray"></p>
             <div id="manageBookingLinks" class="hidden text-xs text-vnGray flex flex-wrap items-center gap-3 pt-1">
                 <span>Need to adjust your appointment?</span>
                 <a id="cRescheduleLink" href="#" class="text-black font-medium underline hover:opacity-75">Reschedule</a>
@@ -119,6 +120,7 @@
         </div>
     </main>
 
+    <script src="/assets/floor-plan-client.js"></script>
     <script>
         function formatDubai(iso) {
             if (!iso) return 'Scheduled';
@@ -252,6 +254,19 @@
 
                 document.getElementById('loadingState').classList.add('hidden');
                 document.getElementById('successState').classList.remove('hidden');
+
+                // Optional floor plan: the booking is saved now, so it can be attached. Any failure
+                // is only a note; the booking and payment are already done.
+                if (b.bookingReference && !/-RC$/i.test(b.bookingReference)) {
+                    const note = document.getElementById('floorPlanNote');
+                    const show = (t) => { note.textContent = t; note.classList.remove('hidden'); };
+                    let fpToken = token;
+                    try { fpToken = fpToken || localStorage.getItem(`vn_token_${b.bookingReference}`); } catch {}
+                    VNFloorPlan.attach(b.bookingReference, fpToken).then((r) => {
+                        if (r.status === 'attached') show(`Floor plan attached: ${r.fileName}`);
+                        else if (r.status === 'failed') show("We couldn't attach your floor plan. You can reply to your confirmation email with it.");
+                    }).catch(() => {});
+                }
             } catch (err) {
                 document.getElementById('loadingState').classList.add('hidden');
                 document.getElementById('errorMessage').textContent = err.message;
