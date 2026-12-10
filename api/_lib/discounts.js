@@ -25,7 +25,7 @@ async function lookupDiscount(rawCode) {
     // ilike for a case-insensitive match; "_" is a one-character wildcard there, so the exact
     // comparison below decides.
     const res = await supabaseFetch(
-      `discounts?code=ilike.${encodeURIComponent(code)}&select=id,code,discount,expires_at,active&order=created_at.desc&limit=20`,
+      `discounts?code=ilike.${encodeURIComponent(code)}&select=id,code,discount,expires_at,active,type,agent_id&order=created_at.desc&limit=20`,
     );
     rows = Array.isArray(res.data) ? res.data : [];
   } catch (err) {
@@ -41,17 +41,101 @@ async function lookupDiscount(rawCode) {
   if (!enabled.length) return { ok: false, reason: 'invalid' };
   const live = enabled.filter((r) => !r.expires_at || new Date(r.expires_at).getTime() > now);
   if (!live.length) return { ok: false, reason: 'expired' };
-  const row = live.find((r) => Number(r.discount) > 0 && Number(r.discount) < 100);
+  const isPartner = (r) => r.type === 'partner';
+  const row = live.find((r) => (isPartner(r) ? Boolean(r.agent_id) : Number(r.discount) > 0 && Number(r.discount) < 100));
   if (!row) return { ok: false, reason: 'invalid' };
+
+  if (isPartner(row)) {
+    // Partner code: partner rates, and the booking belongs to the linked agent.
+    let agent = null;
+    let rates = [];
+    try {
+      const a = await supabaseFetch(`agents?id=eq.${encodeURIComponent(row.agent_id)}&select=id,name,agency_name&limit=1`);
+      agent = Array.isArray(a.data) && a.data[0] ? a.data[0] : null;
+      rates = await loadPartnerRates();
+    } catch (err) {
+      console.warn('Partner code lookup failed:', err.message);
+      return { ok: false, reason: 'unavailable' };
+    }
+    if (!agent || !rates.length) return { ok: false, reason: 'unavailable' };
+    return {
+      ok: true,
+      discount: {
+        id: row.id,
+        code: normalizeCode(row.code),
+        type: 'partner',
+        percent: null,
+        expiresAt: row.expires_at || null,
+        agent: { id: agent.id, name: agent.name, agency: agent.agency_name || null },
+        rates,
+      },
+    };
+  }
   return {
     ok: true,
-    discount: { id: row.id, code: normalizeCode(row.code), percent: Number(row.discount), expiresAt: row.expires_at || null },
+    discount: { id: row.id, code: normalizeCode(row.code), type: 'percent', percent: Number(row.discount), expiresAt: row.expires_at || null },
+  };
+}
+
+// Partner rates (public.rates, channel = 'partner'): [{ group, bedrooms, inspectionAed, recheckAed }]
+async function loadPartnerRates() {
+  const res = await supabaseFetch(
+    'rates?channel=eq.partner&active=eq.true&select=property_group,bedrooms,inspection_aed,recheck_aed&limit=100',
+  );
+  const rows = Array.isArray(res.data) ? res.data : [];
+  return rows.map((r) => ({
+    group: r.property_group,
+    bedrooms: Number(r.bedrooms),
+    inspectionAed: Number(r.inspection_aed),
+    recheckAed: Number(r.recheck_aed),
+  }));
+}
+
+// Studios, apartments and houses (townhouses and villas) are priced separately by bedroom count.
+// Returns null when there is no partner rate for that size (e.g. a 4 bed apartment).
+function partnerRateFor(rates, propertyType, bedrooms) {
+  const group = propertyType === 'Studio' ? 'studio' : propertyType === 'Apartment' ? 'apartment' : 'house';
+  const beds = propertyType === 'Studio' ? 0 : Number(bedrooms);
+  return rates.find((r) => r.group === group && r.bedrooms === beds) || null;
+}
+
+// Partner code: swaps the direct price for the partner rate. Extra rooms are not charged on partner
+// rates. Where no partner rate exists for the size, the direct price stays.
+function applyPartnerRates(quote, discount) {
+  const rate = partnerRateFor(discount.rates, quote.propertyType, quote.bedrooms);
+  if (!rate) return { ...quote, partnerRateMissing: true };
+  const subtotalAed = quote.priceAed;
+  const recheckAed = quote.recheck ? rate.recheckAed : 0;
+  const priceAed = rate.inspectionAed + recheckAed;
+  const discountAed = Math.max(0, subtotalAed - priceAed);
+  return {
+    ...quote,
+    priceAed,
+    amountFils: priceAed * 100,
+    subtotalAed,
+    discount: { id: discount.id, code: discount.code, type: 'partner', percent: null, amountAed: discountAed, agent: discount.agent },
+    pricingBreakdown: {
+      ...quote.pricingBreakdown,
+      baseRateAed: rate.inspectionAed,
+      extraRoomRateAed: 0,
+      extraBedroomAed: 0,
+      extraBathroomAed: 0,
+      recheckAed,
+      subtotalAed,
+      discountCode: discount.code,
+      discountId: discount.id,
+      discountType: 'partner',
+      discountPercent: null,
+      discountAed,
+      totalAed: priceAed,
+    },
   };
 }
 
 // Applies a percentage discount to a quote from calculateQuote. Whole dirhams, rounded to the
 // nearest one, never below MIN_CHARGE_AED.
 function applyDiscount(quote, discount) {
+  if (discount.type === 'partner') return applyPartnerRates(quote, discount);
   const subtotalAed = quote.priceAed;
   const discountAed = Math.min(
     Math.round((subtotalAed * discount.percent) / 100),
@@ -82,4 +166,4 @@ const DISCOUNT_MESSAGES = {
   unavailable: "We couldn't check that code just now. Please try again, or continue without it.",
 };
 
-module.exports = { lookupDiscount, applyDiscount, normalizeCode, DISCOUNT_MESSAGES };
+module.exports = { lookupDiscount, partnerRateFor, applyDiscount, normalizeCode, DISCOUNT_MESSAGES };

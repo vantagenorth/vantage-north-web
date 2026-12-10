@@ -423,7 +423,7 @@
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
-            discount: null,         // { code, percent } once the server says the code works; checked again at checkout
+            discount: null,         // { code, type:'percent', percent } or { code, type:'partner', rates } once the server says the code works; checked again at checkout
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -464,6 +464,22 @@
             const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
             const subtotal = base + recheckAed;
+            // Partner code: the partner price list replaces the direct prices (same lookup as api/_lib/discounts.js).
+            // No partner rate for a size (e.g. a 4 bed apartment) keeps the direct price.
+            if (S.discount && S.discount.type === 'partner') {
+                const group = S.type === 'Studio' ? 'studio' : S.type === 'Apartment' ? 'apartment' : 'house';
+                const rate = (S.discount.rates || []).find((r) => r.group === group && r.bedrooms === beds);
+                if (rate) {
+                    const pRecheck = S.recheck ? rate.recheckAed : 0;
+                    const total = rate.inspectionAed + pRecheck;
+                    return { type: S.type, beds, baths, baseRate: rate.inspectionAed, extraRoom: 0, extraBeds: 0, extraBaths: 0, base: rate.inspectionAed,
+                             recheckPrice: rate.recheckAed, recheckAed: pRecheck, subtotal, discountAed: 0, total, partner: true,
+                             label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
+                }
+                return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
+                         recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed: 0, total: subtotal,
+                         label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
+            }
             // Same rounding as the server (api/_lib/discounts.js): whole dirhams, never below 2 AED.
             const discountAed = S.discount ? Math.min(Math.round((subtotal * S.discount.percent) / 100), Math.max(0, subtotal - 2)) : 0;
             return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
@@ -555,7 +571,7 @@
             }
             html += '<div class="text-sm">';
             if (q) {
-                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}`, aed(q.baseRate));
+                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}${q.partner ? ' · partner rate' : ''}`, aed(q.baseRate));
                 if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
                 if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
@@ -590,7 +606,7 @@
             document.querySelectorAll('[data-discount-box]').forEach((box) => {
                 box.querySelector('[data-discount-form]').classList.toggle('hidden', Boolean(S.discount));
                 box.querySelector('[data-discount-applied]').classList.toggle('hidden', !S.discount);
-                if (S.discount) box.querySelector('[data-discount-label]').textContent = `${S.discount.code} (${S.discount.percent}% off)`;
+                if (S.discount) box.querySelector('[data-discount-label]').textContent = S.discount.type === 'partner' ? `${S.discount.code} (partner rates)` : `${S.discount.code} (${S.discount.percent}% off)`;
                 const msg = box.querySelector('[data-discount-msg]');
                 msg.textContent = discountMsg;
                 msg.classList.toggle('hidden', !discountMsg);
@@ -606,7 +622,9 @@
                 const res = await fetch(`/api/checkout?discount=${encodeURIComponent(code)}`);
                 const data = await res.json();
                 if (res.ok && data.valid) {
-                    S.discount = { code: data.code, percent: Number(data.percent) };
+                    S.discount = data.type === 'partner'
+                        ? { code: data.code, type: 'partner', rates: data.rates || [] }
+                        : { code: data.code, type: 'percent', percent: Number(data.percent) };
                     discountMsg = '';
                     document.querySelectorAll('[data-discount-input]').forEach((i) => { i.value = ''; });
                 } else {
@@ -1041,7 +1059,8 @@
         const RECHECK_SVG = $('recheckIcon').innerHTML;
         function renderRecheckStep() {
             const cfg = S.type && PRICING[S.type];
-            if (cfg) $('recheckPrice').textContent = `+${aed(cfg.recheck)}`;
+            const q = quote();
+            if (cfg) $('recheckPrice').textContent = `+${aed(q ? q.recheckPrice : cfg.recheck)}`;
             const on = Boolean(S.recheck);
             const card = $('recheckCard');
             card.setAttribute('aria-checked', String(on));

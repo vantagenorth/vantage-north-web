@@ -18,7 +18,12 @@ async function checkDiscount(req, res) {
   if (!result.ok) {
     return res.status(200).json({ valid: false, reason: result.reason, message: DISCOUNT_MESSAGES[result.reason] });
   }
-  return res.status(200).json({ valid: true, code: result.discount.code, percent: result.discount.percent });
+  const d = result.discount;
+  if (d.type === 'partner') {
+    // The booking form needs the partner price list to show the prices; the server still works out the real price on POST.
+    return res.status(200).json({ valid: true, code: d.code, type: 'partner', rates: d.rates, agent: d.agent });
+  }
+  return res.status(200).json({ valid: true, code: d.code, type: 'percent', percent: d.percent });
 }
 
 module.exports = async function handler(req, res) {
@@ -84,6 +89,7 @@ module.exports = async function handler(req, res) {
     // A discount code is checked here again (never trust the price from the browser). If it no
     // longer works, say so and let the client pay full price or try another code: nothing is held yet.
     let quote = baseQuote;
+    let partnerAgent = null;
     if (discountCode && String(discountCode).trim()) {
       const found = await lookupDiscount(discountCode);
       if (!found.ok) {
@@ -94,6 +100,7 @@ module.exports = async function handler(req, res) {
         });
       }
       quote = applyDiscount(baseQuote, found.discount);
+      if (found.discount.type === 'partner') partnerAgent = found.discount.agent;
     }
 
     const ziinaKey = process.env.ZIINA_API_KEY;
@@ -163,11 +170,14 @@ module.exports = async function handler(req, res) {
       dewaConnected: Boolean(dewaConnected),
       inspectionPurpose: normalizeReportReason(inspectionPurpose),
       accessInstructions: accessInstructions ? accessInstructions.trim() : 'Will coordinate prior to inspection',
-      agentId: agentId && /^[0-9a-f-]{36}$/i.test(String(agentId)) ? String(agentId) : null,
-      agentName: agentName ? agentName.trim() : null,
-      agentAgency: agentAgency ? agentAgency.trim() : null,
-      agentEmail: agentEmail ? agentEmail.trim() : null,
-      agentPhone: agentPhone ? agentPhone.trim() : null,
+      // A partner code belongs to its agent: the booking is attached to them whatever was picked on the form.
+      agentId: partnerAgent
+        ? partnerAgent.id
+        : agentId && /^[0-9a-f-]{36}$/i.test(String(agentId)) ? String(agentId) : null,
+      agentName: partnerAgent ? partnerAgent.name : agentName ? agentName.trim() : null,
+      agentAgency: partnerAgent ? partnerAgent.agency : agentAgency ? agentAgency.trim() : null,
+      agentEmail: partnerAgent ? null : agentEmail ? agentEmail.trim() : null,
+      agentPhone: partnerAgent ? null : agentPhone ? agentPhone.trim() : null,
       notes: notes ? notes.trim() : null,
       termsAcceptedAt: new Date().toISOString(),
     };

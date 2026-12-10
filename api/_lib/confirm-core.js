@@ -80,7 +80,7 @@ function buildItemizedRowsHtml(b) {
     return `<tr><td style="padding:6px 0; color:#646464;">${b.packageLabel}</td><td style="padding:6px 0; text-align:right;">${Number(b.priceAed).toLocaleString()} AED</td></tr>`;
   }
   const rows = [
-    `<tr><td style="padding:4px 0; color:#646464;">Base Inspection (${b.propertyType})</td><td style="padding:4px 0; text-align:right;">${Number(pb.baseRateAed).toLocaleString()} AED</td></tr>`,
+    `<tr><td style="padding:4px 0; color:#646464;">Base Inspection (${b.propertyType}${pb.discountType === 'partner' ? ', partner rate' : ''})</td><td style="padding:4px 0; text-align:right;">${Number(pb.baseRateAed).toLocaleString()} AED</td></tr>`,
   ];
   // Per-room rate: stored on new bookings, derived for older ones.
   const roomRate = (count, amount) => Number(pb.extraRoomRateAed) || Math.round(Number(amount) / count);
@@ -93,7 +93,8 @@ function buildItemizedRowsHtml(b) {
   if (pb.recheckAed > 0) {
     rows.push(`<tr><td style="padding:4px 0; color:#646464;">Re-Check (one return visit within 90 days)</td><td style="padding:4px 0; text-align:right;">${Number(pb.recheckAed).toLocaleString()} AED</td></tr>`);
   }
-  if (pb.discountAed > 0) {
+  // Partner codes change the rates themselves, so the rows above already show the partner prices.
+  if (pb.discountAed > 0 && pb.discountType !== 'partner') {
     rows.push(`<tr><td style="padding:4px 0; color:#047857;">Discount (${pb.discountCode}, ${pb.discountPercent}% off)</td><td style="padding:4px 0; text-align:right; color:#047857;">-${Number(pb.discountAed).toLocaleString()} AED</td></tr>`);
   }
   return rows.join('');
