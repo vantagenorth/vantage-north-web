@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="/assets/site.css">
     <!-- Same price table as the homepage and /book: window.VN_PRICING. The server recalculates the price at checkout. -->
     <script src="/pricing.js"></script>
+    <script src="/assets/floor-plan-client.js"></script>
 </head>
 <body class="bg-vnBg text-vnBlack min-h-screen flex flex-col">
 
@@ -257,7 +258,7 @@
 
                 <!-- STEP 6: Access -->
                 <section data-step="access" class="step-panel hidden">
-                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Access on the day</h1>
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">A few final things</h1>
                     <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
@@ -279,6 +280,12 @@
                         <div>
                             <label for="notes" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Anything else we should know?</label>
                             <textarea id="notes" rows="3" maxlength="1000" placeholder="e.g. Concerns about damp in the master bathroom, parking instructions…" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black"></textarea>
+                        </div>
+                        <div>
+                            <label for="floorPlan" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Floor plan</label>
+                            <input id="floorPlan" type="file" accept="application/pdf,image/*" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white">
+                            <p class="text-xs text-vnGray mt-2">Optional. PDF or image, up to 15 MB. We use it to check the unit's measurements during your inspection.</p>
+                            <p id="floorPlanError" class="hidden text-sm font-medium text-red-700 mt-2" role="alert"></p>
                         </div>
                     </div>
                 </section>
@@ -303,7 +310,6 @@
                             </span>
                         </span>
                     </button>
-                    <p class="text-sm font-medium mt-4">Re-Check is not available after booking.</p>
                 </section>
 
                 <!-- STEP 8: Review & pay -->
@@ -397,7 +403,7 @@
             { key: 'when', title: 'Date & time' },
             { key: 'you', title: 'Your details' },
             { key: 'agent', title: 'Agent (optional)' },
-            { key: 'access', title: 'Access' },
+            { key: 'access', title: 'A few final things' },
             { key: 'recheck', title: 'Re-Check' },
             { key: 'review', title: 'Review & pay' },
         ];
@@ -1076,6 +1082,17 @@
         document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
         $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
+        // Floor plan: kept in memory only (a file can't go in sessionStorage); checked here for quick feedback.
+        // It is sent after payment, from the confirmation page (see assets/floor-plan-client.js).
+        let floorPlanFile = null;
+        $('floorPlan').addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            const msg = f ? VNFloorPlan.check(f) : '';
+            $('floorPlanError').textContent = msg;
+            $('floorPlanError').classList.toggle('hidden', !msg);
+            if (msg) e.target.value = '';
+            floorPlanFile = f && !msg ? f : null;
+        });
 
         // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
         const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
@@ -1122,7 +1139,7 @@
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
                 block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
-                block('Access', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
@@ -1181,6 +1198,8 @@
                 }
                 S.pendingRef = data.bookingReference;
                 save();
+                // Keep the chosen floor plan across the payment redirect. Never blocks checkout.
+                try { await VNFloorPlan.stash(data.bookingReference, floorPlanFile); } catch {}
                 try {
                     localStorage.setItem(`vn_intent_${data.bookingReference}`, data.paymentIntentId);
                     if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
