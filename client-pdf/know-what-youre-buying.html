@@ -12,6 +12,7 @@ h1,h2,h3,.h{font-family:'Urbanist',sans-serif}
 .page:last-child{page-break-after:auto}
 .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
 .top img{height:8mm}
+.sbtn{background:#000;color:#fff;font:600 8.5pt Urbanist;letter-spacing:.12em;text-transform:uppercase;padding:2.5mm 5mm;border-radius:3.5mm}
 .top span{font:600 8.5pt 'Urbanist';letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
 .photo{position:absolute;left:0;right:0;top:0;height:140mm;z-index:0;
  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 30%,#000 58%,transparent);}
@@ -65,7 +66,7 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
 
 <div class="page">
   <div class="photo"><img src="../assets/hero/villa-1672.webp" alt=""></div>
-  <div class="top"><img src="../logo/vantage_north_logo_light.png" alt="Vantage North"><span>Client pricing</span></div>
+  <div class="top"><img src="../logo/vantage_north_logo_light.png" alt="Vantage North"><a class="sbtn" href="https://reports.vantagenorth.ae/sample">Sample report</a></div>
   <div class="hero">
     <div class="pill"><img src="../assets/flags/ae.svg" alt="UAE">Dubai snagging - Australian standards<img src="../assets/flags/au.svg" alt="Australia"></div>
     <h1>Know what<br><b>you're buying</b></h1>
@@ -77,7 +78,6 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
       <div class="price"><div class="t">Townhouse</div><div class="f">From</div><div class="a">1,999<small>AED</small></div><div class="i">3 bed, 3 bath included</div></div>
       <div class="price"><div class="t">Villa</div><div class="f">From</div><div class="a">2,499<small>AED</small></div><div class="i">4 bed, 4 bath included</div></div>
     </div>
-    <p class="foot" style="text-align:left;margin-top:3mm">Optional re-check: +299 AED (apartments), +499 AED (townhouses and villas). Extra rooms +99 / +199 AED.</p>
   </div>
   <div class="sec" style="position:relative;z-index:2;margin-top:8mm">
     <div class="label">What we check</div>
