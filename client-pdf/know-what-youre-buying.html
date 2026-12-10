@@ -16,9 +16,10 @@ h1,h2,h3,.h{font-family:'Urbanist',sans-serif}
 .photo{position:absolute;left:0;right:0;top:0;height:140mm;z-index:0;
  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 30%,#000 58%,transparent);}
 .photo img{width:100%;height:100%;object-fit:cover;object-position:40% 55%;opacity:.4;filter:grayscale(1)}
-.hero{text-align:center;position:relative;z-index:2;margin:20mm 0 0}
+.hero{text-align:center;position:relative;z-index:2;margin:16mm 0 0}
 h1{font-weight:400;font-size:50pt;line-height:1.06;letter-spacing:-.02em}
 h1 b{font-weight:700}
+.pill{display:inline-flex;align-items:center;gap:2mm;border:1px solid #d4d4d4;background:rgba(255,255,255,.8);border-radius:99px;padding:1.8mm 4.5mm;font:600 8pt Urbanist;letter-spacing:.14em;text-transform:uppercase;color:var(--dark);margin-bottom:7mm}.pill img{width:4.2mm;height:4.2mm}
 .sub{font-size:11.5pt;color:var(--dark);line-height:1.55;margin-top:6mm}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:12mm;position:relative;z-index:2}
 .fact{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm;text-align:center}
@@ -42,10 +43,10 @@ h2{font-weight:700;font-size:20pt;margin:1.5mm 0 4mm}
 .cta h3{font-size:16pt;font-weight:700}
 .cta p{font-size:9pt;color:#ccc;margin-top:1.5mm;line-height:1.5}
 .cta .btn{background:#fff;color:#000;font:600 9pt 'Urbanist';letter-spacing:.12em;text-transform:uppercase;padding:3.5mm 6mm;border-radius:4mm;white-space:nowrap}
-.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.grid8{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}
 .chk{background:#fff;border:1px solid var(--line);border-radius:4mm;padding:4mm}
 .chk .no{font:600 8pt 'Urbanist';color:var(--gray)}
-.chk .nm{font:700 10.5pt 'Urbanist';margin:1mm 0}
+.chk .nm{font:700 9.5pt 'Urbanist';margin:1mm 0}
 .chk .d{font-size:7.5pt;color:var(--gray);line-height:1.4}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm}
 .step{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm}
@@ -67,6 +68,7 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
   <div class="photo"><img src="../assets/hero/villa-1672.webp" alt=""></div>
   <div class="top"><img src="../logo/vantage_north_logo_light.png" alt="Vantage North"><span>Client pricing</span></div>
   <div class="hero">
+    <div class="pill"><img src="../assets/flags/ae.svg" alt="UAE">Dubai snagging - Australian standards<img src="../assets/flags/au.svg" alt="Australia"></div>
     <h1>Know what<br><b>you're buying</b></h1>
     <p class="sub">Specialist snagging &amp; end-to-end defect resolution for Dubai properties.<br>We uncover hidden problems, so they don't become yours.</p>
   </div>
@@ -80,10 +82,10 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
     <div class="label">Price &amp; packages</div>
     <h2>Simple flat-rate pricing</h2>
     <div class="prices">
-      <div class="price"><div class="t">Studio</div><div class="f">From</div><div class="a">599<small>AED</small></div><div class="i">1 bathroom</div></div>
-      <div class="price"><div class="t">Apartment</div><div class="f">From</div><div class="a">899<small>AED</small></div><div class="i">1 bed, 2 bath included</div></div>
-      <div class="price"><div class="t">Townhouse</div><div class="f">From</div><div class="a">1,999<small>AED</small></div><div class="i">3 bed, 3 bath included</div></div>
-      <div class="price dark"><div class="t">Villa</div><div class="f">From</div><div class="a">2,499<small>AED</small></div><div class="i">4 bed, 4 bath included</div></div>
+      <div class="price"><div class="t">Studio</div><div class="f">From</div><div class="a">599<small>AED</small></div><div class="i">1 bathroom<br>&nbsp;</div></div>
+      <div class="price"><div class="t">Apartment</div><div class="f">From</div><div class="a">899<small>AED</small></div><div class="i">1 bed, 2 bath included<br>+99 AED per extra room</div></div>
+      <div class="price"><div class="t">Townhouse</div><div class="f">From</div><div class="a">1,999<small>AED</small></div><div class="i">3 bed, 3 bath included<br>+199 AED per extra room</div></div>
+      <div class="price dark"><div class="t">Villa</div><div class="f">From</div><div class="a">2,499<small>AED</small></div><div class="i">4 bed, 4 bath included<br>+199 AED per extra room</div></div>
     </div>
     <div class="notes">
       <div class="note"><b>Optional Re-Check</b>One return visit within 90 days to confirm the developer's repairs, with an updated report. +299 AED (apartments), +499 AED (townhouses and villas).</div>
@@ -92,7 +94,7 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
   </div>
 
   <div class="cta">
-    <div><h3>Ready to protect your property?</h3><p>Book online in 2 minutes, or message us.<br><a href="https://vantagenorth.ae/book">vantagenorth.ae/book</a> · <a href="https://wa.me/971585565311">+971 58 556 5311</a> · <a href="mailto:hello@vantagenorth.ae">hello@vantagenorth.ae</a></p></div>
+    <div><h3>Ready to protect your property?</h3><p>Book online in 2 minutes, or message us.<br><a href="https://vantagenorth.ae/book">vantagenorth.ae/book</a> · <a href="https://wa.me/971585565311">+971 58 556 5311</a> · <a href="mailto:hello@vantagenorth.ae">hello@vantagenorth.ae</a><br>Sample report: <a href="https://reports.vantagenorth.ae/sample">reports.vantagenorth.ae/sample</a></p></div>
     <a class="btn" href="https://vantagenorth.ae/book">Book now →</a>
   </div>
 </div>
@@ -103,16 +105,18 @@ a{color:inherit;text-decoration:none}.btn{display:inline-block}
 
   <div class="sec" style="margin-top:6mm">
     <div class="label">What we check</div>
-    <h2>Eight systems, every room</h2>
+    <h2>Ten systems, every room</h2>
     <div class="grid8">
-      <div class="chk"><div class="no">01</div><div class="nm">Electrical</div><div class="d">Boards, sockets, earthing, switches</div></div>
-      <div class="chk"><div class="no">02</div><div class="nm">Mechanical (HVAC)</div><div class="d">AC cooling, airflow, drainage</div></div>
-      <div class="chk"><div class="no">03</div><div class="nm">Plumbing</div><div class="d">Flow, leaks, water pressure, hidden moisture</div></div>
-      <div class="chk"><div class="no">04</div><div class="nm">Tile &amp; Grout</div><div class="d">Hollow, cracked or uneven tiles</div></div>
+      <div class="chk"><div class="no">01</div><div class="nm">Electrical</div><div class="d">Boards, breakers, sockets, earthing, switches</div></div>
+      <div class="chk"><div class="no">02</div><div class="nm">Mechanical (HVAC)</div><div class="d">AC cooling, airflow, thermostats, drainage</div></div>
+      <div class="chk"><div class="no">03</div><div class="nm">Plumbing</div><div class="d">Flow, leaks, water heaters, water pressure</div></div>
+      <div class="chk"><div class="no">04</div><div class="nm">Flooring &amp; Tiling</div><div class="d">Hollow, cracked or uneven tiles, failed grout</div></div>
       <div class="chk"><div class="no">05</div><div class="nm">Joinery</div><div class="d">Doors, wardrobes, kitchen cabinets</div></div>
-      <div class="chk"><div class="no">06</div><div class="nm">Walls &amp; Ceilings</div><div class="d">Cracks, damp, paint, plaster finish</div></div>
-      <div class="chk"><div class="no">07</div><div class="nm">Glazing &amp; Envelope</div><div class="d">Windows, seals, balcony drainage</div></div>
-      <div class="chk"><div class="no">08</div><div class="nm">Fire &amp; Safety</div><div class="d">Smoke detectors, sprinklers, railings</div></div>
+      <div class="chk"><div class="no">06</div><div class="nm">Walls &amp; Ceilings</div><div class="d">Cracks, damp, paint, plaster, hidden moisture</div></div>
+      <div class="chk"><div class="no">07</div><div class="nm">Glazing &amp; Doors</div><div class="d">Windows, sliding doors, seals, frames</div></div>
+      <div class="chk"><div class="no">08</div><div class="nm">Appliances</div><div class="d">Oven, hob, extractor, dishwasher</div></div>
+      <div class="chk"><div class="no">09</div><div class="nm">Fire &amp; Safety</div><div class="d">Smoke detectors, sprinklers, railings</div></div>
+      <div class="chk"><div class="no">10</div><div class="nm">Exterior &amp; Services</div><div class="d">Balconies, external walls, drainage, meters</div></div>
     </div>
     <p class="foot" style="text-align:left;margin-top:3.5mm">We test and measure, not just look: thermal imaging camera, moisture meter, water pressure gauge, socket &amp; RCD tester, laser level, tile sounding tool.</p>
   </div>
