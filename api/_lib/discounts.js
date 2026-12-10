@@ -92,11 +92,26 @@ async function loadPartnerRates() {
 }
 
 // Studios, apartments and houses (townhouses and villas) are priced separately by bedroom count.
-// Returns null when there is no partner rate for that size (e.g. a 4 bed apartment).
+// The partner table stops at 3 bed apartments and starts at 3 bed houses, so the gaps are filled:
+//  - Apartment above the largest listed size: that price plus the last step in the table
+//    (3 bed minus 2 bed) for each extra bedroom, so 4 and 5 bed apartments follow the same ladder.
+//  - House below the smallest listed size: the smallest listed price (fewer rooms never go below
+//    the base, the same rule as the direct prices).
+// Returns null only when the partner table has nothing for that type.
 function partnerRateFor(rates, propertyType, bedrooms) {
   const group = propertyType === 'Studio' ? 'studio' : propertyType === 'Apartment' ? 'apartment' : 'house';
   const beds = propertyType === 'Studio' ? 0 : Number(bedrooms);
-  return rates.find((r) => r.group === group && r.bedrooms === beds) || null;
+  const list = rates.filter((r) => r.group === group).sort((x, y) => x.bedrooms - y.bedrooms);
+  if (!list.length) return null;
+  const exact = list.find((r) => r.bedrooms === beds);
+  if (exact) return exact;
+  const first = list[0];
+  const last = list[list.length - 1];
+  if (beds < first.bedrooms) return first;
+  const prev = list[list.length - 2];
+  const step = prev ? Math.max(0, last.inspectionAed - prev.inspectionAed) : 0;
+  const extra = beds - last.bedrooms;
+  return { ...last, bedrooms: beds, inspectionAed: last.inspectionAed + step * extra };
 }
 
 // Partner code: swaps the direct price for the partner rate. Extra rooms are not charged on partner

@@ -468,7 +468,15 @@
             // No partner rate for a size (e.g. a 4 bed apartment) keeps the direct price.
             if (S.discount && S.discount.type === 'partner') {
                 const group = S.type === 'Studio' ? 'studio' : S.type === 'Apartment' ? 'apartment' : 'house';
-                const rate = (S.discount.rates || []).find((r) => r.group === group && r.bedrooms === beds);
+                // Gaps in the partner list are filled the same way as api/_lib/discounts.js (partnerRateFor):
+                // above the largest listed size = its price + the last step per extra bedroom; below the smallest = the smallest.
+                const list = (S.discount.rates || []).filter((r) => r.group === group).sort((x, y) => x.bedrooms - y.bedrooms);
+                let rate = list.find((r) => r.bedrooms === beds) || null;
+                if (!rate && list.length) {
+                    const first = list[0], last = list[list.length - 1], prev = list[list.length - 2];
+                    if (beds < first.bedrooms) rate = first;
+                    else rate = { ...last, inspectionAed: last.inspectionAed + (prev ? Math.max(0, last.inspectionAed - prev.inspectionAed) : 0) * (beds - last.bedrooms) };
+                }
                 if (rate) {
                     const pRecheck = S.recheck ? rate.recheckAed : 0;
                     const total = rate.inspectionAed + pRecheck;
