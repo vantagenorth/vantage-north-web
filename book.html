@@ -258,7 +258,7 @@
 
                 <!-- STEP 6: Access -->
                 <section data-step="access" class="step-panel hidden">
-                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Access on the day</h1>
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">A few final things</h1>
                     <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
@@ -310,7 +310,6 @@
                             </span>
                         </span>
                     </button>
-                    <p class="text-sm font-medium mt-4">Re-Check is not available after booking.</p>
                 </section>
 
                 <!-- STEP 8: Review & pay -->
@@ -404,7 +403,7 @@
             { key: 'when', title: 'Date & time' },
             { key: 'you', title: 'Your details' },
             { key: 'agent', title: 'Agent (optional)' },
-            { key: 'access', title: 'Access' },
+            { key: 'access', title: 'A few final things' },
             { key: 'recheck', title: 'Re-Check' },
             { key: 'review', title: 'Review & pay' },
         ];
@@ -1098,7 +1097,7 @@
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
                 block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
-                block('Access', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
+                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
