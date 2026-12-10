@@ -424,6 +424,7 @@
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
             discount: null,         // { code, type:'percent', percent } or { code, type:'partner', rates } once the server says the code works; checked again at checkout
+            agentFromCode: false,   // the agent came from a partner code
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -436,7 +437,7 @@
 
         // Links from the homepage: ?reason=… preselects the reason, and the quote tool's
         // ?type=&beds=&baths=&recheck=1 carries over the size and Re-Check.
-        (function () {
+        function applyUrlSize() {
             const q = new URLSearchParams(location.search);
             const r = (q.get('reason') || '').toLowerCase();
             const hit = REASONS.find(([v]) => v.toLowerCase() === r);
@@ -450,7 +451,8 @@
                 S.bathrooms = Math.max(cfg.minBaths, Math.min(CUSTOM_QUOTE_ROOMS, num(q.get('baths'), cfg.includedBaths)));
             }
             if (q.get('recheck') === '1') S.recheck = true;
-        })();
+        }
+        applyUrlSize();
 
         // ---------- Pricing (same table as /book and the homepage; the server recalculates) ----------
         const customQuote = () => S.type !== 'Studio' && ((S.bedrooms ?? 0) >= CUSTOM_QUOTE_ROOMS || (S.bathrooms ?? 0) >= CUSTOM_QUOTE_ROOMS);
@@ -620,6 +622,21 @@
                 msg.classList.toggle('hidden', !discountMsg);
             });
         }
+        // A partner code belongs to an agent: they are attached to the booking (the server does the same).
+        function setDiscountFromServer(data) {
+            S.discount = data.type === 'partner'
+                ? { code: data.code, type: 'partner', rates: data.rates || [], agent: data.agent || null }
+                : { code: data.code, type: 'percent', percent: Number(data.percent) };
+            if (S.discount.type === 'partner' && S.discount.agent) {
+                const a = S.discount.agent;
+                Object.assign(S, { agentMode: 'picked', agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: '', agentPhone: '', agentFromCode: true });
+            }
+        }
+        function clearDiscount() {
+            S.discount = null;
+            if (S.agentFromCode) clearAgent();
+            S.agentFromCode = false;
+        }
         async function applyDiscount(raw, form) {
             const code = String(raw || '').trim().toUpperCase();
             if (!code) { discountMsg = 'Please enter a code.'; return renderDiscount(); }
@@ -630,9 +647,7 @@
                 const res = await fetch(`/api/checkout?discount=${encodeURIComponent(code)}`);
                 const data = await res.json();
                 if (res.ok && data.valid) {
-                    S.discount = data.type === 'partner'
-                        ? { code: data.code, type: 'partner', rates: data.rates || [] }
-                        : { code: data.code, type: 'percent', percent: Number(data.percent) };
+                    setDiscountFromServer(data);
                     discountMsg = '';
                     document.querySelectorAll('[data-discount-input]').forEach((i) => { i.value = ''; });
                 } else {
@@ -650,7 +665,7 @@
             applyDiscount(form.querySelector('[data-discount-input]').value, form);
         }));
         document.querySelectorAll('[data-discount-remove]').forEach((b) => b.addEventListener('click', () => {
-            S.discount = null; discountMsg = ''; save(); renderSummary(); renderNav();
+            clearDiscount(); discountMsg = ''; save(); renderSummary(); renderNav();
         }));
         $('mobileSummaryToggle').addEventListener('click', () => {
             const open = $('mobileSummary').classList.toggle('hidden') === false;
@@ -1158,7 +1173,7 @@
                 if (!res.ok) {
                     if (data.discountRejected) {
                         // The code stopped working (e.g. expired since it was applied): drop it and show the full price.
-                        S.discount = null; discountMsg = data.error || ''; save(); renderSummary();
+                        clearDiscount(); discountMsg = data.error || ''; save(); renderSummary();
                         throw new Error(`${data.error || 'That discount code no longer works.'} It has been removed, so the total is now ${totalText()}. Tap Pay to continue.`);
                     }
                     if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
@@ -1183,47 +1198,98 @@
         }
 
         // ---------- Start ----------
-        const params = new URLSearchParams(location.search);
-        let start = Math.min(Number(S.step) || 0, firstIncomplete());
-        if (params.get('cancelled') === '1') {
-            // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
-            $('cancelledBanner').classList.remove('hidden');
-            S.slot = null;
-            S.pendingRef = null;
-            start = Math.min(start, stepIndex('when'));
-            history.replaceState(null, '', location.pathname);
-        } else if (S.pendingRef) {
-            // Came back after going to payment without cancelling (most likely paid): start a new booking.
-            Object.assign(S, JSON.parse(JSON.stringify(FRESH)));
-            start = 0;
-        }
-        renderSummary();
-        goTo(start, { scroll: false });
-        if (S.type) prefetchSlots();
-
-        // Book now on a /projects page links here with ?project=<id>: pick that project, as if tapped in the search.
-        // The list is a static file built with those pages (scripts/site/build.mjs); the server re-reads the project by id.
-        const linkedProject = params.get('project');
-        if (params.get('cancelled') !== '1' && /^[0-9a-f-]{36}$/i.test(linkedProject || '') && S.project?.id !== linkedProject) {
-            fetch('/projects/booking.json')
-                .then((r) => (r.ok ? r.json() : []))
-                .then((list) => {
-                    const p = Array.isArray(list) && list.find((x) => x && x.id === linkedProject);
-                    if (!p || S.project?.id === p.id) return;
-                    S.project = { id: p.id, name: p.name, area: p.area || null, developer: p.developer || null, propertyType: p.propertyType || null, photoUrl: p.photoUrl || null };
-                    S.manual = false;
-                    S.unitArea = '';
-                    if (!S.type || !typeOptions().includes(S.type)) {
-                        S.type = null;
-                        if (p.propertyType) setType(p.propertyType);
-                    }
-                    save();
-                    prefetchSlots();
-                    renderSummary();
-                    goTo(S.step <= 1 ? 1 : S.step, { scroll: false });
-                })
+        // Prices: the table in public.rates (through /api/checkout?pricing=1) replaces the one in /pricing.js,
+        // so a price change is one edit in the database. If it cannot be read in time, pricing.js is used.
+        // The server works out the charged price from the same table.
+        function loadLivePricing() {
+            const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+            const load = fetch('/api/checkout?pricing=1')
+                .then((r) => (r.ok ? r.json() : null))
+                .then((d) => { if (d && d.pricing) Object.keys(d.pricing).forEach((t) => { if (PRICING[t]) Object.assign(PRICING[t], d.pricing[t]); }); })
                 .catch(() => {});
+            return Promise.race([load, timeout]);
         }
+
+        // Links for agents and re-bookings: any of these can be in the link, all optional.
+        //   project=<project id>  unit=<unit no.>  type=Apartment  beds=2  baths=2  recheck=1  reason=Handover
+        //   code=<discount or partner code>  name=  email=  phone=   (the client's details)
+        // A partner code also brings in its agent. The address is cleaned afterwards, so the client's
+        // details do not stay in the address bar, history or shared screenshots.
+        const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
+        function linkPrefill() {
+            const tasks = [];
+            const unit = clean(params.get('unit'), 40);
+            if (unit) S.unitNumber = unit;
+            const nm = clean(params.get('name'), 80), em = clean(params.get('email'), 120).toLowerCase(), ph = clean(params.get('phone'), 30);
+            if (nm) S.fullName = nm;
+            if (em && emailOk(em)) S.email = em;
+            if (ph) S.phone = ph;
+            const linkedProject = params.get('project');
+            if (/^[0-9a-f-]{36}$/i.test(linkedProject || '') && S.project?.id !== linkedProject) {
+                // The list is a static file built with the /projects pages (scripts/site/build.mjs); the server re-reads the project by id.
+                tasks.push(fetch('/projects/booking.json')
+                    .then((r) => (r.ok ? r.json() : []))
+                    .then((list) => {
+                        const p = Array.isArray(list) && list.find((x) => x && x.id === linkedProject);
+                        if (!p) return;
+                        S.project = { id: p.id, name: p.name, area: p.area || null, developer: p.developer || null, propertyType: p.propertyType || null, photoUrl: p.photoUrl || null };
+                        S.manual = false;
+                        S.unitArea = '';
+                        if (!S.type || !typeOptions().includes(S.type)) {
+                            S.type = null;
+                            if (p.propertyType) setType(p.propertyType);
+                        }
+                    }).catch(() => {}));
+            }
+            const code = clean(params.get('code'), 40).toUpperCase();
+            if (code) {
+                tasks.push(fetch(`/api/checkout?discount=${encodeURIComponent(code)}`)
+                    .then((r) => r.json())
+                    .then((data) => { if (data && data.valid) setDiscountFromServer(data); else discountMsg = (data && data.message) || ''; })
+                    .catch(() => {}));
+            }
+            return tasks;
+        }
+
+        const params = new URLSearchParams(location.search);
+        function boot(linkTasks) {
+            let start = Math.min(Number(S.step) || 0, firstIncomplete());
+            if (params.get('cancelled') === '1') {
+                // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
+                $('cancelledBanner').classList.remove('hidden');
+                S.slot = null;
+                S.pendingRef = null;
+                start = Math.min(start, stepIndex('when'));
+                history.replaceState(null, '', location.pathname);
+            }
+            renderSummary();
+            goTo(start, { scroll: false });
+            if (S.type) prefetchSlots();
+            if (!linkTasks.length) return;
+            Promise.all(linkTasks).then(() => {
+                save();
+                history.replaceState(null, '', location.pathname);
+                if (S.type) prefetchSlots();
+                renderSummary();
+                // Open at the first step that still needs an answer (usually the date and time).
+                goTo(Math.min(firstIncomplete(), STEPS.length - 2), { scroll: false });
+            });
+        }
+
+        loadLivePricing().then(() => {
+            let linkTasks = [];
+            if (params.get('cancelled') !== '1') {
+                if (S.pendingRef) {
+                    // Came back after going to payment without cancelling (most likely paid): start a new booking.
+                    Object.assign(S, JSON.parse(JSON.stringify(FRESH)));
+                    S.pendingRef = null;
+                    applyUrlSize();
+                }
+                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code'].some((k) => params.get(k));
+                if (hasLink) linkTasks = linkPrefill();
+            }
+            boot(linkTasks);
+        });
     })();
     </script>
 </body>

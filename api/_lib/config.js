@@ -100,7 +100,8 @@ function wantsRecheck(recheck, packageType) {
   return recheck === true || recheck === 'true' || recheck === 1 || recheck === '1';
 }
 
-function calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck }) {
+// rates: optional price table (from rates.js); defaults to BASE_RATES above.
+function calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck, rates }) {
   if (isLuxuryHome(propertyType, bedroomTier, buaSqft, bedrooms)) {
     return {
       isLuxuryQuote: true,
@@ -115,7 +116,7 @@ function calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqf
     };
   }
 
-  const cfg = BASE_RATES[propertyType];
+  const cfg = (rates || BASE_RATES)[propertyType];
   if (!cfg) {
     return { error: `Unsupported propertyType: ${propertyType}` };
   }

@@ -7,6 +7,7 @@ const {
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
+const { loadDirectRates, pricingForClient } = require('./_lib/rates');
 const { lookupDiscount, applyDiscount, DISCOUNT_MESSAGES } = require('./_lib/discounts');
 
 // GET /api/checkout?discount=CODE: checks a discount code for the booking summary.
@@ -27,6 +28,11 @@ async function checkDiscount(req, res) {
 }
 
 module.exports = async function handler(req, res) {
+  // GET /api/checkout?pricing=1: the direct price table (from public.rates) for the booking form.
+  if (req.method === 'GET' && req.query && 'pricing' in req.query) {
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    return res.status(200).json({ pricing: await pricingForClient() });
+  }
   if (req.method === 'GET' && req.query && 'discount' in req.query) {
     return checkDiscount(req, res);
   }
@@ -76,7 +82,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Please complete all required personal, unit, on-site access, and schedule fields.' });
     }
 
-    const baseQuote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck });
+    const baseQuote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck, rates: await loadDirectRates() });
     if (baseQuote.error) {
       return res.status(400).json({ error: baseQuote.error });
     }
