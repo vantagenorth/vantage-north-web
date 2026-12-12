@@ -63,12 +63,42 @@ async function projectCards(q, res) {
   return res.status(200).json({ projects });
 }
 
+// GET /api/project-suggest?id=<uuid>: one project by id, archived or not, for booking links
+// (/book?project=<id>). Booking is open for every saved project, so this has no age or archive rule.
+async function projectById(id, res) {
+  const r = await supabaseFetch(`projects?select=${CARD_FIELDS}&id=eq.${id}&limit=1`, { method: 'GET' });
+  const p = Array.isArray(r.data) ? r.data[0] : null;
+  res.setHeader('Cache-Control', 'private, max-age=300');
+  if (!p) return res.status(200).json({ project: null });
+  return res.status(200).json({
+    project: {
+      id: p.id,
+      name: p.name,
+      area: p.area || null,
+      developer: p.developers?.name || null,
+      propertyType: PROPERTY_TYPES.has(p.property_type) ? p.property_type : null,
+      photoUrl: publicProjectPhoto(p.photo_url),
+    },
+  });
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const q = String(req.query?.q || '').trim().slice(0, 80);
+  const id = String(req.query?.id || '').trim();
+  if (id) {
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !isSupabaseConfigured()) return res.status(200).json({ project: null });
+    try {
+      return await projectById(id, res);
+    } catch (err) {
+      console.warn('project-suggest id failed:', err.message);
+      return res.status(200).json({ project: null });
+    }
+  }
+
+  const q =String(req.query?.q || '').trim().slice(0, 80);
   if (q.length < 3 || !isSupabaseConfigured()) {
     return res.status(200).json({ suggestions: [], projects: [] });
   }
