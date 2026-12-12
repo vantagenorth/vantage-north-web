@@ -1232,6 +1232,7 @@
         // Links for agents and re-bookings: any of these can be in the link, all optional.
         //   project=<project id>  unit=<unit no.>  type=Apartment  beds=2  baths=2  recheck=1  reason=Handover
         //   code=<discount or partner code>  name=  email=  phone=   (the client's details)
+        //   start=unit  opens on that step (project, unit, when, you, ...) instead of the first unanswered one
         // A partner code also brings in its agent. The address is cleaned afterwards, so the client's
         // details do not stay in the address bar, history or shared screenshots.
         const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
@@ -1285,14 +1286,17 @@
             renderSummary();
             goTo(start, { scroll: false });
             if (S.type) prefetchSlots();
-            if (!linkTasks.length) return;
+            // ?start=unit (or project, unit, when, you, ...) opens on that step instead of the first unanswered one.
+            // It never skips past a step that still needs an answer.
+            const startKey = (params.get('start') || '').toLowerCase();
+            if (!linkTasks.length && stepIndex(startKey) < 0) return;
             Promise.all(linkTasks).then(() => {
                 save();
                 history.replaceState(null, '', location.pathname);
                 if (S.type) prefetchSlots();
                 renderSummary();
                 // Open at the first step that still needs an answer (usually the date and time).
-                goTo(Math.min(firstIncomplete(), STEPS.length - 2), { scroll: false });
+                goTo(Math.min(stepIndex(startKey) >= 0 ? stepIndex(startKey) : firstIncomplete(), firstIncomplete(), STEPS.length - 2), { scroll: false });
             });
         }
 
@@ -1305,7 +1309,7 @@
                     S.pendingRef = null;
                     applyUrlSize();
                 }
-                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code'].some((k) => params.get(k));
+                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start'].some((k) => params.get(k));
                 if (hasLink) linkTasks = linkPrefill();
             }
             boot(linkTasks);
