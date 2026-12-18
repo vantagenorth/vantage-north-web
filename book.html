@@ -472,7 +472,8 @@
             const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
             const subtotal = base + recheckAed;
-            // Partner code: the partner price list replaces the direct prices (same lookup as api/_lib/discounts.js).
+            // Partner code: the partner price list replaces the direct inspection price (same lookup as
+            // api/_lib/discounts.js). The Re-Check is never discounted: it keeps the direct price.
             // No partner rate for a size (e.g. a 4 bed apartment) keeps the direct price.
             if (S.discount && S.discount.type === 'partner') {
                 const group = S.type === 'Studio' ? 'studio' : S.type === 'Apartment' ? 'apartment' : 'house';
@@ -486,10 +487,9 @@
                     else rate = { ...last, inspectionAed: last.inspectionAed + (prev ? Math.max(0, last.inspectionAed - prev.inspectionAed) : 0) * (beds - last.bedrooms) };
                 }
                 if (rate) {
-                    const pRecheck = S.recheck ? rate.recheckAed : 0;
-                    const total = rate.inspectionAed + pRecheck;
+                    const total = rate.inspectionAed + recheckAed;
                     return { type: S.type, beds, baths, baseRate: rate.inspectionAed, extraRoom: 0, extraBeds: 0, extraBaths: 0, base: rate.inspectionAed,
-                             recheckPrice: rate.recheckAed, recheckAed: pRecheck, subtotal, discountAed: 0, total, partner: true,
+                             recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed: 0, total, partner: true,
                              label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
                 }
                 return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
