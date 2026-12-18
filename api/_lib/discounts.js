@@ -114,13 +114,14 @@ function partnerRateFor(rates, propertyType, bedrooms) {
   return { ...last, bedrooms: beds, inspectionAed: last.inspectionAed + step * extra };
 }
 
-// Partner code: swaps the direct price for the partner rate. Extra rooms are not charged on partner
-// rates. Where no partner rate exists for the size, the direct price stays.
+// Partner code: swaps the direct inspection price for the partner rate. The Re-Check is never
+// discounted: it keeps the direct price. Extra rooms are not charged on partner rates. Where no
+// partner rate exists for the size, the direct price stays.
 function applyPartnerRates(quote, discount) {
   const rate = partnerRateFor(discount.rates, quote.propertyType, quote.bedrooms);
   if (!rate) return { ...quote, partnerRateMissing: true };
   const subtotalAed = quote.priceAed;
-  const recheckAed = quote.recheck ? rate.recheckAed : 0;
+  const recheckAed = quote.recheck ? Number(quote.pricingBreakdown?.recheckAed) || 0 : 0;
   const priceAed = rate.inspectionAed + recheckAed;
   const discountAed = Math.max(0, subtotalAed - priceAed);
   return {
