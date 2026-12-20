@@ -322,6 +322,8 @@ async function handlePost(req, res) {
 }
 
 module.exports = async function handler(req, res) {
+  // Partner booking links are taken down (book.vantagenorth.ae/{code}). Remove this line to restore.
+  return res.status(410).json({ active: false, error: 'Partner booking links are no longer available.' });
   if (req.method === 'GET') return handleGet(req, res);
   if (req.method === 'POST') {
     try {
