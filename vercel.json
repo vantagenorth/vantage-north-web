@@ -61,29 +61,14 @@
       "source": "/booking-test",
       "destination": "/book",
       "permanent": false
+    },
+    {
+      "source": "/partner-book",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "book.vantagenorth.ae"
-        }
-      ],
-      "destination": "/partner-book"
-    },
-    {
-      "source": "/:code([A-Za-z0-9-]{3,40})",
-      "has": [
-        {
-          "type": "host",
-          "value": "book.vantagenorth.ae"
-        }
-      ],
-      "destination": "/partner-book"
-    },
     {
       "source": "/:ref([Vv][Nn]-[A-Za-z0-9-]+)",
       "has": [
@@ -146,34 +131,6 @@
     {
       "source": "/api/manage-booking",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "book.vantagenorth.ae"
-        }
-      ],
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/partner-book",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
         {
           "key": "Cache-Control",
           "value": "no-store"
