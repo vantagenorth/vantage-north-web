@@ -517,6 +517,21 @@ async function updateCheckoutHoldStatus(bookingReference, status) {
   } catch {}
 }
 
+// Frees a held time straight away. The status stays 'pending' on purpose: a late
+// payment can still claim the hold, and the health job still checks it with Ziina.
+async function expireCheckoutHold(bookingReference) {
+  if (!isSupabaseConfigured() || !bookingReference) return false;
+  const res = await supabaseFetch(
+    `checkout_holds?booking_reference=eq.${encodeURIComponent(bookingReference)}&status=eq.pending`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ expires_at: new Date().toISOString() }),
+    }
+  );
+  return Array.isArray(res.data) && res.data.length > 0;
+}
+
 async function claimCheckoutHold(bookingReference) {
   if (!isSupabaseConfigured() || !bookingReference) return { available: false, claimed: true };
   try {
@@ -697,6 +712,7 @@ module.exports = {
   getCheckoutHoldByIntentId,
   updateCheckoutHoldStatus,
   claimCheckoutHold,
+  expireCheckoutHold,
   deleteCheckoutHold,
   signBookingToken,
   verifyBookingToken,
