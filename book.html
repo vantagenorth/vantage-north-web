@@ -1284,7 +1284,7 @@
         function boot(linkTasks) {
             let start = Math.min(Number(S.step) || 0, firstIncomplete());
             if (params.get('cancelled') === '1') {
-                // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
+                // Ask for a time again: the list may have changed while they were away.
                 $('cancelledBanner').classList.remove('hidden');
                 S.slot = null;
                 S.pendingRef = null;
@@ -1308,7 +1308,27 @@
             });
         }
 
-        loadLivePricing().then(() => {
+        // Back from the payment page: give the held time back if nothing was paid (the server
+        // checks with Ziina). Never holds the page up for more than 4 seconds.
+        function releaseHold(ref) {
+            let token = null;
+            try { token = ref && localStorage.getItem(`vn_token_${ref}`); } catch {}
+            if (!token) return Promise.resolve();
+            const call = fetch('/api/checkout?release=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingReference: ref, token }) }).catch(() => {});
+            return Promise.race([call, new Promise((done) => setTimeout(done, 4000))]);
+        }
+        // The browser's Back button can restore this page as it was, without reloading it.
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted || !S.pendingRef) return;
+            releaseHold(S.pendingRef).then(() => {
+                Object.keys(slotCache).forEach((k) => delete slotCache[k]);
+                renderNav();
+                if (STEPS[S.step].key === 'when') ensureSlots();
+            });
+        });
+
+        const returningRef = params.get('cancelled') === '1' ? params.get('booking_ref') || S.pendingRef : S.pendingRef;
+        Promise.all([loadLivePricing(), releaseHold(returningRef)]).then(() => {
             let linkTasks = [];
             if (params.get('cancelled') !== '1') {
                 if (S.pendingRef) {

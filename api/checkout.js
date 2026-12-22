@@ -4,6 +4,9 @@ const {
   signBookingToken,
   getActiveCheckoutHolds,
   createCheckoutHold,
+  getCheckoutHoldByRef,
+  expireCheckoutHold,
+  verifyBookingToken,
   getAgentContact,
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
@@ -28,6 +31,66 @@ async function checkDiscount(req, res) {
   return res.status(200).json({ valid: true, code: d.code, type: 'percent', percent: d.percent });
 }
 
+// Ziina statuses where no money is on its way. 'pending' and 'requires_user_action'
+// (3-D Secure) may still complete, so those keep their time.
+const UNPAID_STATUSES = ['requires_payment_instrument', 'failed', 'canceled'];
+
+// POST /api/checkout?release=1 { bookingReference, token }: the customer came back from the
+// payment page without paying, so their time goes back on the calendar now instead of
+// after 15 minutes. The signed token means only that browser can release the hold.
+async function releaseHold(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  let bookingReference = null;
+  let intentId = null;
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    const booking = verifyBookingToken(body.token);
+    if (!booking || booking.bookingReference !== body.bookingReference) {
+      return res.status(403).json({ released: false });
+    }
+    bookingReference = booking.bookingReference;
+
+    const hold = await getCheckoutHoldByRef(bookingReference);
+    intentId = hold?.ziina_payment_intent_id || null;
+    if (!intentId || hold.status !== 'pending' || !(new Date(hold.expires_at).getTime() > Date.now())) {
+      return res.status(200).json({ released: false });
+    }
+
+    const ziinaRes = await fetch(`https://api-v2.ziina.com/api/payment_intent/${encodeURIComponent(intentId)}`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${process.env.ZIINA_API_KEY}` },
+    });
+    const ziinaData = await ziinaRes.json().catch(() => ({}));
+    if (!ziinaRes.ok || !UNPAID_STATUSES.includes(ziinaData.status)) {
+      return res.status(200).json({ released: false });
+    }
+
+    const released = await expireCheckoutHold(bookingReference);
+    if (released) {
+      await logPaymentEvent({
+        source: 'checkout',
+        event: 'hold.released',
+        bookingReference,
+        intentId,
+        ziinaStatus: ziinaData.status,
+        message: 'Customer left payment without paying; the time is open again',
+      });
+    }
+    return res.status(200).json({ released });
+  } catch (err) {
+    // The hold still runs out by itself after 15 minutes.
+    await logPaymentEvent({
+      source: 'checkout',
+      event: 'hold.release_failed',
+      level: 'warn',
+      bookingReference,
+      intentId,
+      message: errorMessageOf(err),
+    });
+    return res.status(200).json({ released: false });
+  }
+}
+
 module.exports = async function handler(req, res) {
   // GET /api/checkout?pricing=1: the direct price table (from public.rates) for the booking form.
   if (req.method === 'GET' && req.query && 'pricing' in req.query) {
@@ -39,6 +102,9 @@ module.exports = async function handler(req, res) {
   }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+  if (req.query && 'release' in req.query) {
+    return releaseHold(req, res);
   }
 
   let bookingReference = null;
