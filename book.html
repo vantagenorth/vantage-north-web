@@ -806,7 +806,7 @@
 
         // ---------- Step 3: calendar (same /api/slots as /book) ----------
         // Open times depend only on how long the inspection takes (same rule as the server), so they're
-        // fetched in the background as soon as the size is known and reused for 5 minutes.
+        // fetched in the background as soon as the size is known and reused for 1 minute.
         // The time is checked again at checkout, so a slightly old list can't double-book.
         const cal = { key: null, slotsByDate: {}, year: null, month: null };
         const slotCache = {};   // minutes -> { at, promise }
@@ -814,7 +814,7 @@
         function loadSlots(q) {
             const mins = inspectionMinutes(q);
             const hit = slotCache[mins];
-            if (hit && Date.now() - hit.at < 5 * 60 * 1000) return hit.promise;
+            if (hit && Date.now() - hit.at < 60 * 1000) return hit.promise;
             const promise = fetch(`/api/slots?${new URLSearchParams({ propertyType: q.type, bedrooms: String(q.beds) })}`)
                 .then(async (res) => {
                     const data = await res.json();

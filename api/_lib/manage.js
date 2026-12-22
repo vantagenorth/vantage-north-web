@@ -246,9 +246,9 @@ function rescheduleEmailHtml({ booking, previousStart, newStart, nonRefundable }
       <h1 style="font-size:24px; margin:0 0 16px; font-weight:600;">Your inspection has a new time</h1>
       <p style="font-size:15px; line-height:1.6; color:#2B2B2B; margin:0 0 20px;">Hi ${escapeHtml(name)}, your inspection has been moved. Nothing else about your booking has changed.</p>
       ${detailRows([
-        ['Booking Reference', booking.booking_reference, true],
         ['New Date & Time', `${formatDubaiTime(newStart)} (Dubai)`, true],
         previousStart ? ['Previous Time', `${formatDubaiTime(previousStart)} (Dubai)`] : null,
+        ['Booking Reference', booking.booking_reference],
       ])}
       ${nonRefundable ? `<p style="font-size:13px; line-height:1.6; color:#92400E; background:#FEF3C7; border:1px solid #F59E0B; border-radius:8px; padding:12px 14px; margin:0 0 16px;">Because this change was made within 24 hours of your previous appointment, this booking is now non-refundable if it is cancelled later. You can still reschedule.</p>` : ''}
       <p style="font-size:13px; line-height:1.6; color:#646464; margin:0;">Please make sure DEWA (electricity &amp; water) and site access are arranged for the new time.</p>
@@ -272,9 +272,9 @@ function cancelEmailHtml({ booking, refundAmountAed, refundStatus }) {
       <h1 style="font-size:24px; margin:0 0 16px; font-weight:600;">Your inspection has been cancelled</h1>
       <p style="font-size:15px; line-height:1.6; color:#2B2B2B; margin:0 0 20px;">Hi ${escapeHtml(name)}, we've cancelled your inspection as requested.</p>
       ${detailRows([
-        ['Booking Reference', booking.booking_reference, true],
         ['Cancelled Appointment', `${formatDubaiTime(booking.scheduled_start)} (Dubai)`],
         ['Refund', refundAmountAed > 0 ? `${refundAmountAed.toLocaleString()} AED` : 'None', true],
+        ['Booking Reference', booking.booking_reference],
       ])}
       <p style="font-size:14px; line-height:1.6; color:#2B2B2B; margin:0 0 16px;">${refundLine}</p>
       <p style="font-size:13px; line-height:1.6; color:#646464; margin:0;">Need an inspection after all? You can book again any time at <a href="https://vantagenorth.ae/book" style="color:#000000;">vantagenorth.ae/book</a>.</p>`);

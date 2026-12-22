@@ -64,10 +64,6 @@
 
             <div class="bg-vnBg border border-neutral-200 rounded-xl p-5 space-y-3 text-sm">
                 <div class="flex justify-between gap-4">
-                    <span class="text-vnGray">Booking Reference</span>
-                    <span id="cRef" class="font-semibold"></span>
-                </div>
-                <div class="flex justify-between gap-4">
                     <span class="text-vnGray">Inspection Date &amp; Time</span>
                     <span id="cTime" class="font-semibold text-right"></span>
                 </div>
@@ -82,10 +78,6 @@
                 <div class="flex justify-between gap-4">
                     <span class="text-vnGray">Unit &amp; Project</span>
                     <span id="cUnit" class="text-right"></span>
-                </div>
-                <div id="cPaymentIdRow" class="hidden flex justify-between gap-4">
-                    <span class="text-vnGray">Payment ID</span>
-                    <span id="cPaymentId" class="text-right text-xs text-vnGray font-mono"></span>
                 </div>
                 <div id="cItemizedRows" class="pt-3 border-t border-neutral-200 space-y-1.5 text-xs text-vnDarkGray"></div>
                 <div class="flex justify-between gap-4 pt-3 border-t border-neutral-200">
@@ -109,6 +101,8 @@
             </div>
 
             <p class="text-[11px] text-vnGray pt-1">
+                Booking reference: <span id="cRef"></span><br>
+                <span id="cPaymentIdRow" class="hidden">Payment ID: <span id="cPaymentId"></span><br></span>
                 Receipt issued by <strong>Al Marsad Property Observer L.L.C S.O.C</strong> trading as <strong>Vantage North</strong> · Dubai, UAE ·
                 <a href="https://vantagenorth.ae/terms#booking" target="_blank" rel="noopener" class="underline hover:text-black">Booking, Rescheduling &amp; Cancellation Policy</a>
             </p>

@@ -118,8 +118,6 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
       ${collisionBanner}
       <div style="background:#FAFAFA; border:1px solid #E5E5E5; border-radius:8px; padding:20px; margin-bottom:20px;">
         <table style="width:100%; border-collapse:collapse; font-size:14px;">
-          <tr><td style="padding:6px 0; color:#646464;">Booking Reference</td><td style="padding:6px 0; text-align:right; font-weight:600;">${b.bookingReference}</td></tr>
-          <tr><td style="padding:6px 0; color:#646464;">Payment ID</td><td style="padding:6px 0; text-align:right; font-size:12px; color:#646464;">${b.intentId}</td></tr>
           <tr><td style="padding:6px 0; color:#646464;">Inspection Date &amp; Time</td><td style="padding:6px 0; text-align:right; font-weight:600;">${dubaiTime} (Dubai)</td></tr>
           <tr><td style="padding:6px 0; color:#646464;">Property</td><td style="padding:6px 0; text-align:right;">${b.propertyType} — ${b.bedroomTier}</td></tr>
           <tr><td style="padding:6px 0; color:#646464;">Unit / Project</td><td style="padding:6px 0; text-align:right;">${b.unitNumber}, ${b.projectName} (${b.areaCommunity})</td></tr>
@@ -149,6 +147,9 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
         Issued by <strong>Al Marsad Property Observer L.L.C S.O.C</strong> trading as <strong>Vantage North</strong> · Dubai, UAE
       </p>
       ${manageButtons}
+      <p style="font-size:11px; line-height:1.6; color:#888888; margin:20px 0 0;">
+        Booking reference: ${b.bookingReference}<br>Payment ID: ${b.intentId}
+      </p>
     </div>
   </div>`;
 }
