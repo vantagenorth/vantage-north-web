@@ -228,7 +228,9 @@
                 }
 
                 const emailNote = document.getElementById('emailStatusNote');
-                if (data.emailResult?.sent) {
+                if (data.emailResult?.sent && b.paidBy === 'agent') {
+                    emailNote.textContent = `A confirmation email has been sent to ${b.email}. The receipt goes to the agent.`;
+                } else if (data.emailResult?.sent) {
                     emailNote.textContent = `A confirmation email with your itemized receipt has been sent to ${b.email}.`;
                 } else if (data.alreadyConfirmed) {
                     emailNote.textContent = `Booking confirmed for ${b.email}.`;

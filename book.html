@@ -426,6 +426,7 @@
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
             agentMode: 'search',    // search | picked | form
+            paying: '',             // 'agent' only when the booking link says paying=agent
             agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
@@ -555,6 +556,8 @@
                     if (!phoneOk(S.phone)) return 'Please add your phone number.';
                     return '';
                 case 'agent':
+                    if (S.paying === 'agent' && S.agentMode === 'search') return 'Please add the agent who is paying.';
+                    if (S.paying === 'agent' && S.agentMode === 'form' && !S.agentEmail.trim()) return "Please add the agent's email, so we can send the receipt.";
                     if (S.agentMode !== 'form') return '';
                     if (!S.agentName.trim()) return "Please add the agent's name, or tap Search again to skip.";
                     if (!phoneOk(S.agentPhone)) return "Please add the agent's phone number.";
@@ -1140,7 +1143,7 @@
                 block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
-                block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
+                block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim()), S.paying === 'agent' ? 'Paying: the receipt goes to the agent' : '']),
                 block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
@@ -1173,6 +1176,7 @@
                 inspectionPurpose: S.reason,
                 dewaConnected: Boolean(S.dewa),
                 accessInstructions: S.access.trim(),
+                paying: S.paying,
                 agentId: S.agentMode === 'picked' ? S.agentId : null,
                 agentName: withAgent ? S.agentName.trim() : '',
                 agentAgency: withAgent ? S.agentAgency.trim() : '',
@@ -1234,12 +1238,14 @@
         // Links for agents and re-bookings: any of these can be in the link, all optional.
         //   project=<project id>  unit=<unit no.>  type=Apartment  beds=2  baths=2  recheck=1  reason=Handover
         //   code=<discount or partner code>  name=  email=  phone=   (the client's details)
+        //   paying=agent  the receipt and refund emails go to the agent; without it they go to the client
         //   start=unit  opens on that step (project, unit, when, you, ...) instead of the first unanswered one
         // A partner code also brings in its agent. The address is cleaned afterwards, so the client's
         // details do not stay in the address bar, history or shared screenshots.
         const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
         function linkPrefill() {
             const tasks = [];
+            S.paying = params.get('paying') === 'agent' ? 'agent' : '';
             const unit = clean(params.get('unit'), 40);
             if (unit) S.unitNumber = unit;
             const nm = clean(params.get('name'), 80), em = clean(params.get('email'), 120).toLowerCase(), ph = clean(params.get('phone'), 30);
@@ -1311,7 +1317,7 @@
                     S.pendingRef = null;
                     applyUrlSize();
                 }
-                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start'].some((k) => params.get(k));
+                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start', 'paying'].some((k) => params.get(k));
                 if (hasLink) linkTasks = linkPrefill();
             }
             boot(linkTasks);

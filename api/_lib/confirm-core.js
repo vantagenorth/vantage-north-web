@@ -8,6 +8,7 @@ const {
   updateUnitRooms,
   findOrCreateAgent,
   getAgentById,
+  getAgentContact,
   insertReport,
   insertBooking,
   insertPayment,
@@ -20,7 +21,7 @@ const {
 } = require('./supabase');
 const { createBookingEvent } = require('./google-calendar');
 const { logPaymentEvent, errorMessageOf } = require('./payment-log');
-const { manageButtonsHtml } = require('./manage');
+const { manageButtonsHtml, emailShell, detailRows, escapeHtml } = require('./manage');
 
 function formatDubaiTime(iso) {
   try {
@@ -100,12 +101,14 @@ function buildItemizedRowsHtml(b) {
   return rows.join('');
 }
 
-function buildConfirmationHtml(b, paymentStatus, slotTaken) {
+// When an agent pays, the client's confirmation carries no prices or payment details
+// and the agent gets the receipt instead.
+function buildConfirmationHtml(b, paymentStatus, slotTaken, { hidePrices = false } = {}) {
   const dubaiTime = formatDubaiTime(b.scheduledStart);
   const collisionBanner = slotTaken
     ? `
       <div style="margin:0 0 20px; padding:14px 16px; background:#FEF3C7; border:1px solid #F59E0B; border-radius:8px; font-size:13px; color:#92400E;">
-        <strong>Schedule Notice:</strong> Your payment succeeded, but your selected time slot was reserved by another client moments earlier. Our team will contact you shortly (or WhatsApp <strong>+971 58 556 5311</strong>) to confirm an alternate time at no extra cost.
+        <strong>Schedule Notice:</strong> ${hidePrices ? 'Your booking was received' : 'Your payment succeeded'}, but your selected time slot was reserved by another client moments earlier. Our team will contact you shortly (or WhatsApp <strong>+971 58 556 5311</strong>) to confirm an alternate time at no extra cost.
       </div>`
     : '';
   const manageButtons = manageButtonsHtml(b.bookingReference, b.scheduledStart);
@@ -113,16 +116,16 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
   <div style="font-family: 'Helvetica Neue', Arial, sans-serif; background:#FAFAFA; padding:32px 16px; color:#000000;">
     <div style="max-width:600px; margin:0 auto; background:#FFFFFF; border:1px solid #E5E5E5; border-radius:12px; padding:32px;">
       <img src="https://vantagenorth.ae/logo/vantage_north_logo_email_footer.png" alt="Vantage North" style="height:28px; width:auto; display:block; margin-bottom:20px;">
-      <p style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 8px;">Vantage North — Booking Confirmed &amp; Payment Receipt</p>
+      <p style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 8px;">Vantage North — ${hidePrices ? 'Booking Confirmed' : 'Booking Confirmed &amp; Payment Receipt'}</p>
       <h1 style="font-size:24px; margin:0 0 16px; font-weight:600;">Your Property Inspection is Booked</h1>
       <p style="font-size:15px; line-height:1.6; color:#2B2B2B; margin:0 0 20px;">
-        Hi ${b.fullName}, thank you for booking with Vantage North. Your payment has been confirmed and your receipt is below.
+        Hi ${b.fullName}, thank you for booking with Vantage North. ${hidePrices ? 'Your inspection is confirmed and the details are below.' : 'Your payment has been confirmed and your receipt is below.'}
       </p>
       ${collisionBanner}
       <div style="background:#FAFAFA; border:1px solid #E5E5E5; border-radius:8px; padding:20px; margin-bottom:20px;">
         <table style="width:100%; border-collapse:collapse; font-size:14px;">
           <tr><td style="padding:6px 0; color:#646464;">Booking Reference</td><td style="padding:6px 0; text-align:right; font-weight:600;">${b.bookingReference}</td></tr>
-          <tr><td style="padding:6px 0; color:#646464;">Payment ID</td><td style="padding:6px 0; text-align:right; font-size:12px; color:#646464;">${b.intentId}</td></tr>
+          ${hidePrices ? '' : `<tr><td style="padding:6px 0; color:#646464;">Payment ID</td><td style="padding:6px 0; text-align:right; font-size:12px; color:#646464;">${b.intentId}</td></tr>`}
           <tr><td style="padding:6px 0; color:#646464;">Inspection Date &amp; Time</td><td style="padding:6px 0; text-align:right; font-weight:600;">${dubaiTime} (Dubai)</td></tr>
           <tr><td style="padding:6px 0; color:#646464;">Property</td><td style="padding:6px 0; text-align:right;">${b.propertyType} — ${b.bedroomTier}</td></tr>
           <tr><td style="padding:6px 0; color:#646464;">Unit / Project</td><td style="padding:6px 0; text-align:right;">${b.unitNumber}, ${b.projectName} (${b.areaCommunity})</td></tr>
@@ -130,13 +133,13 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
         </table>
       </div>
 
-      <div style="background:#FAFAFA; border:1px solid #E5E5E5; border-radius:8px; padding:20px; margin-bottom:24px;">
+      ${hidePrices ? '' : `<div style="background:#FAFAFA; border:1px solid #E5E5E5; border-radius:8px; padding:20px; margin-bottom:24px;">
         <p style="font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 10px; font-weight:600;">Itemized Receipt</p>
         <table style="width:100%; border-collapse:collapse; font-size:14px;">
           ${buildItemizedRowsHtml(b)}
           <tr><td style="padding:10px 0 0; border-top:1px solid #E5E5E5; font-weight:600;">Total Paid</td><td style="padding:10px 0 0; border-top:1px solid #E5E5E5; text-align:right; font-weight:600;">${Number(b.priceAed).toLocaleString()} AED (${paymentStatus})</td></tr>
         </table>
-      </div>
+      </div>`}
 
       ${b.recheck ? `
       <p style="font-size:13px; line-height:1.6; color:#2B2B2B; margin:0 0 16px;">
@@ -154,6 +157,25 @@ function buildConfirmationHtml(b, paymentStatus, slotTaken) {
       ${manageButtons}
     </div>
   </div>`;
+}
+
+// The paying agent's receipt. No reschedule or cancel buttons: those stay with the client.
+function buildAgentReceiptHtml(b, agentName, paymentStatus, slotTaken) {
+  return emailShell(`
+      <p style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 8px;">Vantage North — Payment Receipt</p>
+      <h1 style="font-size:24px; margin:0 0 16px; font-weight:600;">Your payment receipt</h1>
+      <p style="font-size:15px; line-height:1.6; color:#2B2B2B; margin:0 0 20px;">Hi ${escapeHtml(String(agentName || '').split(/\s+/)[0] || 'there')}, thank you. Your payment for ${escapeHtml(b.fullName)}'s inspection has been received.${slotTaken ? ' The chosen time was taken moments earlier, so we will be in touch to arrange another.' : ''}</p>
+      ${detailRows([
+        ['Booking Reference', b.bookingReference, true],
+        ['Payment ID', b.intentId],
+        ['Client', b.fullName],
+        ['Inspection Date & Time', `${formatDubaiTime(b.scheduledStart)} (Dubai)`],
+        ['Unit / Project', `${b.unitNumber}, ${b.projectName} (${b.areaCommunity})`],
+      ])}
+      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+        ${buildItemizedRowsHtml(b)}
+        <tr><td style="padding:10px 0 0; border-top:1px solid #E5E5E5; font-weight:600;">Total Paid</td><td style="padding:10px 0 0; border-top:1px solid #E5E5E5; text-align:right; font-weight:600;">${Number(b.priceAed).toLocaleString()} AED (${paymentStatus})</td></tr>
+      </table>`);
 }
 
 async function finalizeBooking(args) {
@@ -258,6 +280,13 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
   }
 
   const b = { ...tokenData, intentId: paymentIntentId };
+
+  // Who gets the receipt and any refund notice. A typed-in address is the fallback.
+  let payer = null;
+  if (b.paidBy === 'agent') {
+    const onFile = await getAgentContact(b.agentId).catch(() => null);
+    payer = { name: onFile?.name || b.agentName || '', email: onFile?.email || b.agentEmail || null };
+  }
 
   // 2. A clash with another booking is caught when the booking row is saved (database
   // rule bookings_no_overlap); the Google Calendar event is added after that.
@@ -422,7 +451,10 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
         paid_at: new Date().toISOString(),
         raw_response: ziinaData,
         package_label: b.packageLabel || null,
-        pricing_breakdown: paymentBreakdown(b),
+        pricing_breakdown: {
+          ...paymentBreakdown(b),
+          ...(payer ? { paidBy: 'agent', payerName: payer.name, payerEmail: payer.email } : {}),
+        },
         // Only sent when a code was used, so payments without one never depend on these columns.
         ...(b.discountCode
           ? {
@@ -547,18 +579,29 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
   }
 
   // 4. Send confirmation / receipt email via Resend
-  const emailHtml = buildConfirmationHtml(
-    b,
-    ziinaData?.is_test ? 'Paid (Test Mode)' : 'Paid',
-    slotTaken
-  );
+  const paymentStatus = ziinaData?.is_test ? 'Paid (Test Mode)' : 'Paid';
+  const emailHtml = buildConfirmationHtml(b, paymentStatus, slotTaken);
   const customerEmailResult = await sendResendEmail({
     to: b.email,
     subject: slotTaken
       ? `Vantage North Payment Received — Reschedule Needed (${b.bookingReference})`
-      : `Vantage North Booking Confirmed & Receipt — ${b.bookingReference}`,
-    html: emailHtml,
+      : `Vantage North Booking Confirmed${payer ? '' : ' & Receipt'} — ${b.bookingReference}`,
+    html: payer ? buildConfirmationHtml(b, paymentStatus, slotTaken, { hidePrices: true }) : emailHtml,
   });
+
+  if (payer) {
+    const receipt = await sendResendEmail({
+      to: payer.email,
+      subject: `Vantage North Payment Receipt — ${b.bookingReference}`,
+      html: buildAgentReceiptHtml(b, payer.name, paymentStatus, slotTaken),
+    });
+    await logPaymentEvent({
+      ...logBase,
+      event: receipt.sent ? 'email.payer_sent' : 'email.payer_failed',
+      level: receipt.sent ? 'info' : 'error',
+      message: receipt.sent ? null : receipt.reason,
+    });
+  }
 
   await logPaymentEvent({
     ...logBase,
@@ -611,4 +654,6 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
 module.exports = {
   finalizeBooking,
   sendResendEmail,
+  buildConfirmationHtml,
+  buildAgentReceiptHtml,
 };

@@ -329,6 +329,13 @@ async function getAgentById(id) {
   }
 }
 
+// Name and email of the agent who is paying, for their receipt and refund emails.
+async function getAgentContact(id) {
+  if (!isSupabaseConfigured() || !/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
+  const res = await supabaseFetch(`agents?id=eq.${encodeURIComponent(id)}&select=name,email&limit=1`, { method: 'GET' });
+  return Array.isArray(res.data) ? res.data[0] || null : null;
+}
+
 async function getProjectById(id) {
   if (!isSupabaseConfigured() || !id) return null;
   if (!/^[0-9a-f-]{36}$/i.test(String(id))) return null;
@@ -664,6 +671,7 @@ module.exports = {
   isSupabaseConfigured,
   supabaseFetch,
   getAgentById,
+  getAgentContact,
   getProjectById,
   listCheckoutHolds,
   deleteCheckoutHoldsWhere,

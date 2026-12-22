@@ -4,6 +4,7 @@ const {
   signBookingToken,
   getActiveCheckoutHolds,
   createCheckoutHold,
+  getAgentContact,
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
@@ -73,6 +74,7 @@ module.exports = async function handler(req, res) {
       notes,
       termsAccepted,
       discountCode,
+      paying,
     } = body;
 
     if (!termsAccepted) {
@@ -142,7 +144,23 @@ module.exports = async function handler(req, res) {
       .slice(2, 6)
       .toUpperCase()}`;
 
+    // The client pays unless the booking link said paying=agent. Then payment emails go to the agent,
+    // so we need an address for them before any money is taken.
+    const paidBy = paying === 'agent' ? 'agent' : 'client';
+    if (paidBy === 'agent') {
+      const id = partnerAgent ? partnerAgent.id : agentId;
+      const onFile = (await getAgentContact(id).catch(() => null))?.email;
+      if (!onFile && !String(agentEmail || '').trim()) {
+        return res.status(400).json({
+          error: id
+            ? "We don't have an email for this agent, so we can't send them the receipt. Please WhatsApp us on +971 58 556 5311."
+            : "Please add the agent who is paying, with their email address.",
+        });
+      }
+    }
+
     const bookingPayload = {
+      paidBy,
       bookingReference,
       propertyType: quote.propertyType,
       bedrooms: quote.bedrooms,

@@ -197,6 +197,7 @@
             if (prop) { $('sProperty').textContent = prop; show('sPropertyRow'); }
             $('sPackage').textContent = b.packageLabel || 'Property Inspection';
             $('sPaid').textContent = aed(b.amountPaidAed);
+            $('sPaid').parentElement.classList.toggle('hidden', Boolean(b.paidByAgent));
             $('testBadge').classList.toggle('hidden', !b.isTest);
             show('summaryCard');
         }
@@ -303,7 +304,7 @@
                     return;
                 }
                 state.booking = data.booking;
-                $('doneRefund').textContent = data.refundAmountAed > 0
+                $('doneRefund').textContent = state.booking?.paidByAgent ? '' : data.refundAmountAed > 0
                     ? `A full refund of ${aed(data.refundAmountAed)} will be made to your original payment method. It usually arrives within 7 to 14 business days, depending on your bank.`
                     : state.booking?.nonRefundable
                         ? 'No refund is due for this booking under our cancellation policy.'
