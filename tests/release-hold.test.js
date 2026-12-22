@@ -43,7 +43,7 @@ async function release({ status = 'requires_payment_instrument', holdStatus = 'p
 }
 
 test('an unpaid checkout gives its time back, and the hold can still be claimed', async () => {
-  for (const status of ['requires_payment_instrument', 'failed', 'canceled']) {
+  for (const status of ['requires_payment_instrument', 'requires_user_action', 'failed', 'canceled']) {
     const res = await release({ status });
     assert.equal(res.body.released, true, status);
     assert.equal(patches.length, 1);
@@ -54,11 +54,18 @@ test('an unpaid checkout gives its time back, and the hold can still be claimed'
 });
 
 test('the time stays held while money may be on its way or Ziina cannot say', async () => {
-  for (const status of ['pending', 'requires_user_action', 'completed', null]) {
+  for (const status of ['pending', 'completed', null]) {
     const res = await release({ status });
     assert.equal(res.body.released, false, String(status));
+    assert.equal(res.body.paid, status === 'completed');
     assert.equal(patches.length, 0);
   }
+});
+
+test('a hold the webhook already marked failed reports nothing paid', async () => {
+  const res = await release({ status: 'failed', holdStatus: 'expired' });
+  assert.deepEqual(res.body, { released: true, paid: false });
+  assert.equal(patches.length, 0);
 });
 
 test('a hold already being confirmed is left alone', async () => {

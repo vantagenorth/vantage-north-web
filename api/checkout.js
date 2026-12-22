@@ -6,6 +6,7 @@ const {
   createCheckoutHold,
   getCheckoutHoldByRef,
   expireCheckoutHold,
+  getBookingByReference,
   verifyBookingToken,
   getAgentContact,
 } = require('./_lib/supabase');
@@ -31,13 +32,14 @@ async function checkDiscount(req, res) {
   return res.status(200).json({ valid: true, code: d.code, type: 'percent', percent: d.percent });
 }
 
-// Ziina statuses where no money is on its way. 'pending' and 'requires_user_action'
-// (3-D Secure) may still complete, so those keep their time.
-const UNPAID_STATUSES = ['requires_payment_instrument', 'failed', 'canceled'];
+// Ziina statuses where no money is on its way. 'requires_user_action' is an unfinished
+// 3-D Secure check: a customer back on the booking page has left it. 'pending' is processing.
+const UNPAID_STATUSES = ['requires_payment_instrument', 'requires_user_action', 'failed', 'canceled'];
 
 // POST /api/checkout?release=1 { bookingReference, token }: the customer came back from the
-// payment page without paying, so their time goes back on the calendar now instead of
+// payment page. If nothing was paid, their time goes back on the calendar now instead of
 // after 15 minutes. The signed token means only that browser can release the hold.
+// Answers { released: nothing paid and their time is not held, paid: the booking went through }.
 async function releaseHold(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   let bookingReference = null;
@@ -46,14 +48,16 @@ async function releaseHold(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
     const booking = verifyBookingToken(body.token);
     if (!booking || booking.bookingReference !== body.bookingReference) {
-      return res.status(403).json({ released: false });
+      return res.status(403).json({ released: false, paid: false });
     }
     bookingReference = booking.bookingReference;
 
     const hold = await getCheckoutHoldByRef(bookingReference);
-    intentId = hold?.ziina_payment_intent_id || null;
-    if (!intentId || hold.status !== 'pending' || !(new Date(hold.expires_at).getTime() > Date.now())) {
-      return res.status(200).json({ released: false });
+    // A confirmed booking deletes its hold.
+    if (!hold) return res.status(200).json({ released: false, paid: Boolean((await getBookingByReference(bookingReference)).data) });
+    intentId = hold.ziina_payment_intent_id;
+    if (hold.status === 'processing' || hold.status === 'paid_unconfirmed') {
+      return res.status(200).json({ released: false, paid: true });
     }
 
     const ziinaRes = await fetch(`https://api-v2.ziina.com/api/payment_intent/${encodeURIComponent(intentId)}`, {
@@ -62,7 +66,11 @@ async function releaseHold(req, res) {
     });
     const ziinaData = await ziinaRes.json().catch(() => ({}));
     if (!ziinaRes.ok || !UNPAID_STATUSES.includes(ziinaData.status)) {
-      return res.status(200).json({ released: false });
+      return res.status(200).json({ released: false, paid: ziinaData.status === 'completed' });
+    }
+    // Already run out, or marked failed by the webhook: nothing is holding the time.
+    if (hold.status !== 'pending' || !(new Date(hold.expires_at).getTime() > Date.now())) {
+      return res.status(200).json({ released: true, paid: false });
     }
 
     const released = await expireCheckoutHold(bookingReference);
@@ -76,7 +84,7 @@ async function releaseHold(req, res) {
         message: 'Customer left payment without paying; the time is open again',
       });
     }
-    return res.status(200).json({ released });
+    return res.status(200).json({ released, paid: false });
   } catch (err) {
     // The hold still runs out by itself after 15 minutes.
     await logPaymentEvent({
@@ -87,7 +95,7 @@ async function releaseHold(req, res) {
       intentId,
       message: errorMessageOf(err),
     });
-    return res.status(200).json({ released: false });
+    return res.status(200).json({ released: false, paid: false });
   }
 }
 
@@ -294,6 +302,7 @@ module.exports = async function handler(req, res) {
           message: ziinaMessage,
           success_url: successUrl,
           cancel_url: cancelUrl,
+          failure_url: cancelUrl, // a declined card comes back to the form too
           test: isTest,
         }),
       });
