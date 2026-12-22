@@ -6,6 +6,7 @@ const {
   createCheckoutHold,
   getCheckoutHoldByRef,
   expireCheckoutHold,
+  extendCheckoutHold,
   getBookingByReference,
   verifyBookingToken,
 } = require('./_lib/supabase');
@@ -35,8 +36,8 @@ async function checkDiscount(req, res) {
 const UNPAID_STATUSES = ['requires_payment_instrument', 'requires_user_action', 'failed', 'canceled'];
 
 // POST /api/checkout?release=1 { bookingReference, token }: the customer came back from the
-// payment page. If nothing was paid, their time goes back on the calendar now instead of
-// after 15 minutes. The signed token means only that browser can release the hold.
+// payment page. If nothing was paid, their time goes back on the calendar now. /pay also
+// sends this when it is closed. The signed token means only that browser can release the hold.
 // Answers { released: nothing paid and their time is not held, paid: the booking went through }.
 async function releaseHold(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -84,7 +85,7 @@ async function releaseHold(req, res) {
     }
     return res.status(200).json({ released, paid: false });
   } catch (err) {
-    // The hold still runs out by itself after 15 minutes.
+    // The hold still runs out by itself.
     await logPaymentEvent({
       source: 'checkout',
       event: 'hold.release_failed',
@@ -94,6 +95,59 @@ async function releaseHold(req, res) {
       message: errorMessageOf(err),
     });
     return res.status(200).json({ released: false, paid: false });
+  }
+}
+
+// How long a time stays held. With the embedded form, /pay asks again every 30 seconds while it
+// is open, so the hold is short: a closed browser gives the time back within 3 minutes.
+// Ziina's own page cannot do that, so a customer sent there gets the full 15.
+const OPEN_PAGE_HOLD_MS = 3 * 60 * 1000;
+const HOSTED_HOLD_MS = 15 * 60 * 1000;
+const MAX_HOLD_MS = 30 * 60 * 1000;
+
+// POST /api/checkout?hold=1 { bookingReference, token, hosted }: /pay is still open.
+// Answers { held, taken }. taken: the hold ran out and somebody else has the time now.
+async function keepHold(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    const booking = verifyBookingToken(body.token);
+    if (!booking || booking.bookingReference !== body.bookingReference) {
+      return res.status(403).json({ held: false, taken: false });
+    }
+    const hold = await getCheckoutHoldByRef(booking.bookingReference);
+    if (!hold || !['pending', 'abandoned'].includes(hold.status)) {
+      return res.status(200).json({ held: Boolean(hold) && hold.status !== 'expired', taken: false });
+    }
+    const now = Date.now();
+    const limit = new Date(hold.created_at).getTime() + MAX_HOLD_MS;
+    if (!(limit > now)) return res.status(200).json({ held: false, taken: false });
+
+    if (hold.status !== 'pending' || !(new Date(hold.expires_at).getTime() > now)) {
+      // It ran out (e.g. the phone was in the bank's app). Take it back only if still free.
+      const check = await isSlotOpen({
+        startIso: hold.scheduled_start,
+        durationMinutes: (new Date(hold.scheduled_end) - new Date(hold.scheduled_start)) / 60000,
+        excludeRef: hold.booking_reference,
+      });
+      if (!check.ok) return res.status(200).json({ held: false, taken: false });
+      if (!check.open) {
+        // Never tell someone to start again while their payment may be going through.
+        const ziinaRes = await fetch(`https://api-v2.ziina.com/api/payment_intent/${encodeURIComponent(hold.ziina_payment_intent_id)}`, {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${process.env.ZIINA_API_KEY}` },
+        });
+        const ziinaData = await ziinaRes.json().catch(() => ({}));
+        const idle = ziinaRes.ok && UNPAID_STATUSES.includes(ziinaData.status) && ziinaData.status !== 'requires_user_action';
+        return res.status(200).json({ held: false, taken: idle });
+      }
+    }
+    const until = Math.min(now + (body.hosted ? HOSTED_HOLD_MS : OPEN_PAGE_HOLD_MS), limit);
+    const held = await extendCheckoutHold(hold.booking_reference, new Date(until).toISOString());
+    return res.status(200).json({ held, taken: false });
+  } catch (err) {
+    console.error('Error keeping checkout hold:', err);
+    return res.status(200).json({ held: false, taken: false });
   }
 }
 
@@ -111,6 +165,9 @@ module.exports = async function handler(req, res) {
   }
   if (req.query && 'release' in req.query) {
     return releaseHold(req, res);
+  }
+  if (req.query && 'hold' in req.query) {
+    return keepHold(req, res);
   }
 
   let bookingReference = null;
@@ -189,7 +246,7 @@ module.exports = async function handler(req, res) {
     }
     const endDt = new Date(startDt.getTime() + quote.durationMinutes * 60 * 1000);
 
-    // Check temporary 15-minute checkout holds to prevent concurrent double-bookings
+    // Check temporary checkout holds to prevent concurrent double-bookings
     // Only accept a time that is open right now.
     const check = await isSlotOpen({ startIso: startDt.toISOString(), durationMinutes: quote.durationMinutes });
     if (!check.ok) {
@@ -329,7 +386,9 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Store temporary 15-minute slot hold + payload for webhook & confirmation lookup
+    const embeddedUrl = process.env.ZIINA_EMBEDDED_CHECKOUT === 'true' ? ziinaData.embedded_url || null : null;
+
+    // Store temporary slot hold (see OPEN_PAGE_HOLD_MS) + payload for webhook & confirmation lookup
     await logPaymentEvent({
       source: 'checkout',
       event: 'ziina.intent_created',
@@ -351,7 +410,7 @@ module.exports = async function handler(req, res) {
       ziina_payment_intent_id: ziinaData.id,
       scheduled_start: startDt.toISOString(),
       scheduled_end: endDt.toISOString(),
-      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      expires_at: new Date(Date.now() + (embeddedUrl ? OPEN_PAGE_HOLD_MS : HOSTED_HOLD_MS)).toISOString(),
       status: 'pending',
       payload: bookingPayload,
     });
@@ -378,7 +437,7 @@ module.exports = async function handler(req, res) {
       // site, so a phone with the Ziina app installed does not hand off to it.
       // Off until ZIINA_EMBEDDED_CHECKOUT=true. Ziina approved
       // vantagenorth.ae only: on www it answers 403, so vercel.json redirects www there.
-      embeddedUrl: process.env.ZIINA_EMBEDDED_CHECKOUT === 'true' ? ziinaData.embedded_url || null : null,
+      embeddedUrl,
       token,
       isTest,
       priceAed: quote.priceAed,

@@ -153,12 +153,12 @@ async function finishReschedule(res, { ref, booking, merged, previousStart, star
     adminHtml: adminNoticeHtml({
       title: 'Client rescheduled their inspection',
       lines: [
-        ['Booking Reference', ref, true],
         ['Client', `${booking.clients?.name || ''} (${booking.clients?.email || ''})`],
         ['Previous Time', previousStart ? `${formatDubaiTime(previousStart)} (Dubai)` : 'None'],
         ['New Time', `${formatDubaiTime(startIso)} (Dubai)`, true],
         ['Inside 24 hours', late ? 'Yes, booking is now non-refundable' : 'No'],
         calendarNote ? ['Google Calendar', calendarNote, true] : null,
+        ['Booking Reference', ref],
       ],
     }),
   });
@@ -404,7 +404,6 @@ async function handleCancel(res, auth, params) {
     adminHtml: adminNoticeHtml({
       title: manual ? 'Client cancelled: please refund in the Ziina dashboard' : 'Client cancelled their inspection',
       lines: [
-        ['Booking Reference', ref, true],
         ['Client', `${booking.clients?.name || ''} (${booking.clients?.email || ''})`],
         ['Was Scheduled', booking.scheduled_start ? `${formatDubaiTime(booking.scheduled_start)} (Dubai)` : 'None'],
         ['Reason', reason || 'None given'],
@@ -413,6 +412,7 @@ async function handleCancel(res, auth, params) {
         manual ? ['Why Not Automatic', refund.reason || ''] : null,
         payment?.ziina_payment_intent_id ? ['Ziina Payment ID', payment.ziina_payment_intent_id] : null,
         calendarNote ? ['Google Calendar', calendarNote, true] : null,
+        ['Booking Reference', ref],
       ],
     }),
   });

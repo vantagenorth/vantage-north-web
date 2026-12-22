@@ -469,6 +469,20 @@ async function expireCheckoutHold(bookingReference) {
   return Array.isArray(res.data) && res.data.length > 0;
 }
 
+// Keeps a time held until expiresAt. Never touches a hold that is being confirmed.
+async function extendCheckoutHold(bookingReference, expiresAt) {
+  if (!isSupabaseConfigured() || !bookingReference) return false;
+  const res = await supabaseFetch(
+    `checkout_holds?booking_reference=eq.${encodeURIComponent(bookingReference)}&status=in.(pending,abandoned)`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ expires_at: expiresAt, status: 'pending' }),
+    }
+  );
+  return Array.isArray(res.data) && res.data.length > 0;
+}
+
 async function claimCheckoutHold(bookingReference) {
   if (!isSupabaseConfigured() || !bookingReference) return { available: false, claimed: true };
   try {
@@ -647,6 +661,7 @@ module.exports = {
   updateCheckoutHoldStatus,
   claimCheckoutHold,
   expireCheckoutHold,
+  extendCheckoutHold,
   deleteCheckoutHold,
   signBookingToken,
   verifyBookingToken,

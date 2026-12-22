@@ -28,6 +28,7 @@
             #payIntro .eyebrow, #payIntro .lede { display: none; }
             #payIntro h1 { font-size: 1.375rem; line-height: 1.75rem; }
             #payCard { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+            #payCard.hidden { display: none; }
             #frameWrap { flex: 1 1 auto; min-height: 0; }
             #ziinaFrame { height: 100%; }
             #payFooter { margin-top: 0.5rem; }
@@ -149,6 +150,20 @@
             const embedded = ziinaUrl(params.get('embed') || '');
             const hosted = ziinaUrl(params.get('hosted') || '');
 
+            // The chosen time is held only while this page is open: it checks in every 30 seconds,
+            // and gives the time back when it is closed or left without paying.
+            let token = null;
+            try { token = ref && localStorage.getItem(`vn_token_${ref}`); } catch {}
+            function keepHold(hosted) {
+                if (!token) return Promise.resolve({});
+                return fetch('/api/checkout?hold=1', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bookingReference: ref, token, hosted: Boolean(hosted) }),
+                }).then((r) => r.json()).catch(() => ({}));
+            }
+
             // Ziina's app claims every pay.ziina.com payment link, so a normal link or
             // location.href can open the app instead of the payment page. Browsers open apps
             // for taps on links; a form sent by the page itself, with no tap, stays in the browser.
@@ -189,7 +204,8 @@
                     const btn = document.getElementById('handoffBtn');
                     btn.addEventListener('click', openHosted);
                     setTimeout(() => btn.classList.remove('hidden'), 6000);
-                    openHosted();
+                    // Ziina's page cannot check in, so ask for the longer hold first (2 seconds at most).
+                    Promise.race([keepHold(true), new Promise((done) => setTimeout(done, 2000))]).then(openHosted);
                 } else {
                     showError('This payment link is missing details. Please go back and try booking again.');
                 }
@@ -201,6 +217,29 @@
             const frameOrigin = embedded.origin;
 
             let finished = false;
+            let leaving = false;
+            fallbackLink.addEventListener('click', () => { leaving = true; });
+            const checkIn = () => {
+                if (finished) return;
+                keepHold().then((r) => {
+                    if (!r.taken || finished) return;
+                    finished = true;
+                    frame.remove();
+                    document.getElementById('payCard').classList.add('hidden');
+                    showError('Sorry, this time was taken while the page was inactive. You have not been charged. Please go back and pick another time.');
+                });
+            };
+            checkIn();
+            setInterval(checkIn, 30000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIn(); });
+            window.addEventListener('pagehide', () => {
+                if (finished || leaving || !token) return;
+                // The server keeps the hold if a payment is going through.
+                navigator.sendBeacon('/api/checkout?release=1', new Blob([JSON.stringify({ bookingReference: ref, token })], { type: 'application/json' }));
+            });
+            // Restored by the Forward button after the time was given back.
+            window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.replace(cancelUrl); });
+
             window.addEventListener('message', (event) => {
                 if (event.source !== frame.contentWindow) return;
                 if (event.origin !== frameOrigin && event.origin !== 'https://pay.ziina.com') return;
