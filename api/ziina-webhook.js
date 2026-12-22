@@ -156,7 +156,9 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (ziinaData.status === 'failed' || ziinaData.status === 'canceled') {
+    // A declined card ('failed') keeps its hold: the customer may be trying another card.
+    // Going back to /book releases it, and it runs out after 15 minutes anyway.
+    if (ziinaData.status === 'canceled') {
       if (hold?.booking_reference) {
         await updateCheckoutHoldStatus(hold.booking_reference, 'expired');
       }

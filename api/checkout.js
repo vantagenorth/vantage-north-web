@@ -302,7 +302,9 @@ module.exports = async function handler(req, res) {
           message: ziinaMessage,
           success_url: successUrl,
           cancel_url: cancelUrl,
-          failure_url: cancelUrl, // a declined card comes back to the form too
+          // A declined card on Ziina's page comes back to the form too. Not sent with the
+          // embedded form: /pay shows the decline and offers a retry there.
+          ...(process.env.ZIINA_EMBEDDED_CHECKOUT === 'true' ? {} : { failure_url: cancelUrl }),
           test: isTest,
         }),
       });
