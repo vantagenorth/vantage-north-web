@@ -6,6 +6,17 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/:path((?!api/|\\.well-known/|google-calendar/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.vantagenorth.ae"
+        }
+      ],
+      "destination": "https://vantagenorth.ae/:path",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
