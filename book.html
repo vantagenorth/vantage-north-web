@@ -62,7 +62,7 @@
     </header>
 
     <div id="cancelledBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-sm py-3 px-4 text-center">
-        Your payment was cancelled. Your details are saved. Please pick a time again to continue.
+        You're back from payment. Your details and time are saved, so if you weren't charged you can try again.
     </div>
 
     <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 sm:pt-10 pb-48 lg:pb-12 flex-1">
@@ -1123,11 +1123,9 @@
         function boot(linkTasks) {
             let start = Math.min(Number(S.step) || 0, firstIncomplete());
             if (params.get('cancelled') === '1') {
-                // The cancelled checkout still holds its time for 15 minutes, so ask for a time again.
+                // The chosen time stays. The calendar step and checkout both check it is still open.
                 $('cancelledBanner').classList.remove('hidden');
-                S.slot = null;
                 S.pendingRef = null;
-                start = Math.min(start, stepIndex('when'));
                 history.replaceState(null, '', location.pathname);
             }
             renderSummary();
@@ -1147,15 +1145,36 @@
             });
         }
 
-        loadLivePricing().then(() => {
+        // Back from the payment page: the server checks with Ziina and, if nothing was paid,
+        // gives the held time back. Never holds the page up for more than 6 seconds.
+        function releaseHold(ref) {
+            let token = null;
+            try { token = ref && localStorage.getItem(`vn_token_${ref}`); } catch {}
+            if (!token) return Promise.resolve({});
+            const call = fetch('/api/checkout?release=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingReference: ref, token }) })
+                .then((r) => r.json()).catch(() => ({}));
+            return Promise.race([call, new Promise((done) => setTimeout(() => done({}), 6000))]);
+        }
+        // The browser's Back button can restore this page as it was, without reloading it.
+        window.addEventListener('pageshow', (e) => {
+            if (!e.persisted || !S.pendingRef) return;
+            releaseHold(S.pendingRef).then(() => {
+                Object.keys(slotCache).forEach((k) => delete slotCache[k]);
+                renderNav();
+                if (STEPS[S.step].key === 'when') ensureSlots();
+            });
+        });
+
+        const returningRef = params.get('cancelled') === '1' ? params.get('booking_ref') || S.pendingRef : S.pendingRef;
+        Promise.all([loadLivePricing(), releaseHold(returningRef)]).then(([, payment]) => {
             let linkTasks = [];
             if (params.get('cancelled') !== '1') {
-                if (S.pendingRef) {
-                    // Came back after going to payment without cancelling (most likely paid): start a new booking.
+                if (S.pendingRef && payment.paid) {
+                    // That booking was paid for: start a new one. Anything else keeps the entries.
                     Object.assign(S, JSON.parse(JSON.stringify(FRESH)));
-                    S.pendingRef = null;
                     applyUrlSize();
                 }
+                S.pendingRef = null;
                 const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start'].some((k) => params.get(k));
                 if (hasLink) linkTasks = linkPrefill();
             }

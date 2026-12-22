@@ -4,6 +4,10 @@ const {
   signBookingToken,
   getActiveCheckoutHolds,
   createCheckoutHold,
+  getCheckoutHoldByRef,
+  expireCheckoutHold,
+  getBookingByReference,
+  verifyBookingToken,
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
@@ -26,6 +30,73 @@ async function checkDiscount(req, res) {
   return res.status(200).json({ valid: true, code: d.code, type: 'percent', percent: d.percent });
 }
 
+// Ziina statuses where no money is on its way. 'requires_user_action' is an unfinished
+// 3-D Secure check: a customer back on the booking page has left it. 'pending' is processing.
+const UNPAID_STATUSES = ['requires_payment_instrument', 'requires_user_action', 'failed', 'canceled'];
+
+// POST /api/checkout?release=1 { bookingReference, token }: the customer came back from the
+// payment page. If nothing was paid, their time goes back on the calendar now instead of
+// after 15 minutes. The signed token means only that browser can release the hold.
+// Answers { released: nothing paid and their time is not held, paid: the booking went through }.
+async function releaseHold(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  let bookingReference = null;
+  let intentId = null;
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+    const booking = verifyBookingToken(body.token);
+    if (!booking || booking.bookingReference !== body.bookingReference) {
+      return res.status(403).json({ released: false, paid: false });
+    }
+    bookingReference = booking.bookingReference;
+
+    const hold = await getCheckoutHoldByRef(bookingReference);
+    // A confirmed booking deletes its hold.
+    if (!hold) return res.status(200).json({ released: false, paid: Boolean((await getBookingByReference(bookingReference)).data) });
+    intentId = hold.ziina_payment_intent_id;
+    if (hold.status === 'processing' || hold.status === 'paid_unconfirmed') {
+      return res.status(200).json({ released: false, paid: true });
+    }
+
+    const ziinaRes = await fetch(`https://api-v2.ziina.com/api/payment_intent/${encodeURIComponent(intentId)}`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${process.env.ZIINA_API_KEY}` },
+    });
+    const ziinaData = await ziinaRes.json().catch(() => ({}));
+    if (!ziinaRes.ok || !UNPAID_STATUSES.includes(ziinaData.status)) {
+      return res.status(200).json({ released: false, paid: ziinaData.status === 'completed' });
+    }
+    // Already run out, or marked failed by the webhook: nothing is holding the time.
+    if (hold.status !== 'pending' || !(new Date(hold.expires_at).getTime() > Date.now())) {
+      return res.status(200).json({ released: true, paid: false });
+    }
+
+    const released = await expireCheckoutHold(bookingReference);
+    if (released) {
+      await logPaymentEvent({
+        source: 'checkout',
+        event: 'hold.released',
+        bookingReference,
+        intentId,
+        ziinaStatus: ziinaData.status,
+        message: 'Customer left payment without paying; the time is open again',
+      });
+    }
+    return res.status(200).json({ released, paid: false });
+  } catch (err) {
+    // The hold still runs out by itself after 15 minutes.
+    await logPaymentEvent({
+      source: 'checkout',
+      event: 'hold.release_failed',
+      level: 'warn',
+      bookingReference,
+      intentId,
+      message: errorMessageOf(err),
+    });
+    return res.status(200).json({ released: false, paid: false });
+  }
+}
+
 module.exports = async function handler(req, res) {
   // GET /api/checkout?pricing=1: the direct price table (from public.rates) for the booking form.
   if (req.method === 'GET' && req.query && 'pricing' in req.query) {
@@ -37,6 +108,9 @@ module.exports = async function handler(req, res) {
   }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+  if (req.query && 'release' in req.query) {
+    return releaseHold(req, res);
   }
 
   let bookingReference = null;
@@ -218,6 +292,9 @@ module.exports = async function handler(req, res) {
           message: ziinaMessage,
           success_url: successUrl,
           cancel_url: cancelUrl,
+          // A declined card on Ziina's page comes back to the form too. Not sent with the
+          // embedded form: /pay shows the decline and offers a retry there.
+          ...(process.env.ZIINA_EMBEDDED_CHECKOUT === 'true' ? {} : { failure_url: cancelUrl }),
           test: isTest,
         }),
       });
