@@ -488,7 +488,7 @@
                 }
                 if (rate) {
                     const total = rate.inspectionAed + recheckAed;
-                    return { type: S.type, beds, baths, baseRate: rate.inspectionAed, extraRoom: 0, extraBeds: 0, extraBaths: 0, base: rate.inspectionAed,
+                    return { type: S.type, beds, baths, baseRate: rate.inspectionAed, extraRoom: 0, extraBeds: 0, extraBaths: 0, base: rate.inspectionAed, fullBase: base,
                              recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed: 0, total, partner: true,
                              label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
                 }
@@ -573,6 +573,8 @@
         }
 
         // ---------- Summary (desktop panel and phone sheet) ----------
+        // With a partner code, the public price shows crossed out next to the partner price.
+        const struck = (full, now) => (full > now ? `<s class="inline-block whitespace-nowrap text-neutral-400 font-normal"><span class="sr-only">Full rate </span>${aed(full)}</s> ` : '');
         function summaryHtml() {
             const q = quote();
             const row = (label, value, cls = '') => `<div class="flex justify-between gap-3 py-1.5"><span class="text-vnGray shrink-0">${label}</span><span class="font-medium text-right ${cls}">${value}</span></div>`;
@@ -587,7 +589,7 @@
             }
             html += '<div class="text-sm">';
             if (q) {
-                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}${q.partner ? ' · partner rate' : ''}`, aed(q.baseRate));
+                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}${q.partner ? ' · partner rate' : ''}`, `${q.partner ? struck(q.fullBase, q.base) : ''}<span class="whitespace-nowrap">${aed(q.baseRate)}</span>`);
                 if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
                 if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
@@ -601,7 +603,7 @@
             html += '</div>';
             html += `<div class="border-t border-neutral-200 mt-3 pt-3 flex items-baseline justify-between">
                 <span class="text-sm text-vnGray">Total</span>
-                <span class="text-2xl font-urbanist font-bold">${totalText()}</span></div>`;
+                <span class="text-2xl font-urbanist font-bold">${q?.partner ? `<span class="text-base">${struck(q.subtotal, q.total)}</span>` : ''}${totalText()}</span></div>`;
             return html;
         }
         const totalText = () => { const q = quote(); return q ? aed(q.total) : customQuote() ? 'On request' : '—'; };
