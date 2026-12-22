@@ -195,7 +195,7 @@
 
                 <!-- STEP 4: Client -->
                 <section data-step="you" class="step-panel hidden">
-                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Your details</h1>
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Client details</h1>
                     <p class="text-sm text-vnGray mt-1.5">We'll send your confirmation and report here.</p>
                     <!-- Its own <form> so Safari and Chrome offer AutoFill. Never submitted. -->
                     <form id="contactForm" autocomplete="on" onsubmit="return false" class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 gap-4">
@@ -401,7 +401,7 @@
             { key: 'project', title: 'Your project' },
             { key: 'unit', title: 'Your unit' },
             { key: 'when', title: 'Date & time' },
-            { key: 'you', title: 'Your details' },
+            { key: 'you', title: 'Client details' },
             { key: 'agent', title: 'Agent (optional)' },
             { key: 'access', title: 'A few final things' },
             { key: 'recheck', title: 'Re-Check' },
@@ -1137,7 +1137,7 @@
                 block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), esc(projectDeveloper())]),
                 block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
-                block('Your details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
+                block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
                 block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim())]),
                 block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
