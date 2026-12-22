@@ -713,7 +713,7 @@
             btn.textContent = key === 'review' ? `Pay ${totalText()}`
                 : key === 'agent' && S.agentMode === 'search' ? 'Skip'
                 : 'Continue';
-            btn.disabled = key === 'unit' && customQuote();
+            btn.disabled = (key === 'unit' && customQuote()) || (key === 'review' && !S.terms);
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
             btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
         }
@@ -1150,7 +1150,7 @@
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
             $('termsAccepted').checked = S.terms;
         }
-        $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); });
+        $('termsAccepted').addEventListener('change', (e) => { S.terms = e.target.checked; save(); showError(''); renderNav(); });
 
         async function pay() {
             // Every earlier step must still be complete (e.g. after editing)
