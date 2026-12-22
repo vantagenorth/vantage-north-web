@@ -229,7 +229,7 @@
                 } else if (data.alreadyConfirmed) {
                     emailNote.textContent = `Booking confirmed for ${b.email}.`;
                 } else {
-                    emailNote.textContent = `Booking confirmed for ${b.email}. (Email delivery note: ${data.emailResult?.reason || 'pending domain verification'})`;
+                    emailNote.textContent = "Your booking is confirmed, but we couldn't send your confirmation email. Please save this page or WhatsApp us on +971 58 556 5311.";
                 }
 
                 // Our own reschedule/cancel pages (reschedule.vantagenorth.ae / cancel.vantagenorth.ae)
