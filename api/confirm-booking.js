@@ -2,11 +2,32 @@ const {
   verifyBookingToken,
   getCheckoutHoldByRef,
   getBookingByReference,
+  listPaymentEvents,
   isSupabaseConfigured,
 } = require('./_lib/supabase');
 const { finalizeBooking } = require('./_lib/confirm-core');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
 const { buildManageLinks } = require('./_lib/manage');
+
+const isActive = (booking) => Boolean(booking) && ['confirmed', 'needs_reschedule'].includes(booking.status);
+
+// True once this booking has been saved, even if it was cancelled or deleted since.
+async function wasAlreadyBooked(bookingReference) {
+  try {
+    const rows = await listPaymentEvents(
+      new URLSearchParams({
+        select: 'id',
+        event: 'eq.finalize.completed',
+        booking_reference: `eq.${bookingReference}`,
+        'details->>supabase_synced': 'eq.true',
+        limit: '1',
+      }).toString()
+    );
+    return rows.length > 0;
+  } catch {
+    return false; // Never block a paying customer because the log cannot be read.
+  }
+}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -30,8 +51,26 @@ module.exports = async function handler(req, res) {
     // Fast path: if webhook already confirmed it in Supabase, return immediately
     if (isSupabaseConfigured()) {
       const dbRes = await getBookingByReference(bookingReference);
-      const existing = dbRes.data;
-      if (existing && (existing.status === 'confirmed' || existing.status === 'needs_reschedule')) {
+      let existing = dbRes.data;
+      let closed = false;
+      if (!isActive(existing) && (await wasAlreadyBooked(bookingReference))) {
+        // Look again: the webhook may have finished between the two lookups.
+        existing = (await getBookingByReference(bookingReference)).data;
+        closed = !isActive(existing);
+      }
+      if (closed) {
+        // Reopening an old confirmation page must not book the time (and send emails) again.
+        await logPaymentEvent({
+          source: 'confirm',
+          event: 'confirm.booking_closed',
+          bookingReference,
+          message: 'Confirmation page reopened for a booking that was cancelled or deleted',
+        });
+        return res.status(410).json({
+          error: 'This booking is no longer active. If you did not expect this, please WhatsApp us on +971 58 556 5311.',
+        });
+      }
+      if (isActive(existing)) {
         return res.status(200).json({
           alreadyConfirmed: true,
           booking: {
