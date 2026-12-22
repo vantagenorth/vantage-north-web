@@ -376,7 +376,8 @@ module.exports = async function handler(req, res) {
       checkoutUrl: ziinaData.redirect_url,
       // Ziina's payment form for an iframe on /pay. Keeps the customer on our
       // site, so a phone with the Ziina app installed does not hand off to it.
-      // Off until ZIINA_EMBEDDED_CHECKOUT=true (Ziina must approve the domain).
+      // Off until ZIINA_EMBEDDED_CHECKOUT=true. Ziina approved
+      // vantagenorth.ae only: on www it answers 403, so vercel.json redirects www there.
       embeddedUrl: process.env.ZIINA_EMBEDDED_CHECKOUT === 'true' ? ziinaData.embedded_url || null : null,
       token,
       isTest,
