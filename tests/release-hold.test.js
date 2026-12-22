@@ -81,3 +81,16 @@ test('only the browser that started the checkout can release it', async () => {
     assert.equal(patches.length, 0);
   }
 });
+
+test('a declined card keeps its hold for the retry; a cancelled payment drops it', async () => {
+  const webhook = require('../api/ziina-webhook');
+  for (const [status, expected] of [['failed', 0], ['canceled', 1]]) {
+    ziinaStatus = status;
+    patches = [];
+    hold = { booking_reference: REF, ziina_payment_intent_id: 'pi_1', status: 'pending' };
+    const res = { status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    await webhook({ method: 'POST', headers: {}, body: { data: { id: 'pi_1' } } }, res);
+    assert.equal(res.code, 200);
+    assert.equal(patches.length, expected, status);
+  }
+});
