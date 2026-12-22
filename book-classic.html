@@ -839,17 +839,14 @@
                     if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
                 } catch {}
 
-                if (data.embeddedUrl) {
-                    const q = new URLSearchParams({
-                        booking_ref: data.bookingReference,
-                        embed: data.embeddedUrl,
-                        hosted: data.checkoutUrl,
-                        amount: String(data.priceAed || ''),
-                    });
-                    window.location.href = `/pay?${q}`;
-                } else {
-                    window.location.href = data.checkoutUrl;
-                }
+                // Always through /pay (see book.html): a direct link would open the Ziina app.
+                const q = new URLSearchParams({
+                    booking_ref: data.bookingReference,
+                    embed: data.embeddedUrl || '',
+                    hosted: data.checkoutUrl,
+                    amount: String(data.priceAed || ''),
+                });
+                window.location.href = `/pay?${q}`;
             } catch (err) {
                 errorEl.textContent = err.message;
                 errorEl.classList.remove('hidden');

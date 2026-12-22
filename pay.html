@@ -65,6 +65,14 @@
             <p class="text-sm text-vnGray mt-2">Taking you to your booking confirmation...</p>
         </div>
 
+        <!-- Embedded form off: this page passes the customer on to Ziina's payment page -->
+        <div id="handoffState" class="hidden bg-white border border-neutral-200 rounded-2xl p-8 text-center">
+            <div class="w-10 h-10 border-2 border-neutral-300 border-t-black rounded-full animate-spin mx-auto mb-4"></div>
+            <h2 class="text-xl font-semibold">Opening secure payment</h2>
+            <p class="text-sm text-vnGray mt-2">Taking you to Ziina's payment page...</p>
+            <button id="handoffBtn" type="button" class="hidden mt-5 text-sm px-5 py-2.5 rounded-full bg-black text-white font-medium">Continue to payment</button>
+        </div>
+
         <section id="payCard" class="bg-white border border-neutral-200 rounded-2xl overflow-hidden">
             <div class="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-neutral-200">
                 <div class="flex items-center gap-3">
@@ -141,15 +149,47 @@
             const embedded = ziinaUrl(params.get('embed') || '');
             const hosted = ziinaUrl(params.get('hosted') || '');
 
+            // Ziina's app claims every pay.ziina.com payment link, so a normal link or
+            // location.href can open the app instead of the payment page. Browsers open apps
+            // for taps on links; a form sent by the page itself, with no tap, stays in the browser.
+            function openHosted() {
+                const form = document.createElement('form');
+                form.method = 'GET';
+                form.action = hosted.origin + hosted.pathname;
+                hosted.searchParams.forEach((value, name) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            }
+
             if (hosted) {
-                fallbackLink.href = hosted.toString();
+                // Back to this page without the embedded form, so it goes through openHosted().
+                fallbackLink.href = `/pay?${new URLSearchParams({ booking_ref: ref, hosted: hosted.toString() })}`;
                 fallbackWrap.classList.remove('hidden');
             }
 
             if (!ref || !embedded) {
                 document.getElementById('payCard').classList.add('hidden');
                 if (hosted) {
-                    window.location.replace(hosted.toString());
+                    document.getElementById('payIntro').classList.add('hidden');
+                    document.getElementById('payFooter').classList.add('hidden');
+                    document.getElementById('handoffState').classList.remove('hidden');
+                    // Back from Ziina's page lands here: carry on to the booking form, not forward again.
+                    const nav = performance.getEntriesByType('navigation')[0];
+                    if (nav && nav.type === 'back_forward') {
+                        window.location.replace(cancelUrl);
+                        return;
+                    }
+                    window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.replace(cancelUrl); });
+                    const btn = document.getElementById('handoffBtn');
+                    btn.addEventListener('click', openHosted);
+                    setTimeout(() => btn.classList.remove('hidden'), 6000);
+                    openHosted();
                 } else {
                     showError('This payment link is missing details. Please go back and try booking again.');
                 }

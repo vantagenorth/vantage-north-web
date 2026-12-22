@@ -1046,11 +1046,9 @@
                     localStorage.setItem(`vn_intent_${data.bookingReference}`, data.paymentIntentId);
                     if (data.token) localStorage.setItem(`vn_token_${data.bookingReference}`, data.token);
                 } catch {}
-                if (data.embeddedUrl) {
-                    location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl, hosted: data.checkoutUrl, amount: String(data.priceAed || '') })}`;
-                } else {
-                    location.href = data.checkoutUrl;
-                }
+                // Always through /pay: it shows the embedded form, or passes on to Ziina's page
+                // without a phone opening the Ziina app. Never link to checkoutUrl directly.
+                location.href = `/pay?${new URLSearchParams({ booking_ref: data.bookingReference, embed: data.embeddedUrl || '', hosted: data.checkoutUrl, amount: String(data.priceAed || '') })}`;
             } catch (err) {
                 showError(err.message);
                 btn.disabled = false;
