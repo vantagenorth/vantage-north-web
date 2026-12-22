@@ -312,30 +312,6 @@ async function updateUnitRooms(unitId, { bedrooms, bathrooms } = {}) {
   }
 }
 
-// A suggestion picked on the booking form: only accept it if that agent exists and hasn't opted out
-async function getAgentById(id) {
-  if (!isSupabaseConfigured() || !id) return null;
-  if (!/^[0-9a-f-]{36}$/i.test(String(id))) return null;
-  try {
-    const res = await supabaseFetch(
-      `agents?id=eq.${encodeURIComponent(id)}&opted_out=eq.false&select=id,name&limit=1`,
-      { method: 'GET' }
-    );
-    return Array.isArray(res.data) && res.data[0]?.id ? res.data[0] : null;
-  } catch (err) {
-    // e.g. referral migration not applied yet: fall back to matching by details
-    console.warn('getAgentById failed:', err.message);
-    return null;
-  }
-}
-
-// Name and email of the agent who is paying, for their receipt and refund emails.
-async function getAgentContact(id) {
-  if (!isSupabaseConfigured() || !/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
-  const res = await supabaseFetch(`agents?id=eq.${encodeURIComponent(id)}&select=name,email&limit=1`, { method: 'GET' });
-  return Array.isArray(res.data) ? res.data[0] || null : null;
-}
-
 async function getProjectById(id) {
   if (!isSupabaseConfigured() || !id) return null;
   if (!/^[0-9a-f-]{36}$/i.test(String(id))) return null;
@@ -349,45 +325,6 @@ async function getProjectById(id) {
     console.warn('getProjectById failed:', err.message);
     return null;
   }
-}
-
-async function findOrCreateAgent(agent) {
-  if (!isSupabaseConfigured() || !agent?.fullName) return null;
-  const name = agent.fullName.trim();
-  const email = agent.email ? agent.email.trim().toLowerCase() : null;
-  const phone = agent.phone ? agent.phone.trim() : null;
-
-  const firstMatch = async (query) => {
-    const res = await supabaseFetch(`agents?${query}&limit=1`, { method: 'GET' });
-    return Array.isArray(res.data) && res.data[0]?.id ? res.data[0] : null;
-  };
-
-  // Match an existing agent before creating a new one: email, then phone, then exact name (+ agency)
-  if (email) {
-    const byEmail = await firstMatch(`email=eq.${encodeURIComponent(email)}`);
-    if (byEmail) return byEmail;
-  }
-  if (phone) {
-    const byPhone = await firstMatch(`phone=eq.${encodeURIComponent(phone)}`);
-    if (byPhone) return byPhone;
-  }
-  const nameQuery = `name=ilike.${encodeURIComponent(name)}` +
-    (agent.agency ? `&agency_name=ilike.${encodeURIComponent(agent.agency.trim())}` : '');
-  const byName = await firstMatch(nameQuery);
-  if (byName) return byName;
-
-  const created = await supabaseFetch('agents', {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
-      id: crypto.randomUUID(),
-      name,
-      agency_name: agent.agency ? agent.agency.trim() : null,
-      email,
-      phone,
-    }),
-  });
-  return Array.isArray(created.data) ? created.data[0] : created.data;
 }
 
 async function insertReport(report) {
@@ -670,8 +607,6 @@ module.exports = {
   saveGoogleCalendarAuth,
   isSupabaseConfigured,
   supabaseFetch,
-  getAgentById,
-  getAgentContact,
   getProjectById,
   listCheckoutHolds,
   deleteCheckoutHoldsWhere,
@@ -689,7 +624,6 @@ module.exports = {
   findOrCreateProject,
   insertUnit,
   updateUnitRooms,
-  findOrCreateAgent,
   insertReport,
   createCheckoutHold,
   getActiveCheckoutHolds,

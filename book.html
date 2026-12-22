@@ -214,49 +214,7 @@
                     </form>
                 </section>
 
-                <!-- STEP 5: Agent (optional) -->
-                <section data-step="agent" class="step-panel hidden">
-                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Is an agent involved?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">Optional. Search for your agent, or skip this step.</p>
-                    <div class="mt-5">
-                        <div id="agentSearchBox">
-                            <div class="relative">
-                                <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-                                <input id="agentQuery" type="search" autocomplete="off" enterkeyhint="search" placeholder="Agent name" aria-label="Agent name"
-                                    class="w-full bg-white border border-neutral-300 rounded-2xl pl-12 pr-11 py-4 text-base focus:outline-none focus:border-black">
-                                <svg id="agentSpinner" class="hidden absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity="0.25"/><path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-                            </div>
-                            <p id="agentStatus" class="hidden mt-3 text-sm text-vnGray" aria-live="polite"></p>
-                            <div id="agentResults" class="mt-3 space-y-2"></div>
-                            <button id="agentAddBtn" type="button" class="hidden mt-3 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">Add agent details</button>
-                        </div>
-                        <div id="agentPicked" class="hidden"></div>
-                        <div id="agentForm" class="hidden bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="sm:col-span-2 flex items-center justify-between gap-3">
-                                <h2 class="text-lg font-semibold">Agent details</h2>
-                                <button id="agentFormCancel" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black">Search again</button>
-                            </div>
-                            <div>
-                                <label for="agentName" class="block text-xs font-medium mb-1">Name *</label>
-                                <input id="agentName" type="text" autocomplete="off" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                            </div>
-                            <div>
-                                <label for="agentPhone" class="block text-xs font-medium mb-1">Phone *</label>
-                                <input id="agentPhone" type="tel" autocomplete="off" placeholder="+971 50 ..." class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                            </div>
-                            <div>
-                                <label for="agentEmail" class="block text-xs font-medium mb-1">Email</label>
-                                <input id="agentEmail" type="email" autocomplete="off" inputmode="email" placeholder="agent@agency.ae" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                            </div>
-                            <div>
-                                <label for="agentAgency" class="block text-xs font-medium mb-1">Agency</label>
-                                <input id="agentAgency" type="text" autocomplete="off" placeholder="Brokerage name" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- STEP 6: Access -->
+                <!-- STEP 5: Access -->
                 <section data-step="access" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">A few final things</h1>
                     <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
@@ -290,7 +248,7 @@
                     </div>
                 </section>
 
-                <!-- STEP 7: Re-check (opt-in) -->
+                <!-- STEP 6: Re-check (opt-in) -->
                 <section data-step="recheck" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
                     <p class="text-sm text-vnGray mt-1.5">Once all snags have been repaired, we'll promptly return to your property, check every item again and update your report.</p>
@@ -312,7 +270,7 @@
                     </button>
                 </section>
 
-                <!-- STEP 8: Review & pay -->
+                <!-- STEP 7: Review & pay -->
                 <section data-step="review" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
                     <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
@@ -384,7 +342,7 @@
         const CUSTOM_QUOTE_ROOMS = 6;   // 6+ bedrooms or 6+ bathrooms: custom quote
         // Progress is kept for this tab only (sessionStorage): a refresh or coming back from the
         // payment page keeps it, but a new visit starts empty instead of showing an old price.
-        const STORE_KEY = 'vn_new_booking_v2';
+        const STORE_KEY = 'vn_new_booking_v3';
         try { localStorage.removeItem(STORE_KEY); } catch {}
         const ALL_TYPES = ['Studio', 'Apartment', 'Townhouse', 'Villa'];
         const REASONS = [
@@ -402,7 +360,6 @@
             { key: 'unit', title: 'Your unit' },
             { key: 'when', title: 'Date & time' },
             { key: 'you', title: 'Client details' },
-            { key: 'agent', title: 'Agent (optional)' },
             { key: 'access', title: 'A few final things' },
             { key: 'recheck', title: 'Re-Check' },
             { key: 'review', title: 'Review & pay' },
@@ -425,13 +382,10 @@
             unitArea: '',           // asked only when the picked project has no area on file
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
-            agentMode: 'search',    // search | picked | form
-            paying: '',             // 'agent' only when the booking link says paying=agent
-            agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '',
             reason: 'Handover', dewa: true, access: '', notes: '',
             recheck: false,         // opt-in on its own step
-            discount: null,         // { code, type:'percent', percent } or { code, type:'partner', rates } once the server says the code works; checked again at checkout
-            agentFromCode: false,   // the agent came from a partner code
+            discount: null,         // { code, percent } once the server says the code works; checked again at checkout
+            agentCode: '',          // from the agent's booking link: links them to the booking, price unchanged
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -473,30 +427,6 @@
             const base = cfg.base + (extraBeds + extraBaths) * cfg.extraRoom;
             const recheckAed = S.recheck ? cfg.recheck : 0;
             const subtotal = base + recheckAed;
-            // Partner code: the partner price list replaces the direct inspection price (same lookup as
-            // api/_lib/discounts.js). The Re-Check is never discounted: it keeps the direct price.
-            // No partner rate for a size (e.g. a 4 bed apartment) keeps the direct price.
-            if (S.discount && S.discount.type === 'partner') {
-                const group = S.type === 'Studio' ? 'studio' : S.type === 'Apartment' ? 'apartment' : 'house';
-                // Gaps in the partner list are filled the same way as api/_lib/discounts.js (partnerRateFor):
-                // above the largest listed size = its price + the last step per extra bedroom; below the smallest = the smallest.
-                const list = (S.discount.rates || []).filter((r) => r.group === group).sort((x, y) => x.bedrooms - y.bedrooms);
-                let rate = list.find((r) => r.bedrooms === beds) || null;
-                if (!rate && list.length) {
-                    const first = list[0], last = list[list.length - 1], prev = list[list.length - 2];
-                    if (beds < first.bedrooms) rate = first;
-                    else rate = { ...last, inspectionAed: last.inspectionAed + (prev ? Math.max(0, last.inspectionAed - prev.inspectionAed) : 0) * (beds - last.bedrooms) };
-                }
-                if (rate) {
-                    const total = rate.inspectionAed + recheckAed;
-                    return { type: S.type, beds, baths, baseRate: rate.inspectionAed, extraRoom: 0, extraBeds: 0, extraBaths: 0, base: rate.inspectionAed, fullBase: base,
-                             recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed: 0, total, partner: true,
-                             label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
-                }
-                return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
-                         recheckPrice: cfg.recheck, recheckAed, subtotal, discountAed: 0, total: subtotal,
-                         label: S.recheck ? 'Initial Inspection + Re-Check' : 'Initial Inspection' };
-            }
             // Same rounding as the server (api/_lib/discounts.js): whole dirhams, never below 2 AED.
             const discountAed = S.discount ? Math.min(Math.round((subtotal * S.discount.percent) / 100), Math.max(0, subtotal - 2)) : 0;
             return { type: S.type, beds, baths, baseRate: cfg.base, extraRoom: cfg.extraRoom, extraBeds, extraBaths, base,
@@ -555,14 +485,6 @@
                     if (!emailOk(S.email.trim())) return 'Please add a valid email address.';
                     if (!phoneOk(S.phone)) return 'Please add your phone number.';
                     return '';
-                case 'agent':
-                    if (S.paying === 'agent' && S.agentMode === 'search') return 'Please add the agent who is paying.';
-                    if (S.paying === 'agent' && S.agentMode === 'form' && !S.agentEmail.trim()) return "Please add the agent's email, so we can send the receipt.";
-                    if (S.agentMode !== 'form') return '';
-                    if (!S.agentName.trim()) return "Please add the agent's name, or tap Search again to skip.";
-                    if (!phoneOk(S.agentPhone)) return "Please add the agent's phone number.";
-                    if (S.agentEmail.trim() && !emailOk(S.agentEmail.trim())) return "The agent's email doesn't look right.";
-                    return '';
                 case 'access':
                     return S.access.trim() ? '' : 'Please tell us how we get into the property.';
                 case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
@@ -576,8 +498,6 @@
         }
 
         // ---------- Summary (desktop panel and phone sheet) ----------
-        // With a partner code, the public price shows crossed out next to the partner price.
-        const struck = (full, now) => (full > now ? `<s class="inline-block whitespace-nowrap text-neutral-400 font-normal"><span class="sr-only">Full rate </span>${aed(full)}</s> ` : '');
         function summaryHtml() {
             const q = quote();
             const row = (label, value, cls = '') => `<div class="flex justify-between gap-3 py-1.5"><span class="text-vnGray shrink-0">${label}</span><span class="font-medium text-right ${cls}">${value}</span></div>`;
@@ -592,7 +512,7 @@
             }
             html += '<div class="text-sm">';
             if (q) {
-                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}`, `${q.partner ? struck(q.fullBase, q.base) : ''}<span class="whitespace-nowrap">${aed(q.baseRate)}</span>`);
+                html += row(`Initial Inspection${q.type === 'Studio' ? ' (Studio)' : ''}`, `<span class="whitespace-nowrap">${aed(q.baseRate)}</span>`);
                 if (q.extraBeds) html += row(`Extra ${plural(q.extraBeds, 'bedroom')}`, `+${aed(q.extraBeds * q.extraRoom)}`);
                 if (q.extraBaths) html += row(`Extra ${plural(q.extraBaths, 'bathroom')}`, `+${aed(q.extraBaths * q.extraRoom)}`);
                 if (q.recheckAed) html += row('Re-Check', `+${aed(q.recheckAed)}`);
@@ -606,7 +526,7 @@
             html += '</div>';
             html += `<div class="border-t border-neutral-200 mt-3 pt-3 flex items-baseline justify-between">
                 <span class="text-sm text-vnGray">Total</span>
-                <span class="text-2xl font-urbanist font-bold">${q?.partner ? `<span class="text-base">${struck(q.subtotal, q.total)}</span>` : ''}${totalText()}</span></div>`;
+                <span class="text-2xl font-urbanist font-bold">${totalText()}</span></div>`;
             return html;
         }
         const totalText = () => { const q = quote(); return q ? aed(q.total) : customQuote() ? 'On request' : '—'; };
@@ -627,26 +547,19 @@
             document.querySelectorAll('[data-discount-box]').forEach((box) => {
                 box.querySelector('[data-discount-form]').classList.toggle('hidden', Boolean(S.discount));
                 box.querySelector('[data-discount-applied]').classList.toggle('hidden', !S.discount);
-                if (S.discount) box.querySelector('[data-discount-label]').textContent = S.discount.type === 'partner' ? `${S.discount.code} (partner rates)` : `${S.discount.code} (${S.discount.percent}% off)`;
+                if (S.discount) box.querySelector('[data-discount-label]').textContent = `${S.discount.code} (${S.discount.percent}% off)`;
                 const msg = box.querySelector('[data-discount-msg]');
                 msg.textContent = discountMsg;
                 msg.classList.toggle('hidden', !discountMsg);
             });
         }
-        // A partner code belongs to an agent: they are attached to the booking (the server does the same).
+        // An agent's code only links them to the booking; it never changes the price.
         function setDiscountFromServer(data) {
-            S.discount = data.type === 'partner'
-                ? { code: data.code, type: 'partner', rates: data.rates || [], agent: data.agent || null }
-                : { code: data.code, type: 'percent', percent: Number(data.percent) };
-            if (S.discount.type === 'partner' && S.discount.agent) {
-                const a = S.discount.agent;
-                Object.assign(S, { agentMode: 'picked', agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: '', agentPhone: '', agentFromCode: true });
-            }
+            if (data.type === 'agent') S.agentCode = data.code;
+            else S.discount = { code: data.code, percent: Number(data.percent) };
         }
         function clearDiscount() {
             S.discount = null;
-            if (S.agentFromCode) clearAgent();
-            S.agentFromCode = false;
         }
         async function applyDiscount(raw, form) {
             const code = String(raw || '').trim().toUpperCase();
@@ -659,7 +572,7 @@
                 const data = await res.json();
                 if (res.ok && data.valid) {
                     setDiscountFromServer(data);
-                    discountMsg = '';
+                    discountMsg = data.type === 'agent' ? 'Agent code added. The price stays the same.' : '';
                     document.querySelectorAll('[data-discount-input]').forEach((i) => { i.value = ''; });
                 } else {
                     discountMsg = data.message || "That discount code isn't valid.";
@@ -711,7 +624,6 @@
             const key = STEPS[S.step].key;
             const btn = $('nextBtn');
             btn.textContent = key === 'review' ? `Pay ${totalText()}`
-                : key === 'agent' && S.agentMode === 'search' ? 'Skip'
                 : 'Continue';
             btn.disabled = (key === 'unit' && customQuote()) || (key === 'review' && !S.terms);
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
@@ -723,7 +635,6 @@
             if (key === 'unit') renderUnitStep();
             if (key === 'when') ensureSlots();
             if (key === 'you') { $('fullName').value = S.fullName; $('email').value = S.email; $('phone').value = S.phone; }
-            if (key === 'agent') renderAgentStep();
             if (key === 'access') renderAccessStep();
             if (key === 'recheck') renderRecheckStep();
             if (key === 'review') renderReview();
@@ -1006,75 +917,7 @@
             $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); });   // AutoFill
         });
 
-        // ---------- Step 5: agent: search first (same /api/agent-suggest as /book), details only if not found ----------
-        function renderAgentStep() {
-            $('agentSearchBox').classList.toggle('hidden', S.agentMode !== 'search');
-            $('agentPicked').classList.toggle('hidden', S.agentMode !== 'picked');
-            $('agentForm').classList.toggle('hidden', S.agentMode !== 'form');
-            if (S.agentMode === 'picked') {
-                $('agentPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl p-4 flex items-start justify-between gap-3">
-                    <div class="min-w-0"><div class="font-urbanist font-semibold text-lg">${esc(S.agentName)}</div>
-                    <div class="text-sm text-vnGray">${esc(S.agentAgency || 'Agent on file')}</div></div>
-                    <button id="agentRemoveBtn" type="button" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Remove</button></div>`;
-                $('agentRemoveBtn').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); $('agentQuery').focus(); });
-            }
-            if (S.agentMode === 'form') {
-                $('agentName').value = S.agentName; $('agentPhone').value = S.agentPhone;
-                $('agentEmail').value = S.agentEmail; $('agentAgency').value = S.agentAgency;
-            }
-        }
-        function clearAgent() {
-            Object.assign(S, { agentMode: 'search', agentId: '', agentName: '', agentAgency: '', agentEmail: '', agentPhone: '' });
-            save();
-        }
-        (function agentSearch() {
-            const input = $('agentQuery'), results = $('agentResults');
-            let timer = null, lastQ = '';
-            const setStatus = (t) => { $('agentStatus').textContent = t || ''; $('agentStatus').classList.toggle('hidden', !t); };
-            function render(list) {
-                results.innerHTML = list.map((a, i) => `<button type="button" data-i="${i}" class="w-full text-left bg-white border border-neutral-200 rounded-xl px-4 py-3 hover:border-black transition">
-                    <span class="font-medium">${esc(a.name)}</span>${a.agency ? `<span class="text-vnGray"> · ${esc(a.agency)}</span>` : ''}</button>`).join('');
-                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-                    const a = list[Number(b.dataset.i)];
-                    // The agent's full contact details stay on file and are used server-side.
-                    Object.assign(S, { agentMode: 'picked', agentId: a.id, agentName: a.name, agentAgency: a.agency || '', agentEmail: '', agentPhone: '' });
-                    save(); renderAgentStep(); renderNav();
-                }));
-            }
-            input.addEventListener('input', () => {
-                clearTimeout(timer);
-                const q = input.value.trim();
-                $('agentAddBtn').classList.add('hidden');
-                if (q.length < 3) { lastQ = ''; $('agentSpinner').classList.add('hidden'); setStatus(''); return render([]); }
-                $('agentSpinner').classList.remove('hidden');
-                timer = setTimeout(async () => {
-                    lastQ = q;
-                    let list = [];
-                    try {
-                        const res = await fetch('/api/agent-suggest?q=' + encodeURIComponent(q));
-                        list = (await res.json()).suggestions || [];
-                    } catch {}
-                    if (input.value.trim() !== q) return;
-                    $('agentSpinner').classList.add('hidden');
-                    setStatus(list.length ? 'Tap your agent.' : 'No saved agent with that name.');
-                    render(list);
-                    $('agentAddBtn').textContent = list.length ? 'Not listed? Add agent details' : 'Add agent details';
-                    $('agentAddBtn').classList.remove('hidden');
-                }, 250);
-            });
-            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
-            $('agentAddBtn').addEventListener('click', () => {
-                Object.assign(S, { agentMode: 'form', agentId: '', agentName: input.value.trim(), agentAgency: '', agentEmail: '', agentPhone: '' });
-                save(); renderAgentStep(); renderNav();
-                $('agentPhone').focus();
-            });
-            $('agentFormCancel').addEventListener('click', () => { clearAgent(); renderAgentStep(); renderNav(); showError(''); input.focus(); });
-            [['agentName', 'agentName'], ['agentPhone', 'agentPhone'], ['agentEmail', 'agentEmail'], ['agentAgency', 'agentAgency']].forEach(([id, k]) => {
-                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
-            });
-        })();
-
-        // ---------- Step 6: access ----------
+        // ---------- Step 5: access ----------
         $('reasonSelect').innerHTML = REASONS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
         function renderAccessStep() {
             $('reasonSelect').value = S.reason;
@@ -1099,7 +942,7 @@
             floorPlanFile = f && !msg ? f : null;
         });
 
-        // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
+        // ---------- Step 6: Re-Check (opt-in, only offered at booking) ----------
         const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
         const RECHECK_SVG = $('recheckIcon').innerHTML;
         function renderRecheckStep() {
@@ -1130,7 +973,7 @@
             renderRecheckStep(); renderNav(); renderSummary();
         });
 
-        // ---------- Step 8: review & pay ----------
+        // ---------- Step 7: review & pay ----------
         function renderReview() {
             const q = quote();
             const reasonLabel = (REASONS.find(([v]) => v === S.reason) || [, S.reason])[1];
@@ -1143,7 +986,6 @@
                 block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
-                block('Agent', 'agent', S.agentMode === 'search' ? ['<span class="text-vnGray">No agent</span>'] : [esc(S.agentName.trim()), esc(S.agentAgency.trim()), esc(S.agentPhone.trim()), S.paying === 'agent' ? 'Paying: the receipt goes to the agent' : '']),
                 block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
@@ -1157,7 +999,6 @@
             const bad = firstIncomplete();
             if (bad < STEPS.length - 1) { goTo(bad); return showError(stepError(STEPS[bad].key)); }
             const q = quote();
-            const withAgent = S.agentMode !== 'search';
             const payload = {
                 propertyType: q.type,
                 bedrooms: q.beds,
@@ -1176,16 +1017,11 @@
                 inspectionPurpose: S.reason,
                 dewaConnected: Boolean(S.dewa),
                 accessInstructions: S.access.trim(),
-                paying: S.paying,
-                agentId: S.agentMode === 'picked' ? S.agentId : null,
-                agentName: withAgent ? S.agentName.trim() : '',
-                agentAgency: withAgent ? S.agentAgency.trim() : '',
-                agentEmail: S.agentMode === 'form' ? S.agentEmail.trim() : '',
-                agentPhone: S.agentMode === 'form' ? S.agentPhone.trim() : '',
                 // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
                 notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
                 termsAccepted: S.terms,
                 discountCode: S.discount ? S.discount.code : null,
+                agentCode: S.agentCode || null,
             };
             const btn = $('nextBtn');
             btn.disabled = true;
@@ -1237,15 +1073,13 @@
 
         // Links for agents and re-bookings: any of these can be in the link, all optional.
         //   project=<project id>  unit=<unit no.>  type=Apartment  beds=2  baths=2  recheck=1  reason=Handover
-        //   code=<discount or partner code>  name=  email=  phone=   (the client's details)
-        //   paying=agent  the receipt and refund emails go to the agent; without it they go to the client
+        //   code=<discount or agent code>  name=  email=  phone=   (the client's details)
         //   start=unit  opens on that step (project, unit, when, you, ...) instead of the first unanswered one
-        // A partner code also brings in its agent. The address is cleaned afterwards, so the client's
+        // An agent's code links them to the booking without changing the price. The address is cleaned afterwards, so the client's
         // details do not stay in the address bar, history or shared screenshots.
         const clean = (v, max) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max);
         function linkPrefill() {
             const tasks = [];
-            S.paying = params.get('paying') === 'agent' ? 'agent' : '';
             const unit = clean(params.get('unit'), 40);
             if (unit) S.unitNumber = unit;
             const nm = clean(params.get('name'), 80), em = clean(params.get('email'), 120).toLowerCase(), ph = clean(params.get('phone'), 30);
@@ -1274,8 +1108,13 @@
             if (code) {
                 tasks.push(fetch(`/api/checkout?discount=${encodeURIComponent(code)}`)
                     .then((r) => r.json())
-                    .then((data) => { if (data && data.valid) setDiscountFromServer(data); else discountMsg = (data && data.message) || ''; })
-                    .catch(() => {}));
+                    .then((data) => {
+                        if (data && data.valid) return setDiscountFromServer(data);
+                        // Not confirmed: still send it with the booking, so the server can link or record it.
+                        S.agentCode = code;
+                        discountMsg = (data && data.message) || '';
+                    })
+                    .catch(() => { S.agentCode = code; }));
             }
             return tasks;
         }
@@ -1317,7 +1156,7 @@
                     S.pendingRef = null;
                     applyUrlSize();
                 }
-                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start', 'paying'].some((k) => params.get(k));
+                const hasLink = ['project', 'unit', 'name', 'email', 'phone', 'code', 'start'].some((k) => params.get(k));
                 if (hasLink) linkTasks = linkPrefill();
             }
             boot(linkTasks);

@@ -137,12 +137,6 @@ function maskEmail(email) {
   return `${shown}${'•'.repeat(Math.max(1, Math.min(6, user.length - shown.length)))}@${domain}`;
 }
 
-// Set when an agent paid: { name, email }. Amounts and refund news are theirs, not the client's.
-function agentPayer(booking) {
-  const pb = paidPayment(booking)?.pricing_breakdown;
-  return pb?.paidBy === 'agent' ? { name: pb.payerName || '', email: pb.payerEmail || null } : null;
-}
-
 // The subset of a booking the pages may show. No full email, phone, or payment ids.
 function publicBookingView(booking, nowMs = Date.now()) {
   const policy = evaluatePolicy(booking, nowMs);
@@ -171,7 +165,6 @@ function publicBookingView(booking, nowMs = Date.now()) {
     refundAmountAed: booking.refund_amount_aed != null ? Number(booking.refund_amount_aed) : null,
     ...policy,
     whatsappUrl: WHATSAPP_URL,
-    ...(agentPayer(booking) ? { paidByAgent: true, amountPaidAed: null, refundAmountAed: null } : {}),
   };
 }
 
@@ -262,21 +255,6 @@ function rescheduleEmailHtml({ booking, previousStart, newStart, nonRefundable }
       ${manageButtonsHtml(booking.booking_reference, newStart)}`);
 }
 
-// For the agent who paid: a cancellation (with the refund), or a late reschedule that ends refunds.
-function payerNoticeHtml({ booking, payer, cancelled, refundAmountAed }) {
-  return emailShell(`
-      <p style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 8px;">Vantage North — ${cancelled ? 'Booking Cancelled' : 'Booking Now Non-Refundable'}</p>
-      <p style="font-size:15px; line-height:1.6; color:#2B2B2B; margin:0 0 20px;">Hi ${escapeHtml(String(payer.name).split(/\s+/)[0] || 'there')}, ${cancelled
-        ? (refundAmountAed > 0
-          ? `this inspection has been cancelled. A full refund of <strong>${refundAmountAed.toLocaleString()} AED</strong> goes back to your original payment method, usually within 7 to 14 business days.`
-          : 'this inspection has been cancelled. No refund is due.')
-        : 'this inspection was rescheduled within 24 hours of its previous time, so it is no longer refundable if cancelled.'}</p>
-      ${detailRows([
-        ['Booking Reference', booking.booking_reference, true],
-        ['Client', booking.clients?.name || ''],
-      ])}`);
-}
-
 function cancelEmailHtml({ booking, refundAmountAed, refundStatus }) {
   const name = String(booking?.clients?.name || '').split(/\s+/)[0] || 'there';
   let refundLine;
@@ -289,7 +267,6 @@ function cancelEmailHtml({ booking, refundAmountAed, refundStatus }) {
   } else {
     refundLine = 'This booking was not eligible for a refund under our Booking, Rescheduling &amp; Cancellation Policy.';
   }
-  const hide = Boolean(agentPayer(booking));
   return emailShell(`
       <p style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#646464; margin:0 0 8px;">Vantage North — Booking Cancelled</p>
       <h1 style="font-size:24px; margin:0 0 16px; font-weight:600;">Your inspection has been cancelled</h1>
@@ -297,9 +274,9 @@ function cancelEmailHtml({ booking, refundAmountAed, refundStatus }) {
       ${detailRows([
         ['Booking Reference', booking.booking_reference, true],
         ['Cancelled Appointment', `${formatDubaiTime(booking.scheduled_start)} (Dubai)`],
-        hide ? null : ['Refund', refundAmountAed > 0 ? `${refundAmountAed.toLocaleString()} AED` : 'None', true],
+        ['Refund', refundAmountAed > 0 ? `${refundAmountAed.toLocaleString()} AED` : 'None', true],
       ])}
-      ${hide ? '' : `<p style="font-size:14px; line-height:1.6; color:#2B2B2B; margin:0 0 16px;">${refundLine}</p>`}
+      <p style="font-size:14px; line-height:1.6; color:#2B2B2B; margin:0 0 16px;">${refundLine}</p>
       <p style="font-size:13px; line-height:1.6; color:#646464; margin:0;">Need an inspection after all? You can book again any time at <a href="https://vantagenorth.ae/book" style="color:#000000;">vantagenorth.ae/book</a>.</p>`);
 }
 
@@ -328,8 +305,6 @@ module.exports = {
   rescheduleEmailHtml,
   cancelEmailHtml,
   adminNoticeHtml,
-  agentPayer,
-  payerNoticeHtml,
   emailShell,
   detailRows,
   escapeHtml,

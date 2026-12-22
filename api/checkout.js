@@ -4,12 +4,11 @@ const {
   signBookingToken,
   getActiveCheckoutHolds,
   createCheckoutHold,
-  getAgentContact,
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
 const { loadDirectRates, pricingForClient } = require('./_lib/rates');
-const { lookupDiscount, applyDiscount, DISCOUNT_MESSAGES } = require('./_lib/discounts');
+const { lookupDiscount, applyDiscount, normalizeCode, DISCOUNT_MESSAGES } = require('./_lib/discounts');
 
 // GET /api/checkout?discount=CODE: checks a discount code for the booking summary.
 // Answers with the percentage only; the price is always worked out again on POST.
@@ -21,9 +20,8 @@ async function checkDiscount(req, res) {
     return res.status(200).json({ valid: false, reason: result.reason, message: DISCOUNT_MESSAGES[result.reason] });
   }
   const d = result.discount;
-  if (d.type === 'partner') {
-    // The booking form needs the partner price list to show the prices; the server still works out the real price on POST.
-    return res.status(200).json({ valid: true, code: d.code, type: 'partner', rates: d.rates, agent: d.agent });
+  if (d.type === 'agent') {
+    return res.status(200).json({ valid: true, code: d.code, type: 'agent' });
   }
   return res.status(200).json({ valid: true, code: d.code, type: 'percent', percent: d.percent });
 }
@@ -66,15 +64,10 @@ module.exports = async function handler(req, res) {
       inspectionPurpose = 'Handover',
       accessInstructions,
       projectId,
-      agentId,
-      agentName,
-      agentAgency,
-      agentEmail,
-      agentPhone,
       notes,
       termsAccepted,
       discountCode,
-      paying,
+      agentCode,
     } = body;
 
     if (!termsAccepted) {
@@ -97,7 +90,7 @@ module.exports = async function handler(req, res) {
     // A discount code is checked here again (never trust the price from the browser). If it no
     // longer works, say so and let the client pay full price or try another code: nothing is held yet.
     let quote = baseQuote;
-    let partnerAgent = null;
+    let linkedAgent = null;
     if (discountCode && String(discountCode).trim()) {
       const found = await lookupDiscount(discountCode);
       if (!found.ok) {
@@ -107,8 +100,8 @@ module.exports = async function handler(req, res) {
           reason: found.reason,
         });
       }
-      quote = applyDiscount(baseQuote, found.discount);
-      if (found.discount.type === 'partner') partnerAgent = found.discount.agent;
+      if (found.discount.type === 'agent') linkedAgent = found.discount.agent;
+      else quote = applyDiscount(baseQuote, found.discount);
     }
 
     const ziinaKey = process.env.ZIINA_API_KEY;
@@ -144,23 +137,15 @@ module.exports = async function handler(req, res) {
       .slice(2, 6)
       .toUpperCase()}`;
 
-    // The client pays unless the booking link said paying=agent. Then payment emails go to the agent,
-    // so we need an address for them before any money is taken.
-    const paidBy = paying === 'agent' ? 'agent' : 'client';
-    if (paidBy === 'agent') {
-      const id = partnerAgent ? partnerAgent.id : agentId;
-      const onFile = (await getAgentContact(id).catch(() => null))?.email;
-      if (!onFile && !String(agentEmail || '').trim()) {
-        return res.status(400).json({
-          error: id
-            ? "We don't have an email for this agent, so we can't send them the receipt. Please WhatsApp us on +971 58 556 5311."
-            : "Please add the agent who is paying, with their email address.",
-        });
-      }
+    // The code from an agent's booking link. A code we can't match never blocks the payment: it is
+    // kept on the booking and logged, so the agent can still be linked by hand.
+    const linkCode = normalizeCode(agentCode).replace(/[^A-Z0-9_-]/g, '').slice(0, 40);
+    if (linkCode && !linkedAgent) {
+      const found = await lookupDiscount(linkCode);
+      if (found.ok && found.discount.type === 'agent') linkedAgent = found.discount.agent;
     }
 
     const bookingPayload = {
-      paidBy,
       bookingReference,
       propertyType: quote.propertyType,
       bedrooms: quote.bedrooms,
@@ -194,17 +179,22 @@ module.exports = async function handler(req, res) {
       dewaConnected: Boolean(dewaConnected),
       inspectionPurpose: normalizeReportReason(inspectionPurpose),
       accessInstructions: accessInstructions ? accessInstructions.trim() : 'Will coordinate prior to inspection',
-      // A partner code belongs to its agent: the booking is attached to them whatever was picked on the form.
-      agentId: partnerAgent
-        ? partnerAgent.id
-        : agentId && /^[0-9a-f-]{36}$/i.test(String(agentId)) ? String(agentId) : null,
-      agentName: partnerAgent ? partnerAgent.name : agentName ? agentName.trim() : null,
-      agentAgency: partnerAgent ? partnerAgent.agency : agentAgency ? agentAgency.trim() : null,
-      agentEmail: partnerAgent ? null : agentEmail ? agentEmail.trim() : null,
-      agentPhone: partnerAgent ? null : agentPhone ? agentPhone.trim() : null,
+      agentCode: linkCode || null,
+      agentId: linkedAgent ? linkedAgent.id : null,
+      agentName: linkedAgent ? linkedAgent.name : null,
       notes: notes ? notes.trim() : null,
       termsAcceptedAt: new Date().toISOString(),
     };
+
+    if (linkCode && !linkedAgent) {
+      await logPaymentEvent({
+        source: 'checkout',
+        event: 'agent.code_not_linked',
+        level: 'warn',
+        bookingReference,
+        message: `Agent code ${linkCode} did not match an agent`,
+      });
+    }
 
     const token = signBookingToken(bookingPayload);
     const siteUrl = getSiteUrl(req);

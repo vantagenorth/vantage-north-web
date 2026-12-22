@@ -36,8 +36,6 @@ const {
   rescheduleEmailHtml,
   cancelEmailHtml,
   adminNoticeHtml,
-  agentPayer,
-  payerNoticeHtml,
 } = require('./_lib/manage');
 
 function dubaiDate(iso) {
@@ -164,14 +162,6 @@ async function finishReschedule(res, { ref, booking, merged, previousStart, star
       ],
     }),
   });
-  const payer = agentPayer(booking);
-  if (payer && late && !booking.non_refundable) {
-    await sendResendEmail({
-      to: payer.email,
-      subject: `Vantage North Booking Now Non-Refundable — ${ref}`,
-      html: payerNoticeHtml({ booking: merged, payer }),
-    }).catch(() => null);
-  }
   await logPaymentEvent({
     source: 'manage',
     event: 'manage.rescheduled',
@@ -427,15 +417,6 @@ async function handleCancel(res, auth, params) {
     }),
   });
 
-  const payer = agentPayer(booking);
-  if (payer) {
-    await sendResendEmail({
-      to: payer.email,
-      subject: `Vantage North Booking Cancelled — ${ref}`,
-      html: payerNoticeHtml({ booking: merged, payer, cancelled: true, refundAmountAed }),
-    }).catch(() => null);
-  }
-
   await logPaymentEvent({
     source: 'manage',
     event: 'manage.cancelled',
@@ -453,7 +434,7 @@ async function handleCancel(res, auth, params) {
 
   return res.status(200).json({
     cancelled: true,
-    refundAmountAed: payer ? null : refundAmountAed,
+    refundAmountAed,
     refundStatus: refund.refundStatus,
     booking: publicBookingView(merged),
     emailSent: Boolean(emailResult?.sent),

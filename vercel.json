@@ -116,10 +116,6 @@
       "destination": "/api/lookup?type=project"
     },
     {
-      "source": "/api/agent-suggest",
-      "destination": "/api/lookup?type=agent"
-    },
-    {
       "source": "/api/health",
       "destination": "/api/lookup?type=health"
     }
