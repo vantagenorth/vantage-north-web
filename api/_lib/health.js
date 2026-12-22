@@ -11,7 +11,6 @@ module.exports = function handler(req, res) {
     hasSupabaseServiceKey: Boolean(serviceKey),
     hasGoogleCalendar: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     hasZiinaWebhookSecret: Boolean(process.env.ZIINA_WEBHOOK_SECRET),
-    hasTurnstileSecret: Boolean(process.env.TURNSTILE_SECRET_KEY),
     hasCronSecret: Boolean(process.env.CRON_SECRET),
   });
 };
