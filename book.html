@@ -270,12 +270,8 @@
                             <p id="dewaWarning" class="hidden mt-3 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3.5">Without electricity and water we can't test the AC, electrics, plumbing, water heaters or appliances. These will be left out of the report.</p>
                         </div>
                         <div>
-                            <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</span>
-                            <div id="accessOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="How do we get in?"></div>
-                            <div id="accessDetailBlock" class="hidden mt-3">
-                                <label id="accessDetailLabel" for="accessDetail" class="block text-xs font-medium mb-1"></label>
-                                <input id="accessDetail" type="text" autocomplete="off" maxlength="200" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
-                            </div>
+                            <label for="accessSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</label>
+                            <select id="accessSelect" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
                             <p id="accessHint" class="hidden mt-3 text-sm text-vnGray"></p>
                         </div>
                         <div>
@@ -392,15 +388,15 @@
             ['Rental property check', 'Rental property check'],
             ['Before selling', 'Before selling'],
         ];
-        // How the inspector gets in. text: what is saved with the booking; ask: the detail box, if there is one.
+        // How the inspector gets in. text: what is saved with the booking; hint: a note shown under the dropdown.
         // No door codes here: access details go into emails and the calendar.
         const ACCESS = [
             { key: 'client', label: "I'll be there", text: 'Client will be there' },
-            { key: 'agent', label: 'My agent will let you in', text: 'Agent will let us in', ask: "Agent's name and phone", placeholder: 'e.g. Sara, 050 123 4567' },
-            { key: 'concierge', label: 'Key with concierge or security', text: 'Key with concierge or security', ask: 'Anything we should ask for?', placeholder: 'e.g. Key under unit 1402' },
-            { key: 'developer', label: "Developer's handover team", text: "Developer's handover team will let us in", ask: 'Contact name or phone', placeholder: 'e.g. Handover desk, 04 123 4567' },
+            { key: 'agent', label: 'My agent will let you in', text: 'Agent will let us in' },
+            { key: 'concierge', label: 'Key with concierge or security', text: 'Key with concierge or security' },
+            { key: 'developer', label: "Developer's handover team", text: "Developer's handover team will let us in" },
             { key: 'lock', label: 'Smart lock or key box', text: 'Smart lock or key box (ask the client for the code before the visit)', hint: "We'll ask you for the code before the visit." },
-            { key: 'other', label: 'Something else', text: 'Other', ask: 'Tell us how', placeholder: 'e.g. Tenant will open the door' },
+            { key: 'other', label: 'Something else', text: 'Other', hint: 'Please tell us how in the box below.' },
         ];
         const STEPS = [
             { key: 'project', title: 'Your project' },
@@ -433,11 +429,9 @@
             fullName: '', email: '', phone: '',
             reason: 'Handover', dewa: true, notes: '',
             accessHow: null,        // a key from ACCESS
-            accessDetail: {},       // what was typed for each choice, so switching choices never mixes them up
             recheck: false,         // opt-in on its own step
             discount: null,         // { code, percent } once the server says the code works; checked again at checkout
             agentCode: '',          // from the agent's booking link: links them to the booking, price unchanged
-            agentConfirmed: false,  // the server says agentCode is an agent's, so we already know who they are
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
@@ -524,19 +518,6 @@
         const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
         const phoneOk = (p) => p.replace(/\D/g, '').length >= 7;
         const accessChoice = () => ACCESS.find((a) => a.key === S.accessHow);
-        const accessDetail = () => (accessChoice()?.ask ? (S.accessDetail[S.accessHow] || '').trim() : '');
-        const accessDetailRequired = () => S.accessHow === 'other' || (S.accessHow === 'agent' && !S.agentConfirmed);
-        const accessText = () => {
-            const a = accessChoice();
-            if (!a) return '';
-            return accessDetail() ? `${a.text}: ${accessDetail()}` : a.text;
-        };
-        function accessError() {
-            if (!accessChoice()) return 'Please tell us how we get into the property.';
-            if (!accessDetailRequired()) return '';
-            if (S.accessHow === 'agent') return phoneOk(accessDetail()) ? '' : "Please add your agent's phone number.";
-            return accessDetail() ? '' : 'Please tell us how we get into the property.';
-        }
         function stepError(key) {
             switch (key) {
                 case 'project':
@@ -555,7 +536,7 @@
                     if (!phoneOk(S.phone)) return 'Please add your phone number.';
                     return '';
                 case 'access':
-                    return accessError();
+                    return accessChoice() ? '' : 'Please tell us how we get into the property.';
                 case 'review': return S.terms ? '' : 'Please accept the Terms of Service to continue.';
             }
             return '';
@@ -626,7 +607,6 @@
         function setDiscountFromServer(data) {
             if (data.type === 'agent') {
                 S.agentCode = data.code;
-                S.agentConfirmed = true;
                 if (!S.accessHow) S.accessHow = 'agent';   // most likely; the client can change it
                 if (STEPS[S.step].key === 'access') renderAccessStep();
             }
@@ -1036,16 +1016,10 @@
 
         // ---------- Step 6: access ----------
         $('reasonSelect').innerHTML = REASONS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
-        $('accessOptions').innerHTML = ACCESS.map((a) => `<button type="button" role="radio" aria-checked="false" data-access="${a.key}" class="chip border border-neutral-300 rounded-xl px-3 py-3 text-sm font-medium hover:border-black">${esc(a.label)}</button>`).join('');
+        $('accessSelect').innerHTML = '<option value="" disabled>Choose an option</option>' + ACCESS.map((a) => `<option value="${a.key}">${esc(a.label)}</option>`).join('');
         function renderAccessChoice() {
             const a = accessChoice();
-            $('accessOptions').querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.access === S.accessHow)));
-            $('accessDetailBlock').classList.toggle('hidden', !a?.ask);
-            if (a?.ask) {
-                $('accessDetailLabel').textContent = `${a.ask} ${accessDetailRequired() ? '*' : '(optional)'}`;
-                $('accessDetail').placeholder = a.placeholder;
-                $('accessDetail').value = S.accessDetail[a.key] || '';
-            }
+            $('accessSelect').value = a?.key || '';
             $('accessHint').textContent = a?.hint || '';
             $('accessHint').classList.toggle('hidden', !a?.hint);
         }
@@ -1058,17 +1032,12 @@
         }
         $('reasonSelect').addEventListener('change', (e) => { S.reason = e.target.value; save(); });
         document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
-        $('accessOptions').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-            S.accessHow = b.dataset.access; save();
+        $('accessSelect').addEventListener('change', (e) => {
+            S.accessHow = e.target.value; save();
             renderAccessChoice(); updateNext(); showError('');
-            if (accessDetailRequired()) $('accessDetail').focus({ preventScroll: true });
-            // On phones the box or note under the choices opens behind the bottom bar
-            const extra = accessChoice().ask ? $('accessDetailBlock') : accessChoice().hint ? $('accessHint') : null;
-            if (extra && window.innerWidth < 1024) extra.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }));
-        $('accessDetail').addEventListener('input', (e) => { S.accessDetail[S.accessHow] = e.target.value; save(); updateNext(); if (!accessError()) showError(''); });
-        // Says why the button is still off when a name was typed without a phone number.
-        $('accessDetail').addEventListener('change', () => showError(accessDetail() ? accessError() : ''));
+            // On phones the note under the dropdown opens behind the bottom bar
+            if (accessChoice().hint && window.innerWidth < 1024) $('accessHint').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
         // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
         const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
@@ -1115,7 +1084,7 @@
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
                 block('Floor plan', 'plan', [floorPlanFile ? esc(floorPlanFile.name) : 'Not added']),
-                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(accessText())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(accessChoice()?.text || '')}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
@@ -1146,7 +1115,7 @@
                 developer: projectDeveloper(),
                 inspectionPurpose: S.reason,
                 dewaConnected: Boolean(S.dewa),
-                accessInstructions: accessText(),
+                accessInstructions: accessChoice()?.text || '',
                 // Saved to bookings.notes after "Package | Purpose"; "|" separates those parts, so keep it out.
                 notes: S.notes.trim().replace(/\s*\|\s*/g, ' / ').replace(/\s+/g, ' ') || null,
                 termsAccepted: S.terms,
