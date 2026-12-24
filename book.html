@@ -217,7 +217,7 @@
                 <!-- STEP 5: Floor plan (optional) -->
                 <section data-step="plan" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Do you have your floor plan?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">With your plan, your report shows where the issues are, room by room, and our inspector knows the layout before arriving. It's optional.</p>
+                    <p class="text-sm text-vnGray mt-1.5">With your plan, your report shows where the issues are, room by room. It's optional.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <!-- The upload sits on top of the example, so it shows on phones without scrolling -->
                         <div class="max-w-sm mx-auto">
@@ -242,13 +242,8 @@
                                 </div>
                             </div>
                             <p id="floorPlanError" class="hidden text-sm font-medium text-red-700 mt-2" role="alert"></p>
-                            <p class="mt-2 text-xs text-vnGray text-center">Example from a sample report</p>
                         </div>
-                        <div>
-                            <h2 class="text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Where to find it</h2>
-                            <p class="text-sm">It's often in your sales contract (SPA). If not, your developer or agent can usually send it. A clear photo or screenshot is fine.</p>
-                        </div>
-                        <p id="floorPlanLater" class="text-xs text-vnGray">Don't have it to hand? Carry on, and reply to your confirmation email with it later.</p>
+                        <p id="floorPlanLater" class="text-xs text-vnGray text-center">Don't have it to hand? Carry on, and reply to your confirmation email with it later.</p>
                     </div>
                 </section>
 
@@ -660,10 +655,6 @@
             btn.textContent = key === 'review' ? `Pay ${totalText()}`
                 : key === 'plan' && !floorPlanFile ? 'Continue without a plan'
                 : 'Continue';
-            // Skipping the floor plan is the quieter choice: outlined until a file is chosen.
-            const quiet = key === 'plan' && !floorPlanFile;
-            ['bg-white', 'text-black', 'border', 'border-neutral-300', 'hover:border-black'].forEach((c) => btn.classList.toggle(c, quiet));
-            ['bg-black', 'text-white', 'hover:bg-neutral-800'].forEach((c) => btn.classList.toggle(c, !quiet));
             btn.disabled = (key === 'unit' && customQuote()) || (key === 'review' && !S.terms);
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
             btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
