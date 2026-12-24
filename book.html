@@ -26,6 +26,9 @@
         h1, h2, h3, h4 { font-family: 'Urbanist', sans-serif; }
         .chip { transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
         .chip[aria-pressed="true"], .chip[aria-checked="true"] { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+        /* Our own arrow: the browser's ignores the padding and sits against the edge. */
+        select.select-arrow { -webkit-appearance: none; appearance: none; padding-right: 2.75rem; background-repeat: no-repeat; background-position: right 0.875rem center; background-size: 1.125rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
         .step-panel { animation: stepIn .2s ease; }
         @keyframes stepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
@@ -259,7 +262,7 @@
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
                             <label for="reasonSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</label>
-                            <select id="reasonSelect" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
+                            <select id="reasonSelect" class="select-arrow w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
                         </div>
                         <div>
                             <span class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Is DEWA (electricity &amp; water) on? *</span>
@@ -271,7 +274,7 @@
                         </div>
                         <div>
                             <label for="accessSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">How do we get in? *</label>
-                            <select id="accessSelect" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
+                            <select id="accessSelect" class="select-arrow w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white focus:outline-none focus:border-black"></select>
                             <p id="accessHint" class="hidden mt-3 text-sm text-vnGray"></p>
                         </div>
                         <div>
