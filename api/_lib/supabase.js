@@ -312,6 +312,23 @@ async function updateUnitRooms(unitId, { bedrooms, bathrooms } = {}) {
   }
 }
 
+// Save the optional parking number on the unit row. Only fills a blank, so a booking never replaces
+// what the team recorded. Best effort, like updateUnitRooms: never throws.
+async function updateUnitParking(unit, parkingNumber) {
+  if (!isSupabaseConfigured() || !unit?.id || !parkingNumber || unit.parking) return { ok: false, skipped: true };
+  try {
+    await supabaseFetch(`units?id=eq.${encodeURIComponent(unit.id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ parking: parkingNumber }),
+    });
+    return { ok: true };
+  } catch (err) {
+    console.warn('Unit parking update warning:', err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
 async function getProjectById(id) {
   if (!isSupabaseConfigured() || !id) return null;
   if (!/^[0-9a-f-]{36}$/i.test(String(id))) return null;
@@ -653,6 +670,7 @@ module.exports = {
   findOrCreateProject,
   insertUnit,
   updateUnitRooms,
+  updateUnitParking,
   insertReport,
   createCheckoutHold,
   getActiveCheckoutHolds,

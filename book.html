@@ -157,6 +157,10 @@
                                 <label for="unitNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Unit / villa number *</label>
                                 <input id="unitNumber" type="text" autocomplete="off" placeholder="e.g. Apt 1402 / Villa 24" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
                             </div>
+                            <div id="parkingBlock">
+                                <label for="parkingNumber" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Parking number <span class="normal-case tracking-normal font-normal">(optional)</span></label>
+                                <input id="parkingNumber" type="text" autocomplete="off" maxlength="40" placeholder="e.g. P45" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -407,6 +411,7 @@
             type: null,             // Studio | Apartment | Townhouse | Villa (the price table's types)
             bedrooms: null, bathrooms: null,
             unitNumber: '',
+            parking: '',            // optional; studios and apartments only
             unitArea: '',           // asked only when the picked project has no area on file
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
@@ -487,6 +492,8 @@
             if (S.type === 'Studio') return 'Studio';
             return `${S.type}, ${roomCount(S.bedrooms)} bed, ${roomCount(S.bathrooms)} bath`;
         };
+        const hasBay = () => S.type === 'Studio' || S.type === 'Apartment';
+        const parkingNumber = () => (hasBay() ? S.parking.trim() : '');
         const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
         // ---------- Formatting ----------
@@ -806,7 +813,10 @@
             $('unitNumber').value = S.unitNumber;
             $('unitAreaBlock').classList.toggle('hidden', !needsArea());
             $('unitArea').value = S.unitArea;
+            $('parkingBlock').classList.toggle('hidden', !hasBay());
+            $('parkingNumber').value = S.parking;
         }
+        $('parkingNumber').addEventListener('input', (e) => { S.parking = e.target.value; save(); });
         const bump = (k, d) => () => { S[k] = (S[k] ?? 0) + d; save(); renderUnitStep(); renderNav(); renderSummary(); prefetchSlots(); };
         $('bedMinus').addEventListener('click', bump('bedrooms', -1));
         $('bedPlus').addEventListener('click', bump('bedrooms', 1));
@@ -1023,7 +1033,7 @@
                 <button type="button" data-edit="${stepKey}" class="text-sm underline underline-offset-4 text-vnGray hover:text-black shrink-0">Edit</button></div>`;
             $('reviewList').innerHTML = [
                 block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), esc(projectDeveloper())]),
-                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
+                block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText()), parkingNumber() ? `Parking: ${esc(parkingNumber())}` : '']),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
                 block('Floor plan', 'plan', [floorPlanFile ? esc(floorPlanFile.name) : 'Not added']),
@@ -1054,6 +1064,7 @@
                 projectName: projectName(),
                 areaCommunity: projectArea(),
                 unitNumber: S.unitNumber.trim(),
+                parkingNumber: parkingNumber() || null,
                 developer: projectDeveloper(),
                 inspectionPurpose: S.reason,
                 dewaConnected: Boolean(S.dewa),

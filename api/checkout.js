@@ -189,6 +189,7 @@ module.exports = async function handler(req, res) {
       projectName,
       areaCommunity,
       unitNumber,
+      parkingNumber,
       address,
       developer,
       dewaConnected = true,
@@ -305,6 +306,10 @@ module.exports = async function handler(req, res) {
       projectName: projectName.trim(),
       areaCommunity: areaCommunity.trim(),
       unitNumber: unitNumber.trim(),
+      // Studios and apartments only: houses park on their own plot.
+      parkingNumber: ['Studio', 'Apartment'].includes(quote.propertyType)
+        ? String(parkingNumber ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || null
+        : null,
       address: address ? address.trim() : null,
       developer: developer ? developer.trim() : 'Not specified',
       dewaConnected: Boolean(dewaConnected),

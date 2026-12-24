@@ -6,6 +6,7 @@ const {
   getProjectById,
   insertUnit,
   updateUnitRooms,
+  updateUnitParking,
   insertReport,
   insertBooking,
   insertPayment,
@@ -321,6 +322,15 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
               message: rooms.error,
             }).catch(() => {});
           }
+          const parking = await updateUnitParking(unit, b.parkingNumber);
+          if (parking.error) {
+            await logPaymentEvent({
+              ...logBase,
+              event: 'finalize.unit_parking_failed',
+              level: 'warn',
+              message: parking.error,
+            }).catch(() => {});
+          }
         }
 
       } catch (normErr) {
@@ -508,6 +518,7 @@ async function finalizeBookingInner({ bookingReference, paymentIntentId, tokenDa
           `DEWA on: ${b.dewaConnected ? 'Yes' : 'No'}`,
           `Developer: ${b.developer || 'Not specified'}`,
           `Access: ${b.accessInstructions || 'N/A'}`,
+          b.parkingNumber ? `Parking: ${b.parkingNumber}` : null,
           b.agentName ? `Agent: ${b.agentName}${b.agentPhone ? ` (${b.agentPhone})` : ''}` : null,
           b.notes ? `Notes: ${b.notes}` : null,
         ]
