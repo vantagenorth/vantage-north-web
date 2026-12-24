@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="/assets/site.css">
     <!-- Same price table as the homepage and /book: window.VN_PRICING. The server recalculates the price at checkout. -->
     <script src="/pricing.js"></script>
+    <script src="/contact-rules.js"></script>
     <script src="/assets/floor-plan-client.js"></script>
 </head>
 <body class="bg-vnBg text-vnBlack min-h-screen flex flex-col">
@@ -209,15 +210,26 @@
                     <form id="contactForm" autocomplete="on" onsubmit="return false" class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 grid grid-cols-1 gap-4">
                         <div>
                             <label for="fullName" class="block text-xs font-medium mb-1">Full name *</label>
-                            <input id="fullName" name="name" type="text" autocomplete="name" placeholder="John Smith" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            <input id="fullName" name="name" type="text" autocomplete="name" placeholder="John Smith" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black" aria-describedby="fullNameError">
+                            <p id="fullNameError" class="hidden mt-1.5 text-xs text-red-700" role="alert"></p>
                         </div>
                         <div>
                             <label for="email" class="block text-xs font-medium mb-1">Email *</label>
-                            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@example.com" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="john@example.com" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black" aria-describedby="emailError">
+                            <p id="emailError" class="hidden mt-1.5 text-xs text-red-700" role="alert"></p>
                         </div>
                         <div>
                             <label for="phone" class="block text-xs font-medium mb-1">Phone / WhatsApp *</label>
-                            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black">
+                            <div class="flex">
+                                <!-- Shows just the code; the select on top is see-through and lists every country. Filled by script. -->
+                                <div class="relative shrink-0 flex items-center gap-1.5 border border-r-0 border-neutral-300 rounded-l-xl bg-neutral-50 px-3 text-base sm:text-sm focus-within:border-black">
+                                    <span id="phoneDial" aria-hidden="true">+971</span>
+                                    <svg class="w-3 h-3 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                    <select id="phoneCountry" autocomplete="off" aria-label="Country code" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"></select>
+                                </div>
+                                <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="50 123 4567" class="w-full min-w-0 border border-neutral-300 rounded-r-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black" aria-describedby="phoneError">
+                            </div>
+                            <p id="phoneError" class="hidden mt-1.5 text-xs text-red-700" role="alert"></p>
                         </div>
                     </form>
                 </section>
@@ -258,7 +270,6 @@
                 <!-- STEP 6: Access -->
                 <section data-step="access" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">A few final things</h1>
-                    <p class="text-sm text-vnGray mt-1.5">A few things our inspector needs to know.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
                         <div>
                             <label for="reasonSelect" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Reason for the report *</label>
@@ -430,6 +441,7 @@
             unitArea: '',           // asked only when the picked project has no area on file
             slot: null, slotDate: null,
             fullName: '', email: '', phone: '',
+            phoneIso: 'AE',         // country picked for the phone code; a number typed with + uses its own
             reason: 'Handover', dewa: true, notes: '',
             accessHow: null,        // a key from ACCESS
             recheck: false,         // opt-in on its own step
@@ -518,8 +530,10 @@
         const fmtHeading = (d) => new Intl.DateTimeFormat('en-AE', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00+04:00`));
 
         // ---------- Validation per step ----------
-        const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
-        const phoneOk = (p) => p.replace(/\D/g, '').length >= 7;
+        // Name, email and phone rules are in /contact-rules.js; the server applies the same ones at checkout.
+        const nameCheck = () => VNContact.checkName(S.fullName);
+        const emailCheck = () => VNContact.checkEmail(S.email);
+        const phoneCheck = () => VNContact.checkPhone(S.phone, S.phoneIso);
         const accessChoice = () => ACCESS.find((a) => a.key === S.accessHow);
         function stepError(key) {
             switch (key) {
@@ -534,9 +548,9 @@
                     return '';
                 case 'when': return S.slot ? '' : 'Please pick a date and time.';
                 case 'you':
-                    if (!S.fullName.trim()) return 'Please add your full name.';
-                    if (!emailOk(S.email.trim())) return 'Please add a valid email address.';
-                    if (!phoneOk(S.phone)) return 'Please add your phone number.';
+                    if (!nameCheck().ok) return nameCheck().error;
+                    if (!emailCheck().ok) return emailCheck().error;
+                    if (!phoneCheck().ok) return phoneCheck().error;
                     return '';
                 case 'access':
                     return accessChoice() ? '' : 'Please tell us how we get into the property.';
@@ -694,7 +708,7 @@
             if (key === 'project') renderProjectStep();
             if (key === 'unit') renderUnitStep();
             if (key === 'when') ensureSlots();
-            if (key === 'you') { $('fullName').value = S.fullName; $('email').value = S.email; $('phone').value = S.phone; }
+            if (key === 'you') renderClientStep();
             if (key === 'access') renderAccessStep();
             if (key === 'recheck') renderRecheckStep();
             if (key === 'review') renderReview();
@@ -984,16 +998,50 @@
         $('nextMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (++cal.month > 11) { cal.month = 0; cal.year++; } renderCalendar(); });
 
         // ---------- Step 4: client ----------
-        [['fullName', 'fullName'], ['email', 'email'], ['phone', 'phone']].forEach(([id, k]) => {
-            $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); updateNext(); if (!contactFormatError()) showError(''); });
-            $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); updateNext(); showError(contactFormatError()); });   // AutoFill
-        });
-        // Says why the button is still off when a field is filled in but not usable.
-        function contactFormatError() {
-            if (S.email.trim() && !emailOk(S.email.trim())) return 'Please check your email address.';
-            if (S.phone.trim() && !phoneOk(S.phone)) return 'Please check your phone number.';
-            return '';
+        const FIELD_CHECKS = { fullName: nameCheck, email: emailCheck, phone: phoneCheck };
+        $('phoneCountry').innerHTML = VNContact.COUNTRIES.map((c) => `<option value="${c.iso}">${esc(c.name)} (+${c.dial})</option>`).join('');
+
+        // The message under a field. suggestion: a corrected email the client can tap to use.
+        function fieldError(id, msg, suggestion) {
+            const el = $(`${id}Error`);
+            el.textContent = msg || '';
+            if (suggestion) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'block mt-1 py-1 text-sm underline font-medium text-black text-left break-all';
+                b.textContent = `Use ${suggestion}`;
+                b.addEventListener('click', () => { S[id] = suggestion; settleField(id); $(id).focus(); });
+                el.appendChild(b);
+            }
+            el.classList.toggle('hidden', !msg);
+            $(id).classList.toggle('border-red-600', Boolean(msg));
+            $(id).setAttribute('aria-invalid', String(Boolean(msg)));
         }
+        function showPhone() {
+            $('phoneCountry').value = S.phoneIso;
+            $('phoneDial').textContent = `+${VNContact.COUNTRIES.find((c) => c.iso === S.phoneIso).dial}`;
+            $('phone').value = S.phone;
+        }
+        // Once a field is left (or AutoFilled): tidy it if it is right, say why if it is not. Empty says nothing.
+        function settleField(id) {
+            const result = FIELD_CHECKS[id]();
+            if (result.ok && id === 'phone') { S.phoneIso = result.iso; S.phone = result.national; }   // +44… moves into the picker
+            if (result.ok && id !== 'phone') S[id] = result.value;
+            if (id === 'phone') showPhone(); else $(id).value = S[id];
+            if (result.ok || !S[id].trim()) fieldError(id, '');
+            else fieldError(id, result.error, result.suggestion);
+            save(); updateNext();
+        }
+        function renderClientStep() {
+            settleField('fullName');
+            settleField('email');
+            settleField('phone');
+        }
+        ['fullName', 'email', 'phone'].forEach((id) => {
+            $(id).addEventListener('input', (e) => { S[id] = e.target.value; fieldError(id, ''); save(); updateNext(); });
+            $(id).addEventListener('change', (e) => { S[id] = e.target.value; settleField(id); });
+        });
+        $('phoneCountry').addEventListener('change', (e) => { S.phoneIso = e.target.value; settleField('phone'); });
 
         // ---------- Step 5: floor plan (optional) ----------
         // Kept in memory only (a file can't go in sessionStorage); checked here for quick feedback.
@@ -1085,7 +1133,7 @@
                 block('Project', 'project', [`<span class="font-medium">${esc(projectName())}</span>`, esc(projectArea()), esc(projectDeveloper())]),
                 block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText()), parkingNumber() ? `Parking: ${esc(parkingNumber())}` : '']),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
-                block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
+                block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(phoneCheck().value)]),
                 block('Floor plan', 'plan', [floorPlanFile ? esc(floorPlanFile.name) : 'Not added']),
                 block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(accessChoice()?.text || '')}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
@@ -1109,7 +1157,7 @@
                 scheduledStart: S.slot,
                 fullName: S.fullName.trim(),
                 email: S.email.trim(),
-                phone: S.phone.trim(),
+                phone: phoneCheck().value,
                 projectId: S.manual ? null : S.project?.id || null,
                 projectName: projectName(),
                 areaCommunity: projectArea(),
@@ -1136,6 +1184,11 @@
                         // The code stopped working (e.g. expired since it was applied): drop it and show the full price.
                         clearDiscount(); discountMsg = data.error || ''; save(); renderSummary();
                         throw new Error(`${data.error || 'That discount code no longer works.'} It has been removed, so the total is now ${totalText()}. Tap Pay to continue.`);
+                    }
+                    if (FIELD_CHECKS[data.field]) {
+                        goTo(stepIndex('you'));
+                        fieldError(data.field, data.error);
+                        return;
                     }
                     if (res.status === 409) { S.slot = null; Object.keys(slotCache).forEach((k) => delete slotCache[k]); save(); goTo(stepIndex('when')); }
                     throw new Error(data.error || 'Checkout failed. Please try again.');
@@ -1184,8 +1237,13 @@
             if (unit) S.unitNumber = unit;
             const nm = clean(params.get('name'), 80), em = clean(params.get('email'), 120).toLowerCase(), ph = clean(params.get('phone'), 30);
             if (nm) S.fullName = nm;
-            if (em && emailOk(em)) S.email = em;
-            if (ph) S.phone = ph;
+            if (em && VNContact.checkEmail(em).ok) S.email = em;
+            if (ph) {
+                // A "+" in a link arrives as a space, so 447911… may be a full number
+                const lostPlus = !VNContact.checkPhone(ph).ok && VNContact.checkPhone(`+${ph}`).ok;
+                S.phone = lostPlus ? `+${ph}` : ph;
+                S.phoneIso = 'AE';
+            }
             const linkedProject = params.get('project');
             if (/^[0-9a-f-]{36}$/i.test(linkedProject || '') && S.project?.id !== linkedProject) {
                 // Looked up live by id so every saved project works, archived ones too (the static

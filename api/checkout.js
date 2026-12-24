@@ -11,6 +11,8 @@ const {
   verifyBookingToken,
 } = require('./_lib/supabase');
 const { isSlotOpen } = require('./_lib/availability');
+const { domainAcceptsEmail } = require('./_lib/email-domain');
+const { checkName, checkEmail, checkPhone } = require('../contact-rules');
 const { logPaymentEvent, ziinaSummary, errorMessageOf } = require('./_lib/payment-log');
 const { loadDirectRates, pricingForClient } = require('./_lib/rates');
 const { lookupDiscount, applyDiscount, normalizeCode, DISCOUNT_MESSAGES } = require('./_lib/discounts');
@@ -209,6 +211,20 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Please complete all required personal, unit, on-site access, and schedule fields.' });
     }
 
+    // Same rules as the booking page. "field" tells the page which box to point at.
+    const nameCheck = checkName(fullName);
+    if (!nameCheck.ok) return res.status(400).json({ error: nameCheck.error, field: 'fullName' });
+    const emailCheck = checkEmail(email);
+    if (!emailCheck.ok) return res.status(400).json({ error: emailCheck.error, field: 'email' });
+    const phoneCheck = checkPhone(phone);
+    if (!phoneCheck.ok) return res.status(400).json({ error: phoneCheck.error, field: 'phone' });
+    if (!(await domainAcceptsEmail(emailCheck.value))) {
+      return res.status(400).json({
+        error: `"${emailCheck.value.split('@')[1]}" cannot receive email. Please check the part after the @.`,
+        field: 'email',
+      });
+    }
+
     const baseQuote = calculateQuote({ propertyType, bedrooms, bathrooms, bedroomTier, buaSqft, packageType, recheck, rates: await loadDirectRates() });
     if (baseQuote.error) {
       return res.status(400).json({ error: baseQuote.error });
@@ -299,9 +315,9 @@ module.exports = async function handler(req, res) {
       kindOfApartment: quote.kindOfApartment,
       scheduledStart: startDt.toISOString(),
       scheduledEnd: endDt.toISOString(),
-      fullName: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone.trim(),
+      fullName: nameCheck.value,
+      email: emailCheck.value,
+      phone: phoneCheck.value,
       projectId: projectId && /^[0-9a-f-]{36}$/i.test(String(projectId)) ? String(projectId) : null,
       projectName: projectName.trim(),
       areaCommunity: areaCommunity.trim(),

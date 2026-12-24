@@ -19,6 +19,7 @@ global.fetch = async (url, opts = {}) => {
 };
 
 require.cache[require.resolve('../api/_lib/availability')] = { exports: { isSlotOpen: async () => ({ ok: true, open: true }) } };
+require.cache[require.resolve('../api/_lib/email-domain')] = { exports: { domainAcceptsEmail: async () => true } };   // no real DNS
 const handler = require('../api/checkout');
 
 const call = async (req) => {
@@ -31,7 +32,7 @@ const book = (extra) => call({
   method: 'POST', headers: { host: 'example.com' },
   body: {
     propertyType: 'Apartment', bedrooms: 1, bathrooms: 2, packageType: 'initial', scheduledStart: '2030-01-10T06:00:00.000Z',
-    fullName: 'Sam Client', email: 'client@example.com', phone: '+971500000000', projectName: 'P', areaCommunity: 'A',
+    fullName: 'Sam Client', email: 'client@gmail.com', phone: '+971 50 111 2222', projectName: 'P', areaCommunity: 'A',
     unitNumber: '1', accessInstructions: 'Concierge', termsAccepted: true, ...extra,
   },
 });
@@ -64,4 +65,19 @@ test('the browser cannot attach an agent by id', async () => {
 test('checking an agent code gives no price or agent details away', async () => {
   const res = await call({ method: 'GET', query: { discount: 'NEIL' } });
   assert.deepEqual(res.body, { valid: true, code: 'NEIL', type: 'agent' });
+});
+
+test('a wrong name, email or phone is refused before anything is held or charged', async () => {
+  const post = async (over) => {
+    const out = {};
+    const res = { setHeader() {}, status(c) { out.code = c; return this; }, json(b) { out.body = b; return this; } };
+    await handler({ method: 'POST', query: {}, headers: {}, body: { termsAccepted: true, fullName: 'Sam Client', email: 'client@gmail.com', phone: '0501112222', projectName: 'P', areaCommunity: 'A', unitNumber: '1', accessInstructions: 'Key', scheduledStart: '2027-01-05T06:00:00Z', ...over } }, res);
+    return out;
+  };
+  for (const [field, value] of [['fullName', 'Sam'], ['email', 'client@gmail'], ['email', 'test@gmail.com'], ['phone', '0500000000']]) {
+    const { code, body } = await post({ [field]: value });
+    assert.equal(code, 400, value);
+    assert.equal(body.field, field);
+    assert.equal(body.checkoutUrl, undefined);
+  }
 });

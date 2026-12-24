@@ -24,6 +24,7 @@ global.fetch = async (url, opts = {}) => {
 };
 require.cache[require.resolve('../api/_lib/availability')] = { exports: { isSlotOpen: async () => ({ ok: true, open: true }) } };
 require.cache[require.resolve('../api/_lib/google-calendar')] = { exports: { createBookingEvent: async (e) => { calls.push({ calendar: e }); return 'g1'; } } };
+require.cache[require.resolve('../api/_lib/email-domain')] = { exports: { domainAcceptsEmail: async () => true } };   // no real DNS
 const checkout = require('../api/checkout');
 const { finalizeBooking } = require('../api/_lib/confirm-core');
 
@@ -35,7 +36,7 @@ async function book(extra) {
     method: 'POST', query: {}, headers: { host: 'x' },
     body: {
       propertyType: 'Villa', bedrooms: 5, bathrooms: 4, packageType: 'initial', recheck: false,
-      scheduledStart: '2027-01-05T06:00:00Z', fullName: 'Sam Client', email: 'c@example.com', phone: '+971500000000',
+      scheduledStart: '2027-01-05T06:00:00Z', fullName: 'Sam Client', email: 'client@gmail.com', phone: '+971 50 111 2222',
       projectName: 'P', areaCommunity: 'A', unitNumber: '24', accessInstructions: 'Key', termsAccepted: true, ...extra,
     },
   }, res);
