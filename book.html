@@ -239,16 +239,42 @@
                             <label for="notes" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Anything else we should know?</label>
                             <textarea id="notes" rows="3" maxlength="1000" placeholder="e.g. Concerns about damp in the master bathroom, parking instructions…" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm focus:outline-none focus:border-black"></textarea>
                         </div>
-                        <div>
-                            <label for="floorPlan" class="block text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Floor plan</label>
-                            <input id="floorPlan" type="file" accept="application/pdf,image/*" class="w-full border border-neutral-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white">
-                            <p class="text-xs text-vnGray mt-2">Optional. PDF or image, up to 15 MB. We use it to check the unit's measurements during your inspection.</p>
-                            <p id="floorPlanError" class="hidden text-sm font-medium text-red-700 mt-2" role="alert"></p>
-                        </div>
                     </div>
                 </section>
 
-                <!-- STEP 6: Re-check (opt-in) -->
+                <!-- STEP 6: Floor plan (optional) -->
+                <section data-step="plan" class="step-panel hidden">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Do you have your floor plan?</h1>
+                    <p class="text-sm text-vnGray mt-1.5">It's optional, but it makes your inspection and report better.</p>
+                    <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
+                        <div>
+                            <h2 class="text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Why we ask</h2>
+                            <ul class="text-sm space-y-2 list-disc pl-5">
+                                <li>Our inspector knows the layout before arriving.</li>
+                                <li>Your report can show where the issues are, room by room, on your own plan.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h2 class="text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Where to find it</h2>
+                            <p class="text-sm">It's often in your sales contract (SPA). If not, your developer or agent can usually send it. A clear photo or screenshot is fine.</p>
+                        </div>
+                        <div>
+                            <input id="floorPlan" type="file" accept="application/pdf,image/*" class="sr-only peer" aria-describedby="floorPlanHint floorPlanError">
+                            <label id="floorPlanPick" for="floorPlan" class="block cursor-pointer text-center border border-neutral-300 rounded-xl px-5 py-6 hover:border-black peer-focus-visible:border-black transition">
+                                <span class="block text-sm font-medium">Choose your floor plan</span>
+                                <span id="floorPlanHint" class="block text-xs text-vnGray mt-1">PDF or image, up to 15 MB</span>
+                            </label>
+                            <div id="floorPlanChosen" class="hidden flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                                <span id="floorPlanName" class="min-w-0 truncate text-emerald-800 font-medium"></span>
+                                <button id="floorPlanRemove" type="button" class="text-sm font-medium underline shrink-0">Remove</button>
+                            </div>
+                            <p id="floorPlanError" class="hidden text-sm font-medium text-red-700 mt-2" role="alert"></p>
+                        </div>
+                        <p id="floorPlanLater" class="text-xs text-vnGray">Don't have it to hand? Carry on, and reply to your confirmation email with it later.</p>
+                    </div>
+                </section>
+
+                <!-- STEP 7: Re-check (opt-in) -->
                 <section data-step="recheck" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Add a Re-Check?</h1>
                     <p class="text-sm text-vnGray mt-1.5">Once all snags have been repaired, we'll promptly return to your property, check every item again and update your report.</p>
@@ -270,7 +296,7 @@
                     </button>
                 </section>
 
-                <!-- STEP 7: Review & pay -->
+                <!-- STEP 8: Review & pay -->
                 <section data-step="review" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Check and pay</h1>
                     <p class="text-sm text-vnGray mt-1.5">Make sure everything looks right. Tap Edit to change anything.</p>
@@ -361,6 +387,7 @@
             { key: 'when', title: 'Date & time' },
             { key: 'you', title: 'Client details' },
             { key: 'access', title: 'A few final things' },
+            { key: 'plan', title: 'Floor plan' },
             { key: 'recheck', title: 'Re-Check' },
             { key: 'review', title: 'Review & pay' },
         ];
@@ -389,6 +416,7 @@
             terms: false,
             pendingRef: null,       // set when we hand over to the payment page
         };
+        let floorPlanFile = null;   // the chosen floor plan; see step 6
         const FRESH = JSON.parse(JSON.stringify(S));
         try {
             const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
@@ -624,6 +652,7 @@
             const key = STEPS[S.step].key;
             const btn = $('nextBtn');
             btn.textContent = key === 'review' ? `Pay ${totalText()}`
+                : key === 'plan' && !floorPlanFile ? 'Continue without a plan'
                 : 'Continue';
             btn.disabled = (key === 'unit' && customQuote()) || (key === 'review' && !S.terms);
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
@@ -930,19 +959,29 @@
         document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
         $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
-        // Floor plan: kept in memory only (a file can't go in sessionStorage); checked here for quick feedback.
+        // ---------- Step 6: floor plan (optional) ----------
+        // Kept in memory only (a file can't go in sessionStorage); checked here for quick feedback.
         // It is sent after payment, from the confirmation page (see assets/floor-plan-client.js).
-        let floorPlanFile = null;
-        $('floorPlan').addEventListener('change', (e) => {
-            const f = e.target.files && e.target.files[0];
-            const msg = f ? VNFloorPlan.check(f) : '';
+        function setFloorPlan(file, msg = '') {
+            floorPlanFile = file;
+            $('floorPlan').value = '';
             $('floorPlanError').textContent = msg;
             $('floorPlanError').classList.toggle('hidden', !msg);
-            if (msg) e.target.value = '';
-            floorPlanFile = f && !msg ? f : null;
+            $('floorPlanName').textContent = file ? file.name : '';
+            $('floorPlanChosen').classList.toggle('hidden', !file);
+            $('floorPlanPick').classList.toggle('hidden', Boolean(file));
+            $('floorPlanLater').classList.toggle('hidden', Boolean(file));
+            renderNav();
+        }
+        $('floorPlan').addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const msg = VNFloorPlan.check(f);
+            setFloorPlan(msg ? null : f, msg);
         });
+        $('floorPlanRemove').addEventListener('click', () => { setFloorPlan(null); $('floorPlan').focus(); });
 
-        // ---------- Step 6: Re-Check (opt-in, only offered at booking) ----------
+        // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
         const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
         const RECHECK_SVG = $('recheckIcon').innerHTML;
         function renderRecheckStep() {
@@ -973,7 +1012,7 @@
             renderRecheckStep(); renderNav(); renderSummary();
         });
 
-        // ---------- Step 7: review & pay ----------
+        // ---------- Step 8: review & pay ----------
         function renderReview() {
             const q = quote();
             const reasonLabel = (REASONS.find(([v]) => v === S.reason) || [, S.reason])[1];
@@ -986,7 +1025,8 @@
                 block('Unit', 'unit', [esc(S.unitNumber.trim()), esc(sizeText())]),
                 block('Date & time', 'when', [S.slot ? `<span class="font-medium">${esc(fmtDateTime(S.slot))}</span> (Dubai time)` : '']),
                 block('Client details', 'you', [esc(S.fullName.trim()), esc(S.email.trim()), esc(S.phone.trim())]),
-                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '', floorPlanFile ? `Floor plan: ${esc(floorPlanFile.name)}` : '']),
+                block('A few final things', 'access', [`Reason: ${esc(reasonLabel)}`, `DEWA on: ${S.dewa ? 'Yes' : 'Not yet'}`, `Access: ${esc(S.access.trim())}`, S.notes.trim() ? `Notes: ${esc(S.notes.trim())}` : '']),
+                block('Floor plan', 'plan', [floorPlanFile ? esc(floorPlanFile.name) : 'Not added']),
                 block('Package', 'recheck', [q ? esc(q.label) : '']),
             ].join('');
             $('reviewList').querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => goTo(stepIndex(b.dataset.edit))));
