@@ -90,6 +90,11 @@
                         <button id="notFoundBtn" type="button" class="mt-5 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">
                             I can't find my project
                         </button>
+                        <!-- Shown until a search is typed; filled by loadRecent() -->
+                        <div id="recentProjects" class="hidden mt-8">
+                            <h2 class="text-lg font-semibold">Recently finished projects</h2>
+                            <div id="recentProjectsGrid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
                     </div>
 
                     <!-- Picked project -->
@@ -729,6 +734,7 @@
             $('projectManual').classList.toggle('hidden', !S.manual);
             $('projectPicked').classList.toggle('hidden', !picked);
             if (S.manual) { $('mProjectName').value = S.mName; $('mArea').value = S.mArea; $('mDeveloper').value = S.mDeveloper; }
+            if (!S.manual && !picked) projectSearch.loadRecent();
             if (picked) {
                 const p = S.project;
                 $('projectPicked').innerHTML = `<div class="bg-white border-2 border-black rounded-2xl overflow-hidden">
@@ -750,7 +756,7 @@
             const placeholder = `<div class="absolute inset-0 flex items-center justify-center text-neutral-300"><svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg></div>`;
             return `<div class="relative ${size} bg-neutral-100">${placeholder}${p.photoUrl ? `<img src="${esc(p.photoUrl)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : ''}${badge}</div>`;
         }
-        (function projectSearch() {
+        const projectSearch = (function () {
             const input = $('projectQuery');
             const results = $('projectResults');
             const status = $('projectStatus');
@@ -759,12 +765,24 @@
             const setStatus = (t) => { status.textContent = t; };
             function render() {
                 $('moreProjectsBtn').classList.toggle('hidden', list.length <= shown);
-                results.innerHTML = list.slice(0, shown).map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
+                fillCards(results, list.slice(0, shown));
+            }
+            function fillCards(el, projects) {
+                el.innerHTML = projects.map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
                     ${cardImage(p, 'h-32')}
                     <div class="p-3.5"><div class="font-urbanist font-semibold">${esc(p.name)}</div>
                     <div class="text-xs text-vnGray mt-0.5">${esc([p.area, p.developer].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>
                 </button>`).join('');
-                results.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(list[Number(b.dataset.i)])));
+                el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pick(projects[Number(b.dataset.i)])));
+            }
+            // Just-finished projects, so many clients can tap theirs without searching. Nothing shows if this fails.
+            let recentLoad = null;
+            const showRecent = () => $('recentProjects').classList.toggle('hidden', input.value.trim().length >= 3 || !$('recentProjectsGrid').children.length);
+            function loadRecent() {
+                recentLoad ||= fetch('/api/project-suggest?recent=1')
+                    .then((r) => r.json())
+                    .then((data) => { fillCards($('recentProjectsGrid'), data.projects || []); showRecent(); })
+                    .catch(() => { recentLoad = null; });
             }
             function pick(p) {
                 S.project = p;
@@ -783,6 +801,7 @@
             input.addEventListener('input', () => {
                 clearTimeout(timer);
                 const q = input.value.trim();
+                showRecent();
                 $('projectSpinner').classList.add('hidden');
                 if (q.length < 3) { lastQ = ''; list = []; render(); return setStatus(''); }
                 $('projectSpinner').classList.remove('hidden');
@@ -829,6 +848,7 @@
             [['mProjectName', 'mName'], ['mArea', 'mArea'], ['mDeveloper', 'mDeveloper']].forEach(([id, k]) => {
                 $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderSummary(); updateNext(); });
             });
+            return { loadRecent };
         })();
 
         // ---------- Step 2: unit ----------

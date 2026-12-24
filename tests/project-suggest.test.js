@@ -50,3 +50,17 @@ test('project cards: other matches come after name matches, and long lists stop 
   assert.strictEqual(names.length, 200);
   assert.strictEqual(names[0], 'P0');
 });
+
+test('recent projects: newest finished with a public photo, at most 10', async () => {
+  const photo = 'https://db.test/storage/v1/object/public/project-photos/a.jpg';
+  const rows = Array.from({ length: 12 }, (_, i) => project(i, `R${i}`, { reached_100_on: day(-i), photo_url: photo }));
+  rows[1].photo_url = 'https://db.test/storage/v1/object/public/inspection_photos/a.jpg';
+  let asked, body;
+  global.fetch = async (url) => { asked = url; return { ok: true, status: 200, text: async () => JSON.stringify(rows) }; };
+  const res = { setHeader() {}, status() { return this; }, json(b) { body = b; } };
+  await handler({ method: 'GET', query: { recent: '1' } }, res);
+  assert.match(asked, /reached_100_on=lte\./);
+  assert.match(asked, /archived=not\.is\.true/);
+  assert.match(asked, /order=reached_100_on\.desc/);
+  assert.deepStrictEqual(body.projects.map((p) => p.name), ['R0', ...Array.from({ length: 9 }, (_, i) => `R${i + 2}`)]);
+});
