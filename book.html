@@ -82,6 +82,7 @@
                         </div>
                         <p id="projectStatus" class="mt-3 empty:hidden text-sm text-vnGray" aria-live="polite"></p>
                         <div id="projectResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <button id="moreProjectsBtn" type="button" class="hidden mt-5 mr-2 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-neutral-300 hover:border-black transition">Show more projects</button>
                         <button id="notFoundBtn" type="button" class="mt-5 w-full sm:w-auto text-sm font-medium px-4 py-3 rounded-xl border border-dashed border-neutral-400 hover:border-black transition">
                             I can't find my project
                         </button>
@@ -717,10 +718,12 @@
             const input = $('projectQuery');
             const results = $('projectResults');
             const status = $('projectStatus');
-            let timer = null, lastQ = '', list = [];
+            const PAGE = 12;
+            let timer = null, lastQ = '', list = [], shown = PAGE;
             const setStatus = (t) => { status.textContent = t; };
             function render() {
-                results.innerHTML = list.map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
+                $('moreProjectsBtn').classList.toggle('hidden', list.length <= shown);
+                results.innerHTML = list.slice(0, shown).map((p, i) => `<button type="button" data-i="${i}" class="text-left bg-white border border-neutral-200 rounded-2xl overflow-hidden hover:border-black focus:border-black focus:outline-none transition">
                     ${cardImage(p, 'h-32')}
                     <div class="p-3.5"><div class="font-urbanist font-semibold">${esc(p.name)}</div>
                     <div class="text-xs text-vnGray mt-0.5">${esc([p.area, p.developer].filter(Boolean).join(' · ')) || '&nbsp;'}</div></div>
@@ -756,6 +759,7 @@
                         const data = await res.json();
                         if (input.value.trim() !== q) return;   // a newer search is running
                         list = data.projects || [];
+                        shown = PAGE;
                         setStatus(list.length ? 'Tap your project.' : 'No match yet. Check the spelling, or tap "I can\'t find my project".');
                     } catch {
                         if (input.value.trim() !== q) return;
@@ -765,6 +769,12 @@
                     $('projectSpinner').classList.add('hidden');
                     render();
                 }, 250);
+            });
+            $('moreProjectsBtn').addEventListener('click', () => {
+                const next = shown;
+                shown += PAGE;
+                render();
+                results.children[next]?.focus({ preventScroll: true });
             });
             input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } });
             $('notFoundBtn').addEventListener('click', () => {

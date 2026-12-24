@@ -5,7 +5,8 @@ const { supabaseFetch, isSupabaseConfigured } = require('./supabase');
 //     (name or aliases). The booking form prefills area and developer from the pick.
 //
 //   GET /api/project-suggest?q=cre&cards=1
-//     Up to 6 saved projects with property type and photo, for the project cards on /new-booking.
+//     Saved projects with property type and photo, for the project cards on /book. Newest completion
+//     date first, undated last. The page shows a few at a time, so older buildings stay reachable.
 //     Photos only from the public project-photos bucket (never inspection_photos).
 
 // Only photos in our public project-photos bucket are shown on the booking cards.
@@ -15,11 +16,17 @@ function publicProjectPhoto(url) {
   return base && typeof url === 'string' && url.startsWith(prefix) ? url : null;
 }
 
-const CARD_FIELDS = 'id,name,area,property_type,photo_url,developers(name)';
+const CARD_FIELDS = 'id,name,area,property_type,photo_url,completion_date,developers(name)';
+const MAX_CARDS = 200;
+
+// Newest completion date first, projects without a date last, then by name.
+function newestFirst(a, b) {
+  return (b.completion_date || '').localeCompare(a.completion_date || '') || a.name.localeCompare(b.name);
+}
 const PROPERTY_TYPES = new Set(['Apartment', 'Townhouse', 'Villa']);
 
-// /new-booking project cards: the fuzzy matches from the live search first, then
-// projects whose name contains the text, with each project's type and photo.
+// Project cards on /book: projects whose name contains the text, newest first, then the live
+// search's other matches (aliases, misspellings), newest first.
 async function projectCards(q, res) {
   const [fuzzy, contains] = await Promise.all([
     supabaseFetch('rpc/suggest_project_matches', { method: 'POST', body: JSON.stringify({ q }) })
@@ -27,38 +34,29 @@ async function projectCards(q, res) {
       .catch(() => []),
     supabaseFetch(
       `projects?select=${CARD_FIELDS}&name=ilike.${encodeURIComponent(`*${q.replace(/[*(),]/g, ' ')}*`)}` +
-        '&order=archived.asc.nullsfirst,name.asc&limit=8',
+        `&order=completion_date.desc.nullslast,name.asc&limit=${MAX_CARDS}`,
       { method: 'GET' }
     )
       .then((r) => (Array.isArray(r.data) ? r.data : []))
       .catch(() => []),
   ]);
   const fuzzyIds = fuzzy.map((r) => r.id).filter((id) => /^[0-9a-f-]{36}$/i.test(String(id || '')));
-  const byId = new Map(contains.map((p) => [p.id, p]));
-  const missing = fuzzyIds.filter((id) => !byId.has(id));
+  const containsIds = new Set(contains.map((p) => p.id));
+  const missing = fuzzyIds.filter((id) => !containsIds.has(id));
+  let others = [];
   if (missing.length) {
-    const extra = await supabaseFetch(`projects?select=${CARD_FIELDS}&id=in.(${missing.join(',')})`, { method: 'GET' })
+    others = await supabaseFetch(`projects?select=${CARD_FIELDS}&id=in.(${missing.join(',')})`, { method: 'GET' })
       .then((r) => (Array.isArray(r.data) ? r.data : []))
       .catch(() => []);
-    extra.forEach((p) => byId.set(p.id, p));
   }
-  const ordered = [...fuzzyIds, ...contains.map((p) => p.id)];
-  const seen = new Set();
-  const projects = [];
-  for (const id of ordered) {
-    const p = byId.get(id);
-    if (!p || seen.has(id)) continue;
-    seen.add(id);
-    projects.push({
-      id: p.id,
-      name: p.name,
-      area: p.area || null,
-      developer: p.developers?.name || null,
-      propertyType: PROPERTY_TYPES.has(p.property_type) ? p.property_type : null,
-      photoUrl: publicProjectPhoto(p.photo_url),
-    });
-    if (projects.length >= 6) break;
-  }
+  const projects = [...contains.sort(newestFirst), ...others.sort(newestFirst)].map((p) => ({
+    id: p.id,
+    name: p.name,
+    area: p.area || null,
+    developer: p.developers?.name || null,
+    propertyType: PROPERTY_TYPES.has(p.property_type) ? p.property_type : null,
+    photoUrl: publicProjectPhoto(p.photo_url),
+  }));
   res.setHeader('Cache-Control', 'private, max-age=300');
   return res.status(200).json({ projects });
 }
