@@ -657,13 +657,15 @@
             renderSummary();
             if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+        // The button stays off until everything the step needs is filled in.
+        function updateNext() { $('nextBtn').disabled = Boolean(stepError(STEPS[S.step].key)); }
         function renderNav() {
             const key = STEPS[S.step].key;
             const btn = $('nextBtn');
             btn.textContent = key === 'review' ? `Pay ${totalText()}`
                 : key === 'plan' && !floorPlanFile ? 'Continue without a plan'
                 : 'Continue';
-            btn.disabled = (key === 'unit' && customQuote()) || (key === 'review' && !S.terms);
+            updateNext();
             // Tapping a project card moves on by itself, so Continue only shows once there's something to confirm.
             btn.classList.toggle('hidden', key === 'project' && !S.manual && !S.project);
         }
@@ -791,7 +793,7 @@
                 input.focus();
             });
             [['mProjectName', 'mName'], ['mArea', 'mArea'], ['mDeveloper', 'mDeveloper']].forEach(([id, k]) => {
-                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderSummary(); });
+                $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderSummary(); updateNext(); });
             });
         })();
 
@@ -832,8 +834,8 @@
         $('bedPlus').addEventListener('click', bump('bedrooms', 1));
         $('bathMinus').addEventListener('click', bump('bathrooms', -1));
         $('bathPlus').addEventListener('click', bump('bathrooms', 1));
-        $('unitNumber').addEventListener('input', (e) => { S.unitNumber = e.target.value; save(); renderSummary(); });
-        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); });
+        $('unitNumber').addEventListener('input', (e) => { S.unitNumber = e.target.value; save(); renderSummary(); updateNext(); });
+        $('unitArea').addEventListener('input', (e) => { S.unitArea = e.target.value; save(); renderSummary(); updateNext(); });
 
         // (i) pop-ups: tap to open, tap elsewhere or Escape to close (as on /book)
         (function () {
@@ -912,7 +914,7 @@
                 if (!stillOpen) {
                     if (S.slot) S.slot = null;
                     if (!(slots[S.slotDate] || []).length) S.slotDate = dates[0];
-                    save(); renderSummary();
+                    save(); renderSummary(); updateNext();
                 }
                 const [y, m] = S.slotDate.split('-').map(Number);
                 cal.year = y; cal.month = m - 1;
@@ -944,7 +946,7 @@
             $('calendarGrid').innerHTML = html;
             $('calendarGrid').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
                 S.slotDate = b.dataset.date; S.slot = null; save();
-                renderCalendar(); renderTimes(); renderSummary();
+                renderCalendar(); renderTimes(); renderSummary(); updateNext();
                 // On phones the times sit under the calendar
                 if (window.innerWidth < 768) $('selectedDateHeading').scrollIntoView({ behavior: 'smooth', block: 'start' });
             }));
@@ -955,7 +957,7 @@
             $('timeList').innerHTML = slots.map((s) => `<button type="button" data-start="${esc(s.start)}" class="px-3 py-3 rounded-xl border text-sm font-medium transition ${s.start === S.slot ? 'bg-black text-white border-black' : 'bg-white border-neutral-200 hover:border-black'}">${fmtTime(s.start)}</button>`).join('');
             $('timeList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
                 S.slot = b.dataset.start; save();
-                renderTimes(); renderSummary(); showError('');
+                renderTimes(); renderSummary(); updateNext(); showError('');
             }));
         }
         $('prevMonthBtn').addEventListener('click', () => { if (cal.month == null) return; if (--cal.month < 0) { cal.month = 11; cal.year--; } renderCalendar(); });
@@ -963,9 +965,15 @@
 
         // ---------- Step 4: client ----------
         [['fullName', 'fullName'], ['email', 'email'], ['phone', 'phone']].forEach(([id, k]) => {
-            $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); });
-            $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); });   // AutoFill
+            $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); updateNext(); if (!contactFormatError()) showError(''); });
+            $(id).addEventListener('change', (e) => { S[k] = e.target.value; save(); updateNext(); showError(contactFormatError()); });   // AutoFill
         });
+        // Says why the button is still off when a field is filled in but not usable.
+        function contactFormatError() {
+            if (S.email.trim() && !emailOk(S.email.trim())) return 'Please check your email address.';
+            if (S.phone.trim() && !phoneOk(S.phone)) return 'Please check your phone number.';
+            return '';
+        }
 
         // ---------- Step 5: floor plan (optional) ----------
         // Kept in memory only (a file can't go in sessionStorage); checked here for quick feedback.
@@ -1000,7 +1008,7 @@
         }
         $('reasonSelect').addEventListener('change', (e) => { S.reason = e.target.value; save(); });
         document.querySelectorAll('[data-dewa]').forEach((b) => b.addEventListener('click', () => { S.dewa = b.dataset.dewa === 'true'; save(); renderAccessStep(); }));
-        $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); });
+        $('accessInstructions').addEventListener('input', (e) => { S.access = e.target.value; save(); updateNext(); });
         $('notes').addEventListener('input', (e) => { S.notes = e.target.value; save(); });
         // ---------- Step 7: Re-Check (opt-in, only offered at booking) ----------
         const CHECK_SVG = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';

@@ -5,8 +5,8 @@ const { supabaseFetch, isSupabaseConfigured } = require('./supabase');
 //     (name or aliases). The booking form prefills area and developer from the pick.
 //
 //   GET /api/project-suggest?q=cre&cards=1
-//     Saved projects with property type and photo, for the project cards on /book. Newest completion
-//     date first, undated last. The page shows a few at a time, so older buildings stay reachable.
+//     Saved projects with property type and photo, for the project cards on /book. Closest to
+//     handover first (just handed over or about to), undated last. The page shows a few at a time, so older buildings stay reachable.
 //     Photos only from the public project-photos bucket (never inspection_photos).
 
 // Only photos in our public project-photos bucket are shown on the booking cards.
@@ -16,17 +16,26 @@ function publicProjectPhoto(url) {
   return base && typeof url === 'string' && url.startsWith(prefix) ? url : null;
 }
 
-const CARD_FIELDS = 'id,name,area,property_type,photo_url,completion_date,developers(name)';
+const CARD_FIELDS = 'id,name,area,property_type,photo_url,completion_date,reached_100_on,estimated_100_on,developers(name)';
+const MAX_MATCHES = 1000;   // read before sorting; more than any one search word matches today
 const MAX_CARDS = 200;
 
-// Newest completion date first, projects without a date last, then by name.
-function newestFirst(a, b) {
-  return (b.completion_date || '').localeCompare(a.completion_date || '') || a.name.localeCompare(b.name);
+// Days between today and handover, before or after. Handover is the day the project reached 100%, else our
+// estimate of it, else the registered completion date (which often slips). No date at all sorts last.
+function daysFromHandover(p, now) {
+  const at = Date.parse(p.reached_100_on || p.estimated_100_on || p.completion_date || '');
+  return Number.isNaN(at) ? Infinity : Math.abs(at - now) / 86400000;
+}
+function closestToHandover(projects, now = Date.now()) {
+  return projects
+    .map((p) => ({ p, days: daysFromHandover(p, now) }))
+    .sort((a, b) => (a.days === b.days ? a.p.name.localeCompare(b.p.name) : a.days - b.days))
+    .map(({ p }) => p);
 }
 const PROPERTY_TYPES = new Set(['Apartment', 'Townhouse', 'Villa']);
 
-// Project cards on /book: projects whose name contains the text, newest first, then the live
-// search's other matches (aliases, misspellings), newest first.
+// Project cards on /book: projects whose name contains the text, then the live search's
+// other matches (aliases, misspellings). Each group closest to handover first.
 async function projectCards(q, res) {
   const [fuzzy, contains] = await Promise.all([
     supabaseFetch('rpc/suggest_project_matches', { method: 'POST', body: JSON.stringify({ q }) })
@@ -34,7 +43,7 @@ async function projectCards(q, res) {
       .catch(() => []),
     supabaseFetch(
       `projects?select=${CARD_FIELDS}&name=ilike.${encodeURIComponent(`*${q.replace(/[*(),]/g, ' ')}*`)}` +
-        `&order=completion_date.desc.nullslast,name.asc&limit=${MAX_CARDS}`,
+        `&order=completion_date.desc.nullslast,name.asc&limit=${MAX_MATCHES}`,
       { method: 'GET' }
     )
       .then((r) => (Array.isArray(r.data) ? r.data : []))
@@ -49,7 +58,7 @@ async function projectCards(q, res) {
       .then((r) => (Array.isArray(r.data) ? r.data : []))
       .catch(() => []);
   }
-  const projects = [...contains.sort(newestFirst), ...others.sort(newestFirst)].map((p) => ({
+  const projects = [...closestToHandover(contains), ...closestToHandover(others)].slice(0, MAX_CARDS).map((p) => ({
     id: p.id,
     name: p.name,
     area: p.area || null,
