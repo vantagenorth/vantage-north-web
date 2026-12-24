@@ -217,40 +217,33 @@
                 <!-- STEP 5: Floor plan (optional) -->
                 <section data-step="plan" class="step-panel hidden">
                     <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">Do you have your floor plan?</h1>
-                    <p class="text-sm text-vnGray mt-1.5">With your plan, your report shows where the issues are, room by room, and our inspector knows the layout before arriving. It's optional.</p>
+                    <p class="text-sm text-vnGray mt-1.5">With your plan, your report shows where the issues are, room by room. It's optional.</p>
                     <div class="mt-5 bg-white border border-neutral-200 rounded-2xl p-5 sm:p-6 space-y-6">
-                        <figure class="max-w-sm mx-auto">
-                            <picture>
-                                <source media="(min-width: 640px)" srcset="/assets/floor-plan/report-example-desktop.webp" width="1602" height="1221">
-                                <img src="/assets/floor-plan/report-example-phone.webp" width="972" height="741" decoding="async" class="w-full h-auto" alt="Example floor plan from a report. Rooms with issues have a coloured pin showing how many were found, and rooms that passed have a green dot.">
-                            </picture>
-                            <figcaption class="mt-2 text-xs text-vnGray">
-                                <ul class="flex flex-wrap gap-x-4 gap-y-1">
-                                    <li class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600" aria-hidden="true"></span>Critical</li>
-                                    <li class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-600" aria-hidden="true"></span>Major</li>
-                                    <li class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-neutral-600" aria-hidden="true"></span>Minor</li>
-                                    <li class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-green-600" aria-hidden="true"></span>Pass</li>
-                                </ul>
-                                <p class="mt-1">From a sample report. The numbers are the issues found in each room.</p>
-                            </figcaption>
-                        </figure>
-                        <div>
-                            <input id="floorPlan" type="file" accept="application/pdf,image/*" class="sr-only peer" aria-describedby="floorPlanHint floorPlanError">
-                            <label id="floorPlanPick" for="floorPlan" class="block cursor-pointer text-center border border-neutral-300 rounded-xl px-5 py-6 hover:border-black peer-focus-visible:border-black transition">
-                                <span class="block text-sm font-medium">Choose your floor plan</span>
-                                <span id="floorPlanHint" class="block text-xs text-vnGray mt-1">PDF or image, up to 15 MB</span>
-                            </label>
-                            <div id="floorPlanChosen" class="hidden flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
-                                <span id="floorPlanName" class="min-w-0 truncate text-emerald-800 font-medium"></span>
-                                <button id="floorPlanRemove" type="button" class="text-sm font-medium underline shrink-0">Remove</button>
+                        <!-- The upload sits on top of the example, so it shows on phones without scrolling -->
+                        <div class="max-w-sm mx-auto">
+                            <div class="relative overflow-hidden rounded-xl border border-neutral-200">
+                                <picture>
+                                    <source media="(min-width: 640px)" srcset="/assets/floor-plan/report-example-desktop.webp" width="1602" height="1221">
+                                    <img src="/assets/floor-plan/report-example-phone.webp" width="972" height="741" decoding="async" class="w-full h-auto blur-[1.5px]" alt="Example floor plan from a report. Rooms with issues have a coloured pin showing how many were found, and rooms that passed have a green dot.">
+                                </picture>
+                                <div class="absolute inset-0 bg-white/40 flex items-center justify-center p-4">
+                                    <input id="floorPlan" type="file" accept="application/pdf,image/*" class="sr-only peer" aria-describedby="floorPlanHint floorPlanError">
+                                    <label id="floorPlanPick" for="floorPlan" class="cursor-pointer text-center bg-black text-white rounded-xl px-6 py-3.5 shadow-md hover:bg-neutral-800 peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-focus-visible:ring-offset-2 transition">
+                                        <span class="flex items-center justify-center gap-2 text-sm font-medium">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+                                            Upload floor plan
+                                        </span>
+                                        <span id="floorPlanHint" class="block text-xs text-neutral-300 mt-1">PDF or image, up to 15 MB</span>
+                                    </label>
+                                    <div id="floorPlanChosen" class="hidden max-w-full flex items-center justify-between gap-4 px-4 py-3.5 rounded-xl bg-emerald-50 border border-emerald-200 shadow-md text-sm">
+                                        <span id="floorPlanName" class="min-w-0 truncate text-emerald-800 font-medium"></span>
+                                        <button id="floorPlanRemove" type="button" class="text-sm font-medium underline shrink-0">Remove</button>
+                                    </div>
+                                </div>
                             </div>
                             <p id="floorPlanError" class="hidden text-sm font-medium text-red-700 mt-2" role="alert"></p>
                         </div>
-                        <div>
-                            <h2 class="text-xs uppercase tracking-wider text-vnGray font-medium mb-2">Where to find it</h2>
-                            <p class="text-sm">It's often in your sales contract (SPA). If not, your developer or agent can usually send it. A clear photo or screenshot is fine.</p>
-                        </div>
-                        <p id="floorPlanLater" class="text-xs text-vnGray">Don't have it to hand? Carry on, and reply to your confirmation email with it later.</p>
+                        <p id="floorPlanLater" class="text-xs text-vnGray text-center">Don't have it right now? You can send it to us via WhatsApp at any time.</p>
                     </div>
                 </section>
 
